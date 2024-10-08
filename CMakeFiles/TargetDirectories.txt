@@ -1,3 +1,0 @@
-/net/cremi/rabdo/net-a44/CMakeFiles/game_text.dir
-/net/cremi/rabdo/net-a44/CMakeFiles/edit_cache.dir
-/net/cremi/rabdo/net-a44/CMakeFiles/rebuild_cache.dir
