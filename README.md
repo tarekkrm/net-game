@@ -1,95 +1,150 @@
-# net-a44
+# Net
 
+## Rules
 
+The game *net* is a single-player logic puzzle.
 
-## Getting started
+The game consists of a 5x5 grid with squares containing pieces, comparable to cables or pipes, which can be rotated by a quarter turn in the clockwise (or anti-clockwise) direction. These pieces have a certain shape (endpoint, segment, corner, or tee) and a certain orientation (N, E, S, W). Each shape consists of one or more arms, connected to the center of the square, called *half-edges*.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+By convention, here is the representation of the pieces based on their shape and orientation that we will use.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+![](misc/pieces.png)
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+Here is the text representation of the pieces, to allow for display in a Linux terminal.
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.emi.u-bordeaux.fr/pt2/teams/net-a44.git
-git branch -M main
-git push -uf origin main
+|          |  N  |  E  |  S  |  W  |
+| -------- | --- | --- | --- | --- |
+| endpoint |  ^  |  >  |  v  |  <  |
+| segment  |  |  |  -  |  |  |  -  |
+| corner   |  └  |  ┌  |  ┐  |  ┘  |
+| tee      |  ┴  |  ├  |  ┬  |  ┤  |
 ```
 
-## Integrate with your tools
+**Original Rule**: According to the Simon Tatham's Portable Puzzle Collection, the game rule is simply stated as follows: *Rotate the pieces in the grid squares so that they come together in a single connected network, without loops.*
 
-- [ ] [Set up project integrations](https://gitlab.emi.u-bordeaux.fr/pt2/teams/net-a44/-/settings/integrations)
+You can try the original game [here](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html).
 
-## Collaborate with your team
+Indeed, by rotating the pieces, it is possible to correctly match the half-edges of two adjacent squares, so that they connect the centers of the squares (or *vertices*), forming an *edge*. 
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+**Edge status**: Given a square *s* and the adjacent square *s'* in the direction *d*, these two squares are said to be *well-matched* if there are two half-edges connected head-to-tail in this direction (`status=MATCH`). If there is only one half-edge, the two squares are said to be *mismatched* (`status=MISMATCH`). Otherwise, there may be no half-edges at all, ie. *no edge* (`status=NOEDGE`). If the square is at the border of the grid, and there is no adjacent square in the direction *d*, everything happens as if the adjacent square were empty.
 
-## Test and Deploy
+![](misc/edges.png)
 
-Use the built-in continuous integration in GitLab.
+When all the half-edges are correctly matched, the game is said to be *well-paired* and forms a *graph* (a set of vertices connected by edges).
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-***
+To win the game, the rule specifies that all the edges must be connected together (in a single component), which is more formally called a *connected graph*. Furthermore, the original rules specify that the game must not contain any loops, meaning that the underlying graph must be *acyclic*.
 
-# Editing this README
+**Update**: In the version of the game we are considering this year, we modify two points of the original rule.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+* First, we allow the grid to have empty squares.
+* Second, we accept solutions with loops.
 
-## Suggestions for a good README
+By convention, the square in the *i*-th row and *j*-th column of the grid is
+referred to as the coordinate `(i, j)`, and the coordinate `(0, 0)` corresponds to 
+the top left corner (like in
+[matrices](https://en.wikipedia.org/wiki/Matrix_(mathematics))). Given a square `(i,j)` 
+and a direction `d`, we can define the *adajacent square* in this direction.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Example
 
-## Name
-Choose a self-explaining name for your project.
+As an example, let's see the instance of the game, considered thereafter as the
+*default* game:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```
+     0 1 2 3 4 
+     ----------
+  0 |┘ ^ < └ v |
+  1 |┬ ┤ ┴ ├ ├ |
+  2 |> ^ ┤ < - |
+  3 |v ┬ ┴ ┘ | |
+  4 |> ┤ v > v |
+     ----------
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Hereafter, its solution:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```
+     0 1 2 3 4 
+     ----------
+  0 |┌ < > ┐ v |
+  1 |├ ┬ ┬ ┴ ┤ |
+  2 |^ ^ ├ < | |
+  3 |> ┬ ┴ ┐ | |
+  4 |> ┴ < ^ ^ |
+     ----------
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+This text representation will be the one used in our game, and more especially
+in the `game_print()` function used by the `game_text` program.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Project Architecture
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Our project is based on a single library named *game* library (`libgame.a`),
+whose interface is divided into several header files:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+* Basic Game Functions: @ref game.h
+* Auxiliary Game Functions: @ref game_aux.h
+* Extended Game Functions: @ref game_ext.h
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+This interface manipulates an [opaque data
+type](https://en.wikipedia.org/wiki/Opaque_data_type), that is the structure
+@ref game, by means of pointers or const pointers (@ref cgame).
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+About Const Pointer:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+* See also: <http://www.geeksforgeeks.org/const-qualifier-in-c/>
+* See also this more technical discussion: <http://stackoverflow.com/questions/8504411/typedef-pointer-const-weirdness>
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Based on this library, our project will provide several programs, including but
+not limited to the following:
 
-## License
-For open source projects, say how it is licensed.
+* `game_text`: a simple text-based program to play our game in a terminal ;
+* `game_test`: a program with many tests to check the validity of the library
+  functions ;
+* `game_solve`: a program that computes the solution of a given game instance ;
+* `game_sdl`: a program to play our game in graphic mode (based on the SDL
+  library).
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-## tarek
-Krayem tarek.krayem@etu.u-bordeaux.fr 
+## Error Policy
+
+There are many different ways to deal with program errors... Concerning the
+"game" library, we suppose that function calls to these interfaces (*game.h*,
+...) must systematically be made with valid arguments (see preconditions). Also,
+the behavior of the library is not defined if a third-party program passes bad
+arguments to it. In practice, this means that the responsibility of checking
+that the arguments are valid is relieved to the high-level program (*game_text*,
+...). In short, [garbage in, garbage
+out](https://en.wikipedia.org/wiki/Garbage_in,_garbage_out).
+
+In order to debug your program easily, we recommend to use the `assert()` macro,
+as it allows you to activate checks only in DEBUG mode and not in RELEASE mode.
+More precisely, if you pass the `-DNDEBUG` option at compilation time, the macro
+`assert()` generates no code, and hence does nothing at all.
+
+For example:
+
+```C
+#include <assert.h>
+#include <stdlib.h>
+
+/** duplicate an array of integer and return it */
+int* copyArray(int size, int * array)
+{
+  assert(size > 0);                           // check size parameter
+  assert(array != NULL);                      // check array parameter
+  int * newarray = malloc(size*sizeof(int));  // allocate memory for a new array
+  assert(newarray != NULL);                   // check memory allocation
+  for(int i = 0 ; i < size ; i++)             // copy array values
+    newarray[i] = array[i];
+  return newarray;
+}
+```
+
+## References
+
+* <https://en.wikipedia.org/wiki/net>
+* <https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html>
+
+---
