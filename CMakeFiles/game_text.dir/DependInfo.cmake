@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/net/cremi/rabdo/net-a44/game_text.c" "CMakeFiles/game_text.dir/game_text.c.o" "gcc" "CMakeFiles/game_text.dir/game_text.c.o.d"
+  "/net/cremi/tkrayem/net-a44/game_text.c" "CMakeFiles/game_text.dir/game_text.c.o" "gcc" "CMakeFiles/game_text.dir/game_text.c.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

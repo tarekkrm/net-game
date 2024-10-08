@@ -1,8 +1,8 @@
 CMakeFiles/game_text.dir/game_text.c.o: \
- /net/cremi/rabdo/net-a44/game_text.c /usr/include/stdc-predef.h \
- /net/cremi/rabdo/net-a44/game.h \
+ /net/cremi/tkrayem/net-a44/game_text.c /usr/include/stdc-predef.h \
+ /net/cremi/tkrayem/net-a44/game.h \
  /usr/lib/gcc/x86_64-linux-gnu/12/include/stdbool.h \
- /net/cremi/rabdo/net-a44/game_aux.h /usr/include/stdlib.h \
+ /net/cremi/tkrayem/net-a44/game_aux.h /usr/include/stdlib.h \
  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
  /usr/include/features.h /usr/include/features-time64.h \
  /usr/include/x86_64-linux-gnu/bits/wordsize.h \
