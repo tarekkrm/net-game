@@ -107,6 +107,7 @@ not limited to the following:
 * `game_sdl`: a program to play our game in graphic mode (based on the SDL
   library).
 
+<<<<<<< HEAD
 ## Error Policy
 
 There are many different ways to deal with program errors... Concerning the
@@ -148,3 +149,15 @@ int* copyArray(int size, int * array)
 * <https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html>
 
 ---
+=======
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+#rani
+Abdo rani.abdo@etu.u-bordeaux.fr
+
+## tarek
+Krayem tarek.krayem@etu.u-bordeaux.fr 
+## chihab
+Chafi chihab.chafi@etu.u-bordeaux.fr
+>>>>>>> 2dd720b7814fc45ee202aa1fcf60431be76ab8cc
