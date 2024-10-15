@@ -12,6 +12,8 @@ bool test_dummy(){
 
 int main(int argc, char *argv[])
 {
+  if(argc == 1)
+    exit(EXIT_FAILURE);
 
   // start test
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
