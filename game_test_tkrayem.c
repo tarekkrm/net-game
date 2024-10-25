@@ -30,6 +30,24 @@ bool test_set_piece_shape() {
     return true;
 }
 
+bool test_set_piece_orientation(){
+    game g=game_new_empty();
+    if (!g) return false;
+   for (direction d = NORTH; d < NB_DIRS; d++) {
+        for (int i = 0; i < DEFAULT_SIZE; i++) {
+            for (int j = 0; j < DEFAULT_SIZE; j++) {
+                game_set_piece_orientation(g, i, j, d);
+                if (game_get_piece_orientation(g, i, j) != d) {
+                    game_delete(g); 
+                    return false;
+                }
+            }
+        }
+    }
+    game_delete(g); 
+    return true;
+}
+
 
 
 
@@ -39,6 +57,8 @@ void usage(int argc, char *argv[]) {
     fprintf(stderr, "Available tests:\n");
     fprintf(stderr, "  dummy\n");
     fprintf(stderr, "  set_piece_shape\n");
+    fprintf(stderr, "  set_piece_orientation\n");
+
     exit(EXIT_FAILURE);
 }
 
@@ -53,7 +73,10 @@ int main(int argc, char *argv[]) {
         ok = test_dummy();
     } else if (strcmp("set_piece_shape", argv[1]) == 0) {
         ok = test_set_piece_shape(); 
-    } else {
+    }else if (strcmp("set_piece_orientation", argv[1]) == 0) {
+        ok = test_set_piece_orientation();
+    } 
+    else {
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);
     }
