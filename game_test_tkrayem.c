@@ -117,7 +117,29 @@ bool test_is_well_paired(void) {
 }
 
 
+bool test_is_connected() {
+    // Test 1: Jeu par défaut (vérifier sans supposer la connexion)
+    game g1 = game_default_solution();
+    bool is_connected1 = game_is_connected(g1);
+    assert(is_connected1 == true);  // Le jeu par défaut solution doit être connecté
+    game_delete(g1);
 
+    // Test 2: Jeu avec une seule pièce
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2, 0, 0, SEGMENT);
+    bool is_connected2 = game_is_connected(g2);
+    assert(is_connected2 == false);
+    game_delete(g2);
+
+    // Test 3: Jeu non connecté (pièces séparées)
+    game g3 = game_default();
+    bool is_connected3 = game_is_connected(g3);
+    assert(is_connected3 == false);  
+    game_delete(g3);
+
+
+    return true;
+}
 
 
 
@@ -130,8 +152,7 @@ void usage(int argc, char *argv[]) {
     fprintf(stderr, "  set_piece_orientation\n");
     fprintf(stderr, "  play_move\n");
     fprintf(stderr, "  is_well_paired\n");
-
-
+    fprintf(stderr, "  is_connected\n");
     exit(EXIT_FAILURE);
 }
 
@@ -152,8 +173,9 @@ int main(int argc, char *argv[]) {
         ok = test_play_move();
     }else if (strcmp("is_well_paired", argv[1]) == 0) {
         ok = test_is_well_paired();
-    }
-    else {
+    }else if (strcmp("is_connected", argv[1]) == 0) {
+        ok = test_is_connected();
+    }else {
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);
     }
