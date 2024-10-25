@@ -84,6 +84,39 @@ bool test_play_move() {
     return true;
 }
 
+bool test_is_well_paired(void) {
+    // Test 1: Un jeu solution par défaut (doit être bien apparié)
+    game g = game_default_solution();
+    if (!g) return false;
+   
+    if (!game_is_well_paired(g)) {
+        game_delete(g);
+        return false;  
+    }
+    game_delete(g);
+
+    // Test 2: Un jeu avec des pièces non appariées
+    g = game_new_empty();
+    if (!g) return false;
+
+    // On place des pièces de manière incorrecte
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_shape(g, i, j, CORNER);
+            game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS); // Orientation aléatoire
+        }
+    }
+
+    if (game_is_well_paired(g)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
+}
+
+
 
 
 
@@ -96,6 +129,7 @@ void usage(int argc, char *argv[]) {
     fprintf(stderr, "  set_piece_shape\n");
     fprintf(stderr, "  set_piece_orientation\n");
     fprintf(stderr, "  play_move\n");
+    fprintf(stderr, "  is_well_paired\n");
 
 
     exit(EXIT_FAILURE);
@@ -116,6 +150,8 @@ int main(int argc, char *argv[]) {
         ok = test_set_piece_orientation();
     }else if (strcmp("play_move", argv[1]) == 0) {
         ok = test_play_move();
+    }else if (strcmp("is_well_paired", argv[1]) == 0) {
+        ok = test_is_well_paired();
     }
     else {
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
