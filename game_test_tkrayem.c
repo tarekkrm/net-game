@@ -48,6 +48,43 @@ bool test_set_piece_orientation(){
     return true;
 }
 
+bool test_play_move() {
+    game g = game_default();
+    if (!g) return false;
+
+    for (uint row = 0; row < DEFAULT_SIZE; row++) {
+        for (uint col = 0; col < DEFAULT_SIZE; col++) {
+            direction initial_orientation = game_get_piece_orientation(g, row, col);
+
+            game_play_move(g, row, col, 1);
+            direction expected_orientation = (initial_orientation + 1) % NB_DIRS;
+            printf("Initial: %d, Expected: %d, Actual: %d\n", initial_orientation, expected_orientation, game_get_piece_orientation(g, row, col));
+
+            if (game_get_piece_orientation(g, row, col) != expected_orientation) {
+                game_delete(g);
+                return false;
+            }
+
+            // Test rotation anti-horaire de trois quarts de tour
+            initial_orientation = game_get_piece_orientation(g, row, col);
+            game_play_move(g, row, col, -3);
+            direction expected_negative_orientation = (initial_orientation+ NB_DIRS - 3) % NB_DIRS;
+            printf("Initial: %d, Expected: %d, Actual: %d\n", initial_orientation, expected_negative_orientation, game_get_piece_orientation(g, row, col));
+
+
+            if (game_get_piece_orientation(g, row, col) != expected_negative_orientation) {
+                game_delete(g);
+                return false;
+            }
+        }
+    }
+
+
+    game_delete(g); 
+    return true;
+}
+
+
 
 
 
@@ -58,6 +95,8 @@ void usage(int argc, char *argv[]) {
     fprintf(stderr, "  dummy\n");
     fprintf(stderr, "  set_piece_shape\n");
     fprintf(stderr, "  set_piece_orientation\n");
+    fprintf(stderr, "  play_move\n");
+
 
     exit(EXIT_FAILURE);
 }
@@ -75,7 +114,9 @@ int main(int argc, char *argv[]) {
         ok = test_set_piece_shape(); 
     }else if (strcmp("set_piece_orientation", argv[1]) == 0) {
         ok = test_set_piece_orientation();
-    } 
+    }else if (strcmp("play_move", argv[1]) == 0) {
+        ok = test_play_move();
+    }
     else {
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);
