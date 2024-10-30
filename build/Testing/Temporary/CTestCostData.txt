@@ -1,0 +1,23 @@
+test_tkrayem_dummy 1 0.0210583
+test_rabdo_dummy 1 0.018845
+test_cchafi_dummy 3 0.0053083
+test_tkrayem_set_piece_shape 1 0.0169119
+test_tkrayem_set_piece_orientation 1 0.0151498
+test_tkrayem_play_move 1 0.0157497
+test_tkrayem_is_well_paired 1 0.0154498
+test_tkrayem_is_connected 1 0.0174921
+test_rabdo_new_empty 1 0.0157255
+test_rabdo_new 1 0.0160699
+test_rabdo_delete 1 0.0151249
+test_rabdo_equal 1 0.015484
+test_rabdo_won 1 0.0149349
+test_rabdo_shuffle_orientation 1 0.01561
+test_rabdo_get_piece_orientation 1 0.0156125
+test_cchafi_get_piece_shape 3 0.00534006
+test_cchafi_reset_orientation 3 0.00510114
+test_cchafi_check_edge 3 0.0051845
+test_cchafi_print 3 0.00497475
+test_cchafi_default_game 0 0
+test_cchafi_default_solution 3 0.00491888
+---
+test_cchafi_default_game

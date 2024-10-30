@@ -1,0 +1,1 @@
+/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L/net/cremi/cchafi/net-a44  -Wl,-rpath,/net/cremi/cchafi/net-a44 -Wl,-Bstatic -lgame -Wl,-Bdynamic
