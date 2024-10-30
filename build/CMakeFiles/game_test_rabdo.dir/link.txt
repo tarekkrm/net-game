@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_test_rabdo.dir/game_test_rabdo.c.o -o game_test_rabdo   -L/net/cremi/cchafi/net-a44  -Wl,-rpath,/net/cremi/cchafi/net-a44 -Wl,-Bstatic -lgame -Wl,-Bdynamic
