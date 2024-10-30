@@ -13,7 +13,7 @@ bool test_get_piece_shape() {
     game g = game_new_empty();
     if (!g) return false;
 
-    // Vérifie que toutes les pièces sont vides
+    
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             if (game_get_piece_shape(g, i, j) != EMPTY) {
@@ -31,17 +31,15 @@ bool test_reset_orientation() {
     game g = game_new_empty();
     if (!g) return false;
 
-    // Change certaines orientations
+    
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_orientation(g, i, j, (direction)(i + j) % NB_DIRS);
         }
     }
 
-    // Réinitialise les orientations
     game_reset_orientation(g);
 
-    // Vérifie que toutes les orientations sont à NORTH
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             if (game_get_piece_orientation(g, i, j) != NORTH) {
@@ -59,8 +57,7 @@ bool test_check_edge() {
     game g = game_new_empty();
     if (!g) return false;
 
-    // Test de la vérification des bords (implémenter selon la logique du jeu)
-    // Ajoute ici des assertions pertinentes pour vérifier cette fonctionnalité
+   
 
     game_delete(g);
     return true; 
@@ -70,8 +67,8 @@ bool test_print() {
     game g = game_new_empty();
     if (!g) return false;
 
-    // Imprime le jeu (tu peux rediriger stdout pour capturer et vérifier la sortie)
-    game_print(g); // Assure-toi que cette fonction imprime correctement
+    
+    game_print(g); 
 
     game_delete(g);
     return true;
@@ -84,16 +81,15 @@ bool test_default_game() {
         return false;
     }
 
-    // Vérifie que toutes les pièces sont initialisées à EMPTY et orientation à NORTH
+   
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             shape s = game_get_piece_shape(g, i, j);
             direction o = game_get_piece_orientation(g, i, j);
 
-            // Imprime les valeurs pour le débogage
+           
             printf("Shape at (%u, %u): %d, Orientation at (%u, %u): %d\n", i, j, s, i, j, o);
 
-            // Vérifie si les valeurs sont correctes
             if (s != EMPTY) {
                 printf("Error at (%u, %u): Expected Shape = EMPTY (%d), but got %d\n", 
                         i, j, EMPTY, s);
@@ -109,16 +105,15 @@ bool test_default_game() {
         }
     }
 
-    game_delete(g); // Libère la mémoire
-    return true; // Retourne true si toutes les vérifications passent
+    game_delete(g); 
+    return true; 
 }
 
 bool test_default_solution() {
     game g = game_default_solution();
     if (!g) return false;
 
-    // Vérifie que la solution par défaut est correctement initialisée (ajoute des vérifications spécifiques)
-    // Par exemple, vérifie la forme et l'orientation des pièces
+   
 
     game_delete(g);
     return true;
