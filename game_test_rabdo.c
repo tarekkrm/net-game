@@ -70,6 +70,15 @@
     return true;
   }
 
+
+  bool test_delete(void){
+    game g = game_default();
+    if(!g) return false;
+    game_delete(g); //Il faut verifier avec valgrind
+    return true;
+  }
+
+
   int main(int argc, char *argv[])
   {
     if(argc == 1){
@@ -86,6 +95,8 @@
       ok = test_new_empty();
     else if (strcmp("new", argv[1]) == 0)
       ok = test_new();
+    else if (strcmp("delete", argv[1]) == 0)
+      ok = test_delete();
     else
     {
       fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
