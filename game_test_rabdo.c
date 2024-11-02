@@ -144,7 +144,42 @@
     return true;
   }
 
-  
+
+  bool test_won(void){
+      game g = game_default_solution(); //Solution valide
+      if(!g) return false;
+
+      if(!game_won(g)){
+          game_delete(g);
+          return false;
+      }
+      game_delete(g);
+
+      g = game_new_empty();  
+      if(!g) return false;
+
+      for(uint i = 0; i < DEFAULT_SIZE; i++){ //Un jeu avec des pièces mal orientées
+          for(uint j = 0; j < DEFAULT_SIZE; j++){
+              game_set_piece_shape(g, i, j, CORNER);  //Toutes les pièces en forme de coin
+              game_set_piece_orientation(g, i, j, SOUTH); //Mauvaise orientation
+          }
+      }
+      if(game_won(g)){
+          game_delete(g);
+          return false;
+      }
+
+      game_set_piece_orientation(g, 0, 0, NORTH); //On modifie une seule pièce
+      if(game_won(g)){
+          game_delete(g);
+          return false;
+      }
+
+      game_delete(g);
+      return true;
+  }
+
+
   int main(int argc, char *argv[])
   {
     if(argc == 1){
@@ -165,6 +200,8 @@
       ok = test_delete();
     else if (strcmp("equal", argv[1]) == 0)
       ok = test_equal();
+    else if (strcmp("won", argv[1]) == 0)
+      ok = test_won();
     else
     {
       fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
