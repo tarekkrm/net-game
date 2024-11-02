@@ -79,6 +79,72 @@
   }
 
 
+  bool test_equal(void){
+    game g1 = game_new_empty();
+    if (!g1) return false;
+    game g2 = game_new_empty();
+    if (!g2) return false;
+
+  //Égalité parfaite
+    for(uint i = 0; i < DEFAULT_SIZE; i++){
+        for(uint j = 0; j < DEFAULT_SIZE; j++){
+            game_set_piece_shape(g1, i, j, CORNER);
+            game_set_piece_orientation(g1, i, j, SOUTH);
+            game_set_piece_shape(g2, i, j, CORNER);
+            game_set_piece_orientation(g2, i, j, SOUTH);
+        }
+    }
+    if(!game_equal(g1, g2, false)){
+          game_delete(g1);
+          game_delete(g2);
+          return false;  
+    }
+
+    //Égalité parfaite mais avec orientation ignorée
+    game g3 = game_copy(g1);
+    for(uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_orientation(g3, i, j, EAST); //On change l'orientation
+        }
+    }
+    if(!game_equal(g1, g3, true)){
+          game_delete(g1);
+          game_delete(g2);
+          game_delete(g3);
+          return false; 
+    }
+
+    //Inégalité des formes
+    game g4 = game_copy(g1);
+    game_set_piece_shape(g4, 0, 0, SEGMENT); //Changement de forme
+    if(game_equal(g1, g4, true)){
+          game_delete(g1);
+          game_delete(g2);
+          game_delete(g3);
+          game_delete(g4);
+          return false;  
+    }
+
+    //Inégalité des orientations
+    game g5 = game_copy(g4);
+    game_set_piece_orientation(g5, 0, 0, NORTH); //Changement d'orientation
+    if(game_equal(g4, g5, false)){
+          game_delete(g1);
+          game_delete(g2);
+          game_delete(g3);
+          game_delete(g4);
+          game_delete(g5);
+      return false;
+  }
+    game_delete(g1);
+    game_delete(g2);
+    game_delete(g3);
+    game_delete(g4);
+    game_delete(g5);
+    return true;
+  }
+
+  
   int main(int argc, char *argv[])
   {
     if(argc == 1){
@@ -97,6 +163,8 @@
       ok = test_new();
     else if (strcmp("delete", argv[1]) == 0)
       ok = test_delete();
+    else if (strcmp("equal", argv[1]) == 0)
+      ok = test_equal();
     else
     {
       fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
