@@ -28,6 +28,47 @@
   }
       
 
+  bool test_new(void){
+    shape* shapes = (shape*)malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
+    if(!shapes) return false;
+    direction* orientations = (direction*)malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
+    if(!orientations) return false;
+
+    for(uint i = 0; i < DEFAULT_SIZE*DEFAULT_SIZE; i++){
+        shapes[i] = CORNER;           
+        orientations[i] = SOUTH;      
+    }
+
+    game g = game_new(shapes, orientations);
+    if(!g) return false;
+    
+    for(uint i = 0; i < DEFAULT_SIZE; i++){
+      for(uint j = 0; j < DEFAULT_SIZE; j++){
+          if (game_get_piece_shape(g, i, j) != CORNER || game_get_piece_orientation(g, i, j) != SOUTH) {
+              game_delete(g);
+              free(shapes);
+              free(orientations);
+              return false;
+          }
+      }
+  }
+    game_delete(g);
+    free(shapes);
+    free(orientations);
+
+
+    g = game_new(NULL, NULL);
+    for(uint i = 0; i < DEFAULT_SIZE; i++){
+        for(uint j = 0; j < DEFAULT_SIZE; j++){
+            if (game_get_piece_shape(g, i, j) != EMPTY || game_get_piece_orientation(g, i, j) != NORTH){
+                game_delete(g);
+                return false;  
+            }
+        }
+    }
+    game_delete(g);
+    return true;
+  }
 
   int main(int argc, char *argv[])
   {
@@ -43,6 +84,8 @@
       ok = test_dummy();
     else if (strcmp("new_empty", argv[1]) == 0)
       ok = test_new_empty();
+    else if (strcmp("new", argv[1]) == 0)
+      ok = test_new();
     else
     {
       fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
