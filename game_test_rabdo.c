@@ -180,6 +180,36 @@
   }
 
 
+  bool test_shuffle_orientation(void){
+      game g = game_new_empty();  
+      if(!g) return false; 
+      
+      for(uint i = 0; i < DEFAULT_SIZE; i++){
+          for (uint j = 0; j < DEFAULT_SIZE; j++){
+              game_set_piece_shape(g, i, j, CORNER);  //Définit la forme de chaque pièce
+              game_set_piece_orientation(g, i, j, SOUTH);  //Définit l'orientation de chaque pièce
+          }
+      }
+
+    game g_copy = game_copy(g);
+    if(!g_copy) return false;
+
+    game_shuffle_orientation(g);
+    uint cpt = 0;
+    for(uint i = 0; i < DEFAULT_SIZE; i++){
+      for(uint j = 0; j < DEFAULT_SIZE; j++){
+          if(game_get_piece_orientation(g, i, j) != game_get_piece_orientation(g_copy, i, j)){
+              cpt ++; 
+          }
+      }
+  }
+
+    game_delete(g);
+    game_delete(g_copy);
+    return cpt > 0;
+  }
+
+  
   int main(int argc, char *argv[])
   {
     if(argc == 1){
@@ -202,6 +232,8 @@
       ok = test_equal();
     else if (strcmp("won", argv[1]) == 0)
       ok = test_won();
+    else if (strcmp("shuffle_orientation", argv[1]) == 0)
+      ok = test_shuffle_orientation();
     else
     {
       fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
