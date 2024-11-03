@@ -56,8 +56,24 @@ bool test_check_edge() {
     game g = game_new_empty();
     if (!g) return false;
 
-   
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_shape(g, 0, 1, CORNER);
 
+    if(game_check_edge(g, 0, 0, EAST) != MATCH){
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, 1, 0, SEGMENT);
+    if(game_check_edge(g, 0, 0, SOUTH) != MISMATCH){
+        game_delete(g);
+        return false;
+    }
+
+    if(game_check_edge(g, 2, 2, NORTH) != NOEDGE){
+        game_delete(g);
+        return false;
+    }
     game_delete(g);
     return true; 
 }
