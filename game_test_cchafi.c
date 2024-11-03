@@ -61,6 +61,17 @@ bool test_check_edge() {
     game_delete(g);
     return true; 
 }
+bool test_print() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    
+    game_print(g); 
+
+    game_delete(g);
+    return true;
+}
+
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
