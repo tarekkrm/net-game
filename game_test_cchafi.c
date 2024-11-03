@@ -71,7 +71,13 @@ bool test_print() {
     game_delete(g);
     return true;
 }
+bool test_game_default(void) {
+    game g = game_default();
+    if (g == NULL) return false;
 
+    game_delete(g);
+    return true;
+}
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
