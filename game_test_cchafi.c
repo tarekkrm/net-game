@@ -52,7 +52,15 @@ bool test_reset_orientation() {
     game_delete(g);
     return true;
 }
+bool test_check_edge() {
+    game g = game_new_empty();
+    if (!g) return false;
 
+   
+
+    game_delete(g);
+    return true; 
+}
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
