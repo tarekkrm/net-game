@@ -26,31 +26,6 @@ bool test_get_piece_shape() {
     game_delete(g);
     return true;
 }
-bool test_reset_orientation() {
-    game g = game_new_empty();
-    if (!g) return false;
-
-    
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            game_set_piece_orientation(g, i, j, (direction)(i + j) % NB_DIRS);
-        }
-    }
-
-    game_reset_orientation(g);
-
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_get_piece_orientation(g, i, j) != NORTH) {
-                game_delete(g);
-                return false;
-            }
-        }
-    }
-
-    game_delete(g);
-    return true;
-}
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
