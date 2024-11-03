@@ -75,6 +75,20 @@ bool test_game_default(void) {
     game g = game_default();
     if (g == NULL) return false;
 
+    if (DEFAULT_SIZE != 5) {
+        game_delete(g);
+        return false;
+    }
+
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY ) {
+                game_delete(g);
+                return false;
+            }
+        }
+    }
+
     game_delete(g);
     return true;
 }
