@@ -95,8 +95,16 @@ bool test_game_default(void) {
 bool test_default_solution() {
     game g = game_default_solution();
     if (!g) return false;
-
-   
+    
+    if (!game_is_well_paired(g)) {
+        game_delete(g);
+        return false;
+    }
+    
+    if (!game_is_connected(g)) {
+        game_delete(g);
+        return false;
+    }
 
     game_delete(g);
     return true;
