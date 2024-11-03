@@ -78,6 +78,15 @@ bool test_game_default(void) {
     game_delete(g);
     return true;
 }
+bool test_default_solution() {
+    game g = game_default_solution();
+    if (!g) return false;
+
+   
+
+    game_delete(g);
+    return true;
+}
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
