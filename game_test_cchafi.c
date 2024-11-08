@@ -108,6 +108,23 @@ bool test_default_solution() {
     game_delete(g);
     return true;
 }
+bool test_get_ajacent_square(void){    
+    game g = game_new_empty();
+    if (g == NULL)
+        return false;
+
+    uint i_next, j_next;
+
+    bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &i_next, &j_next) && (i_next == 0 && j_next == 1);
+    bool test2 = game_get_ajacent_square(g, 1, 1, SOUTH, &i_next, &j_next) && (i_next == 2 && j_next == 1);
+    bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next); // Hors de la grille
+
+    game_delete(g);
+    return test1 && test2 && test3;
+}
+
+
+
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
@@ -125,6 +142,7 @@ int main(int argc, char *argv[]) {
     else if (strcmp("print", argv[1]) == 0) ok = test_print();
     else if (strcmp("game_default", argv[1]) == 0) ok = test_game_default();
     else if (strcmp("default_solution", argv[1]) == 0) ok = test_default_solution();
+    else if (strcmp("get_ajacent_square", argv[1]) == 0) ok = test_get_ajacent_square();
     else {
         fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         exit(EXIT_FAILURE);
