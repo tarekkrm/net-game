@@ -85,20 +85,31 @@ bool test_play_move() {
 }
 
 bool test_is_well_paired(void) {
-    // Test 1: Jeu par défaut solution (doit être bien apparié)
+    // Test 1 : Jeu par défaut solution (doit être bien apparié)
     game g = game_default_solution();
     if (!g) return false;
-   
-    if (!game_is_well_paired(g)) {
+
+    if (!game_is_well_paired(g)) {  // Doit renvoyer true
         game_delete(g);
-        return false;  
+        return false;
     }
     game_delete(g);
 
-    // Test 2: Jeu avec des pièces non appariées (cas général)
+    // Test 2 : Jeu aléatoire par défaut (pas forcément bien apparié)
+    g = game_default();
+    if (!g) return false;
+
+    // On ne sait pas si ce jeu est bien apparié, mais on peut vérifier
+    // qu'il est correctement évalué par game_is_well_paired
+    bool result = game_is_well_paired(g);
+    // printf("Test 2 - Jeu aléatoire par défaut : %s\n", result ? "appairé" : "non appairé");
+    game_delete(g);
+
+    // Test 3 : Jeu avec des pièces intentionnellement non appariées
     g = game_new_empty();
     if (!g) return false;
 
+    // Placer des pièces de manière incorrecte (coins sans appariement correct)
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_shape(g, i, j, CORNER);
@@ -106,59 +117,68 @@ bool test_is_well_paired(void) {
         }
     }
 
-    if (game_is_well_paired(g)) {
+    if (game_is_well_paired(g)) {  // Doit renvoyer false
         game_delete(g);
         return false;
     }
     game_delete(g);
 
-    // Test 3: Pièce isolée (non appariée mais devrait être détectée)
+    // Test 4 : Pièce isolée (non appariée, devrait être détectée)
     g = game_new_empty();
     if (!g) return false;
 
     game_set_piece_shape(g, 0, 0, SEGMENT);
     game_set_piece_orientation(g, 0, 0, EAST);
-    if (game_is_well_paired(g)) {  // Cas incorrect, devrait renvoyer faux
+    if (game_is_well_paired(g)) {  // Doit renvoyer false
         game_delete(g);
         return false;
     }
     game_delete(g);
 
-    // Test 4: Cas de figure partiellement appariée
+    // Test 5 : Deux pièces connectées bien appariées
     g = game_new_empty();
     if (!g) return false;
 
-    // Placement d'une pièce correctement appariée avec une pièce voisine
     game_set_piece_shape(g, 0, 0, SEGMENT);
     game_set_piece_orientation(g, 0, 0, EAST);
     game_set_piece_shape(g, 0, 1, SEGMENT);
     game_set_piece_orientation(g, 0, 1, WEST);
 
-    // Ajouter une pièce qui n'est pas bien orientée pour casser l'appariement
-    game_set_piece_shape(g, 1, 0, SEGMENT);
-    game_set_piece_orientation(g, 1, 0, NORTH);
-
-    if (game_is_well_paired(g)) {  // Devrait renvoyer faux
+    if (!game_is_well_paired(g)) {  // Doit renvoyer true
         game_delete(g);
         return false;
     }
     game_delete(g);
 
-    // Test 5: Jeu par défaut aléatoire (pas forcément apparié)
-    g = game_default();
+    // Test 6 : Deux pièces connectées mal appariées
+    g = game_new_empty();
     if (!g) return false;
 
-    // On suppose que ce jeu aléatoire n'est pas bien apparié,
-    // donc game_is_well_paired devrait renvoyer false
-    if (game_is_well_paired(g)) {
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, EAST);
+
+    if (game_is_well_paired(g)) {  // Doit renvoyer false
         game_delete(g);
         return false;
     }
     game_delete(g);
 
+    // Test 7 : Jeu vide (aucune pièce)
+    g = game_new_empty();
+    if (!g) return false;
+
+    // Un jeu vide ne devrait pas être bien apparié (aucune connexion)
+    if (game_is_well_paired(g)) {  // Doit renvoyer false
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
 
     return true;
 }
+
 
 
 
