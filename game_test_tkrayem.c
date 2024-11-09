@@ -146,6 +146,9 @@ bool test_is_connected() {
     assert(is_connected3 == false);  
     game_delete(g3);
 
+    game g4 = game_new_empty();
+    bool is_connected4 = game_is_connected(g4);
+    assert(is_connected4 == true);
 
     return true;
 }
