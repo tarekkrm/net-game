@@ -85,7 +85,7 @@ bool test_play_move() {
 }
 
 bool test_is_well_paired(void) {
-    // Test 1: Un jeu solution par défaut (doit être bien apparié)
+    // Test 1: Jeu par défaut solution (doit être bien apparié)
     game g = game_default_solution();
     if (!g) return false;
    
@@ -95,11 +95,11 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
-    // Test 2: Un jeu avec des pièces non appariées
+    // Test 2: Jeu avec des pièces non appariées (exemple aléatoire)
     g = game_new_empty();
     if (!g) return false;
 
-    // On place des pièces de manière incorrecte
+    // Placement incorrect de pièces en coin
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_shape(g, i, j, CORNER);
@@ -111,10 +111,31 @@ bool test_is_well_paired(void) {
         game_delete(g);
         return false;
     }
-
     game_delete(g);
+
+    // Test 3: Jeu avec des pièces qui se correspondent partiellement
+    g = game_new_empty();
+    if (!g) return false;
+
+    // Placer deux segments bien orientés
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
+
+    // Ajouter une pièce mal orientée à côté
+    game_set_piece_shape(g, 1, 0, CORNER);
+    game_set_piece_orientation(g, 1, 0, NORTH);
+
+    if (game_is_well_paired(g)) {  // Ce cas devrait échouer
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
     return true;
 }
+
 
 
 bool test_is_connected() {
@@ -136,6 +157,15 @@ bool test_is_connected() {
     bool is_connected3 = game_is_connected(g3);
     assert(is_connected3 == false);  
     game_delete(g3);
+
+    game g4 = game_new_empty();
+    game_set_piece_shape(g4, 0, 0, SEGMENT);
+    game_set_piece_shape(g4, 0, 1, SEGMENT); // Premier cluster
+    game_set_piece_shape(g4, 2, 2, SEGMENT);
+    game_set_piece_shape(g4, 2, 3, SEGMENT); // Deuxième cluster
+    bool is_connected4 = game_is_connected(g4);
+    assert(is_connected4 == false);  // Les deux clusters sont séparés
+    game_delete(g4);
 
 
     return true;
