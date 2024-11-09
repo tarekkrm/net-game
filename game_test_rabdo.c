@@ -170,9 +170,19 @@
     }
 
     game_set_piece_orientation(g, 0, 0, NORTH);
-    if (game_won(g) || game_is_well_paired(g)) {
+    game_set_piece_orientation(g, 0, 1, NORTH); 
+    if (game_is_well_paired(g) && !game_is_connected(g) && game_won(g)) {
         game_delete(g);
-        return false;  
+        return false; 
+    }
+
+    game_set_piece_shape(g, 0, 0, TEE);  
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
+    if (game_is_connected(g) && !game_is_well_paired(g) && game_won(g)) {
+        game_delete(g);
+        return false; 
     }
 
     game_delete(g);
