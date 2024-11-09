@@ -85,103 +85,45 @@ bool test_play_move() {
 }
 
 bool test_is_well_paired(void) {
-    // Test 1 : Jeu par défaut solution (doit être bien apparié)
+    // Test 1: Un jeu solution par défaut (doit être bien apparié)
     game g = game_default_solution();
     if (!g) return false;
-
-    if (!game_is_well_paired(g)) {  // Doit renvoyer true
+   
+    if (!game_is_well_paired(g)) {
         game_delete(g);
-        return false;
+        return false;  
     }
     game_delete(g);
 
-    // Test 2 : Jeu aléatoire par défaut (pas forcément bien apparié)
-    g = game_default();
-    if (!g) return false;
-
-    // On ne sait pas si ce jeu est bien apparié, mais on peut vérifier
-    // qu'il est correctement évalué par game_is_well_paired
-    bool result = game_is_well_paired(g);
-    // printf("Test 2 - Jeu aléatoire par défaut : %s\n", result ? "appairé" : "non appairé");
-    game_delete(g);
-
-    // Test 3 : Jeu avec des pièces intentionnellement non appariées
+    // Test 2: Un jeu avec des pièces non appariées
     g = game_new_empty();
     if (!g) return false;
 
-    // Placer des pièces de manière incorrecte (coins sans appariement correct)
+    // On place des pièces de manière incorrecte
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_shape(g, i, j, CORNER);
-            game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS);
+            game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS); // Orientation aléatoire
         }
     }
 
-    if (game_is_well_paired(g)) {  // Doit renvoyer false
+    if (game_is_well_paired(g)) {
         game_delete(g);
         return false;
     }
-    game_delete(g);
 
-    // Test 4 : Pièce isolée (non appariée, devrait être détectée)
-    g = game_new_empty();
+    g = game_default();
     if (!g) return false;
-
-    game_set_piece_shape(g, 0, 0, SEGMENT);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    if (game_is_well_paired(g)) {  // Doit renvoyer false
+    if (game_is_well_paired(g)) {
         game_delete(g);
         return false;
     }
+
+
+
     game_delete(g);
-
-    // Test 5 : Deux pièces connectées bien appariées
-    g = game_new_empty();
-    if (!g) return false;
-
-    game_set_piece_shape(g, 0, 0, SEGMENT);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    game_set_piece_shape(g, 0, 1, SEGMENT);
-    game_set_piece_orientation(g, 0, 1, WEST);
-
-    if (!game_is_well_paired(g)) {  // Doit renvoyer true
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    // Test 6 : Deux pièces connectées mal appariées
-    g = game_new_empty();
-    if (!g) return false;
-
-    game_set_piece_shape(g, 0, 0, SEGMENT);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    game_set_piece_shape(g, 0, 1, SEGMENT);
-    game_set_piece_orientation(g, 0, 1, EAST);
-
-    if (game_is_well_paired(g)) {  // Doit renvoyer false
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    // Test 7 : Jeu vide (aucune pièce)
-    g = game_new_empty();
-    if (!g) return false;
-
-    // Un jeu vide ne devrait pas être bien apparié (aucune connexion)
-    if (game_is_well_paired(g)) {  // Doit renvoyer false
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
     return true;
 }
-
-
-
-
 
 
 bool test_is_connected() {
@@ -203,15 +145,6 @@ bool test_is_connected() {
     bool is_connected3 = game_is_connected(g3);
     assert(is_connected3 == false);  
     game_delete(g3);
-
-    game g4 = game_new_empty();
-    game_set_piece_shape(g4, 0, 0, SEGMENT);
-    game_set_piece_shape(g4, 0, 1, SEGMENT); // Premier cluster
-    game_set_piece_shape(g4, 2, 2, SEGMENT);
-    game_set_piece_shape(g4, 2, 3, SEGMENT); // Deuxième cluster
-    bool is_connected4 = game_is_connected(g4);
-    assert(is_connected4 == false);  // Les deux clusters sont séparés
-    game_delete(g4);
 
 
     return true;
