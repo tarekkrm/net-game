@@ -204,36 +204,37 @@ bool test_won(void) {
 
   bool test_shuffle_orientation(void){
     game g = game_new_empty();  
-    if (!g) return false; 
+    if (!g) {
+        return false;
+    }
 
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            game_set_piece_shape(g, i, j, CORNER);  
-            game_set_piece_orientation(g, i, j, SOUTH);
+            game_set_piece_shape(g, i, j, CORNER); 
+            game_set_piece_orientation(g, i, j, SOUTH);  
         }
     }
 
     game g_copy = game_copy(g);
-    if (!g_copy) return false;
+    if (!g_copy) {
+        game_delete(g);
+        return false;
+    }
 
     game_shuffle_orientation(g);
 
- 
-    uint different_count = 0;
+    uint cpt = 0; 
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             if (game_get_piece_orientation(g, i, j) != game_get_piece_orientation(g_copy, i, j)) {
-                different_count++;
+                cpt++;  
             }
         }
     }
 
-    bool test_pass = (different_count > 0);
-
     game_delete(g);
     game_delete(g_copy);
-
-    return test_pass;
+    return cpt > 0;
 }
 
 
