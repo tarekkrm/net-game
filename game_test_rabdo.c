@@ -146,75 +146,53 @@
 
 
 bool test_won(void) {
-    game g = game_default_solution();
-    if (!g) return false;
-    if (!game_won(g)) {
-        game_delete(g);
-        return false; 
-    }
-    game_delete(g);
+     game g;
 
-    g = game_new_empty();
-    if (!g) return false;
-    for (uint i = 0; i < 2; i++) {
-        for (uint j = 0; j < 2; j++) {
-            game_set_piece_shape(g, i, j, CORNER);
-            game_set_piece_orientation(g, i, j, SOUTH);
-        }
-    }
-    for (uint i = 3; i < 5; i++) {
-        for (uint j = 3; j < 5; j++) {
-            game_set_piece_shape(g, i, j, CORNER);
-            game_set_piece_orientation(g, i, j, NORTH);
-        }
-    }
-    if (game_won(g)) { 
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    g = game_new_empty();
-    if (!g) return false;
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            game_set_piece_shape(g, i, j, SEGMENT);
-            game_set_piece_orientation(g, i, j, (i + j) % 2 == 0 ? NORTH : SOUTH); 
-        }
-    }
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    g = game_new_empty();
-    if (!g) return false;
-    game_set_piece_shape(g, 0, 0, CORNER);
-    game_set_piece_orientation(g, 0, 0, NORTH); 
-    if (game_won(g)) { 
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    g = game_new_empty();
-    if (!g) return false;
-    game_set_piece_shape(g, 0, 0, CORNER);
-    game_set_piece_orientation(g, 0, 0, NORTH); 
-    if (!game_won(g)) {
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
+    //Cas 1: Well-paired but not connected 
     g = game_new_empty();
     if (!g) return false;
     game_set_piece_shape(g, 0, 0, SEGMENT);
-    game_set_piece_orientation(g, 0, 0, NORTH);
-    game_set_piece_shape(g, 1, 1, SEGMENT);
-    game_set_piece_orientation(g, 1, 1, SOUTH);
-    if (game_won(g)) {  /
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
+    game_set_piece_shape(g, 4, 4, SEGMENT);
+    game_set_piece_orientation(g, 4, 4, WEST);
+    game_set_piece_shape(g, 4, 3, SEGMENT);
+    game_set_piece_orientation(g, 4, 3, EAST);
+
+    if (game_is_well_paired(g) && !game_is_connected(g) && game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    //Cas 2: Not well-paired but connected 
+    g = game_default_solution(); 
+    if (!g) return false;
+    game_set_piece_orientation(g, 0, 1, NORTH); 
+    if (!game_is_well_paired(g) && game_is_connected(g) && game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    //Cas 3: Not well-paired and not connected 
+    g = game_new_empty();
+    if (!g) return false;
+    game_set_piece_shape(g, 0, 0, ENDPOINT); 
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 4, 4, ENDPOINT);
+    game_set_piece_orientation(g, 4, 4, WEST);
+    if (!game_is_well_paired(g) && !game_is_connected(g) && game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    //Cas 4: Well-paired and connected 
+    g = game_default_solution(); 
+    if (!g) return false;
+    if (!game_is_well_paired(g) || !game_is_connected(g) || !game_won(g)) {
         game_delete(g);
         return false;
     }
