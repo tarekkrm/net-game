@@ -146,38 +146,39 @@
 
 
   bool test_won(void){
-      game g = game_default_solution(); //Solution valide
-      if(!g) return false;
+    game g = game_default_solution(); 
+    if (!g) return false;
 
-      if(!game_won(g)){
-          game_delete(g);
-          return false;
-      }
-      game_delete(g);
+    if (!game_won(g) || !game_is_well_paired(g) || !game_is_connected(g)) {
+        game_delete(g);
+        return false; 
+    }
+    game_delete(g);
 
-      g = game_new_empty();  
-      if(!g) return false;
+    g = game_new_empty();
+    if (!g) return false;
 
-      for(uint i = 0; i < DEFAULT_SIZE; i++){ //Un jeu avec des pièces mal orientées
-          for(uint j = 0; j < DEFAULT_SIZE; j++){
-              game_set_piece_shape(g, i, j, CORNER);  //Toutes les pièces en forme de coin
-              game_set_piece_orientation(g, i, j, SOUTH); //Mauvaise orientation
-          }
-      }
-      if(game_won(g)){
-          game_delete(g);
-          return false;
-      }
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            game_set_piece_shape(g, i, j, CORNER);
+            game_set_piece_orientation(g, i, j, SOUTH);  
+        }
+    }
+    if (game_won(g) || game_is_well_paired(g) || game_is_connected(g)) {
+        game_delete(g);
+        return false;  
+    }
 
-      game_set_piece_orientation(g, 0, 0, NORTH); //On modifie une seule pièce
-      if(game_won(g)){
-          game_delete(g);
-          return false;
-      }
+    game_set_piece_orientation(g, 0, 0, NORTH);
+    if (game_won(g) || game_is_well_paired(g)) {
+        game_delete(g);
+        return false;  
+    }
 
-      game_delete(g);
-      return true;
-  }
+    game_delete(g);
+    return true;
+}
+
 
 
   bool test_shuffle_orientation(void){
