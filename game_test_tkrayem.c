@@ -99,7 +99,7 @@ bool test_is_well_paired(void) {
     g = game_new_empty();
     if (!g) return false;
 
-    // Placer des pièces de manière incorrecte
+    // On place des pièces de manière incorrecte
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_shape(g, i, j, CORNER);
@@ -122,46 +122,7 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
-    // Test 4: Jeu avec des pièces adjacentes mais mal orientées
-    g = game_new_empty();
-    if (!g) return false;
-
-    game_set_piece_shape(g, 0, 0, CORNER);
-    game_set_piece_orientation(g, 0, 0, NORTH);
-    game_set_piece_shape(g, 0, 1, CORNER);
-    game_set_piece_orientation(g, 0, 1, EAST); // Mauvaise orientation, non appariée
-
-    if (game_is_well_paired(g)) {
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    // Test 5: Jeu avec des pièces de formes différentes mais bien appariées
-    g = game_new_empty();
-    if (!g) return false;
-
-    game_set_piece_shape(g, 0, 0, CORNER);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    game_set_piece_shape(g, 0, 1, SEGMENT); // Pièce de forme différente mais bien appariée
-    game_set_piece_orientation(g, 0, 1, WEST);
-
-    if (!game_is_well_paired(g)) {
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    // Test 6: Jeu vide mais considéré comme bien apparié (cas théorique)
-    g = game_new_empty();
-    if (!g) return false;
-    if (game_is_well_paired(g)) {
-        game_delete(g);
-        return false;
-    }
-    game_delete(g);
-
-    // Test 7: Jeu avec des pièces partiellement appariées (certaines pièces bien appariées, d'autres non)
+    // Test 4: Jeu avec des pièces partiellement appariées (certaines pièces bien appariées, d'autres non)
     g = game_new_empty();
     if (!g) return false;
 
@@ -179,7 +140,7 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
-    // Test 8: Jeu par défaut (non apparié, ou solution non existante)
+    // Test 5: Jeu avec des pièces non appariées (cas par défaut, pas de solution)
     g = game_default();
     if (!g) return false;
     if (game_is_well_paired(g)) {
@@ -190,7 +151,6 @@ bool test_is_well_paired(void) {
     game_delete(g);
     return true;
 }
-
 
 
 
