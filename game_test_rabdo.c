@@ -145,7 +145,7 @@
   }
 
 
-  bool test_won(void){
+bool test_won(void) {
     game g = game_default_solution();
     if (!g) return false;
     if (!game_won(g)) {
@@ -198,8 +198,31 @@
     }
     game_delete(g);
 
+    g = game_new_empty();
+    if (!g) return false;
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_orientation(g, 0, 0, NORTH); 
+    if (!game_won(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    g = game_new_empty();
+    if (!g) return false;
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, NORTH);
+    game_set_piece_shape(g, 1, 1, SEGMENT);
+    game_set_piece_orientation(g, 1, 1, SOUTH);
+    if (game_won(g)) {  /
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
     return true;
 }
+
 
   bool test_shuffle_orientation(void){
       game g = game_new_empty();  
