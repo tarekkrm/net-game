@@ -95,15 +95,14 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
-    // Test 2: Jeu avec des pièces non appariées (exemple aléatoire)
+    // Test 2: Jeu avec des pièces non appariées (cas général)
     g = game_new_empty();
     if (!g) return false;
 
-    // Placement incorrect de pièces en coin
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         for (uint j = 0; j < DEFAULT_SIZE; j++) {
             game_set_piece_shape(g, i, j, CORNER);
-            game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS); // Orientation aléatoire
+            game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS);
         }
     }
 
@@ -113,21 +112,33 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
-    // Test 3: Jeu avec des pièces qui se correspondent partiellement
+    // Test 3: Pièce isolée (non appariée mais devrait être détectée)
     g = game_new_empty();
     if (!g) return false;
 
-    // Placer deux segments bien orientés
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    if (game_is_well_paired(g)) {  // Cas incorrect, devrait renvoyer faux
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    // Test 4: Cas de figure partiellement appariée
+    g = game_new_empty();
+    if (!g) return false;
+
+    // Placement d'une pièce correctement appariée avec une pièce voisine
     game_set_piece_shape(g, 0, 0, SEGMENT);
     game_set_piece_orientation(g, 0, 0, EAST);
     game_set_piece_shape(g, 0, 1, SEGMENT);
     game_set_piece_orientation(g, 0, 1, WEST);
 
-    // Ajouter une pièce mal orientée à côté
-    game_set_piece_shape(g, 1, 0, CORNER);
+    // Ajouter une pièce qui n'est pas bien orientée pour casser l'appariement
+    game_set_piece_shape(g, 1, 0, SEGMENT);
     game_set_piece_orientation(g, 1, 0, NORTH);
 
-    if (game_is_well_paired(g)) {  // Ce cas devrait échouer
+    if (game_is_well_paired(g)) {  // Devrait renvoyer faux
         game_delete(g);
         return false;
     }
@@ -135,6 +146,7 @@ bool test_is_well_paired(void) {
 
     return true;
 }
+
 
 
 
