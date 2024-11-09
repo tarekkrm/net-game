@@ -112,6 +112,35 @@ bool test_is_well_paired(void) {
         return false;
     }
 
+    // Test 3: Jeu avec une seule pièce (ne doit pas être bien apparié)
+    g = game_new_empty();
+    if (!g) return false;
+    game_set_piece_shape(g, 0, 0, SEGMENT); // Une seule pièce
+    if (game_is_well_paired(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    // Test 4: Jeu avec des pièces partiellement appariées (certaines pièces bien appariées, d'autres non)
+    g = game_new_empty();
+    if (!g) return false;
+
+    // Placer une pièce bien appariée et une mal appariée
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_orientation(g, 0, 0, NORTH);
+    game_set_piece_shape(g, 1, 0, CORNER);
+    game_set_piece_orientation(g, 1, 0, SOUTH); // Bien appariée
+    game_set_piece_shape(g, 2, 0, SEGMENT);
+    game_set_piece_orientation(g, 2, 0, EAST); // Non appariée
+
+    if (game_is_well_paired(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+    // Test 5: Jeu avec des pièces non appariées (cas par défaut, pas de solution)
     g = game_default();
     if (!g) return false;
     if (game_is_well_paired(g)) {
@@ -119,11 +148,10 @@ bool test_is_well_paired(void) {
         return false;
     }
 
-
-
     game_delete(g);
     return true;
 }
+
 
 
 bool test_is_connected() {
