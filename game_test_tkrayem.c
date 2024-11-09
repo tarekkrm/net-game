@@ -146,9 +146,12 @@ bool test_is_connected() {
     assert(is_connected3 == false);  
     game_delete(g3);
 
-    game g4 = game_new_empty();
-    bool is_connected4 = game_is_connected(g4);
-    assert(is_connected4 == true);
+    game g5 = game_new_empty();
+    game_set_piece_shape(g5, 0, 0, SEGMENT);
+    game_set_piece_shape(g5, 1, 1, SEGMENT); // Pièce isolée
+    bool is_connected5 = game_is_connected(g5);
+    assert(is_connected5 == false);  // Les pièces ne sont pas connectées
+    game_delete(g5);
 
     return true;
 }
