@@ -111,6 +111,7 @@ bool test_is_well_paired(void) {
         game_delete(g);
         return false;
     }
+    game_delete(g);
 
     // Test 3: Jeu avec une seule pièce (ne doit pas être bien apparié)
     g = game_new_empty();
@@ -151,6 +152,7 @@ bool test_is_well_paired(void) {
     game_delete(g);
     return true;
 }
+
 
 
 
