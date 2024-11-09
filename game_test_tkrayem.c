@@ -144,8 +144,22 @@ bool test_is_well_paired(void) {
     }
     game_delete(g);
 
+    // Test 5: Jeu par défaut aléatoire (pas forcément apparié)
+    g = game_default();
+    if (!g) return false;
+
+    // On suppose que ce jeu aléatoire n'est pas bien apparié,
+    // donc game_is_well_paired devrait renvoyer false
+    if (game_is_well_paired(g)) {
+        game_delete(g);
+        return false;
+    }
+    game_delete(g);
+
+
     return true;
 }
+
 
 
 
