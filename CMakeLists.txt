@@ -5,7 +5,10 @@ include(CTest)
 enable_testing()
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
-
+add_library(libgame STATIC
+    src/game.c
+    src/game_aux.c
+)
 add_executable(game_text game_text.c)
 add_executable(game_test_tkrayem game_test_tkrayem.c)
 add_executable(game_test_rabdo game_test_rabdo.c)
