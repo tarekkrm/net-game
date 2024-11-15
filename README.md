@@ -141,7 +141,10 @@ int* copyArray(int size, int * array)
   return newarray;
 }
 ```
-
+##Autors 
+Chafi Chihab 
+Rani Abdo 
+Tarek Krayem
 ## References
 
 * <https://en.wikipedia.org/wiki/net>
