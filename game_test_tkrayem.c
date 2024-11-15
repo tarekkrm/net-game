@@ -156,6 +156,7 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected() {
+<<<<<<< Updated upstream
   // Test 1: Jeu par défaut (vérifier sans supposer la connexion)
   game g1 = game_default_solution();
   bool is_connected1 = game_is_connected(g1);
@@ -182,6 +183,33 @@ bool test_is_connected() {
   bool is_connected5 = game_is_connected(g5);
   assert(is_connected5 == false);  // Les pièces ne sont pas connectées
   game_delete(g5);
+=======
+    game g1 = game_default_solution();
+    bool is_connected1 = game_is_connected(g1);
+    assert(is_connected1 == true);
+    game_delete(g1); 
+
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2, 0, 0, SEGMENT);
+    bool is_connected2 = game_is_connected(g2);
+    assert(is_connected2 == false);
+    game_delete(g2);
+
+    game g3 = game_new_empty();
+    game_set_piece_shape(g3, 0, 0, EMPTY);
+    game_set_piece_shape(g3, 1, 1, EMPTY);
+    bool is_connected3 = game_is_connected(g3);
+    assert(is_connected3 == false);
+    game_delete(g3);
+
+    game g4 = game_new_empty();
+    game_set_piece_shape(g4, 0, 0, SEGMENT);
+    game_set_piece_shape(g4, 0, 1, SEGMENT);
+    game_set_piece_shape(g4, 1, 1, SEGMENT);
+    bool is_connected4 = game_is_connected(g4);
+    assert(is_connected4 == true);
+    game_delete(g4);
+>>>>>>> Stashed changes
 
   return true;
 }
