@@ -195,7 +195,6 @@ bool test_is_connected() {
     return true;
 }
 
-
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   fprintf(stderr, "Available tests:\n");
