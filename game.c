@@ -7,29 +7,41 @@
 #include "game_struct.h"
 
 game game_new_empty(void) {
-  game g = malloc(sizeof(game));  // malloc of the structure
-  if (g == NULL) {                // test of malloc
+  game g = malloc(sizeof(struct game_s));  // malloc of the structure
+  if (g == NULL) {                         // test of malloc
     fprintf(stderr, "not enough memory");
     exit(EXIT_FAILURE);
   }
   // same as allocation of 2D table
-  g->grille = malloc(DEFAULT_SIZE * sizeof(int*));  // table of pointers
-  if (g->grille == NULL) {                          // test of malloc
+  g->shapes =
+      malloc(DEFAULT_SIZE * sizeof(shape*));  // table of pointers of shape
+  if (g->shapes == NULL) {                    // test of malloc
     fprintf(stderr, "not enough memory");
     exit(EXIT_FAILURE);
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    g->grille[i] = malloc(DEFAULT_SIZE * sizeof(int));
+  g->orientations = malloc(DEFAULT_SIZE * sizeof(direction*));
+  if (g->orientations == NULL) {  // test of malloc
+    fprintf(stderr, "not enough memory");
 
-    if (g->grille[i] == NULL) {  // test of malloc
-      fprintf(stderr, "not enough memory");
-      exit(EXIT_FAILURE);
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+      g->shapes[i] = malloc(DEFAULT_SIZE * sizeof(shape));
+
+      if (g->shapes[i] == NULL) {  // test of malloc
+        fprintf(stderr, "not enough memory");
+        exit(EXIT_FAILURE);
+      }
+      g->orientations[i] = malloc(DEFAULT_SIZE * sizeof(direction));
+      if (g->orientations[i] == NULL) {  // test of malloc
+        fprintf(stderr, "not enough memory");
+        exit(EXIT_FAILURE);
+      }
+
+      g->orientations[i] = NORTH;  // initialising directions on NORTH
+      g->shapes[i] = EMPTY;        // initialising shapes on EMPTY
     }
-    g->direction[i] = NORTH;    // initialising directions on NORTH
-    g->orientation[i] = EMPTY;  // initialising shapes on EMPTY
-  }
 
-  return g;
+    return g;
+  }
 }
 
 game game_new(shape* shapes, direction* orientations) { return NULL; }
@@ -38,7 +50,15 @@ game game_copy(cgame g) { return NULL; }
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { return true; }
 
-void game_delete(game g) {}
+void game_delete(game g) {
+  // incorret
+  if (g != NULL) {
+    for (int i = 0; i < DEFAULT_SIZE; i++) {
+      free(g->grille[i]);
+    }
+    free(g->grille);
+  }
+}
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {}
 

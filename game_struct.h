@@ -4,9 +4,8 @@
 #include <stdbool.h>
 
 struct game_s {
-  int** grille;
-  shape* orientation;
-  direction* direction;
+  shape* shapes;
+  direction* orientations;
 };
 
 typedef struct game_s* game;
