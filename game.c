@@ -2,10 +2,11 @@
 #include "game.h"
 #include "game_struct.h"
 #include <stdbool.h>
+#include <stdlib.h>
 
 game game_new_empty(void){
 
-    return NULL;
+    return (game)calloc(1,sizeof(struct game_s));
 }
 
 game game_new(shape* shapes, direction* orientations){
