@@ -105,9 +105,21 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   g->orientations[i * DEFAULT_SIZE + j] = o;
 }
 
-shape game_get_piece_shape(cgame g, uint i, uint j) { return EMPTY; }
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  if( g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE ){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+  return g->shapes[i * DEFAULT_SIZE + j];
+   }
 
-direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  if( g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE ){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+  g->orientations[i * DEFAULT_SIZE + j];
+  }
 
 void game_play_move(game g, uint i, uint j, int nb_quater_turns) {}
 
