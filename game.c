@@ -44,7 +44,34 @@ game game_new_empty(void) {
   }
 }
 
-game game_new(shape* shapes, direction* orientations) { return NULL; }
+game game_new(shape* shapes, direction* orientations) {
+    game g = game_new_empty();
+    if( g == NULL){
+      fprintf(stderr, "Invalid parameter!\n");
+      exit(EXIT_FAILURE);
+    }
+    if(shapes == NULL){
+        for (uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++){
+            g->shapes[i] = EMPTY;
+        }
+    }
+    else{
+        for (uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++) {
+            g->shapes[i] = shapes[i];
+        }
+    }
+    if(orientations == NULL){
+        for (uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++) {
+            g->orientations[i] = NORTH;
+        }
+    }
+    else{
+        for (uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++) {
+            g->orientations[i] = orientations[i];
+        }
+    }
+     return g;
+}
 
 game game_copy(cgame g) { return NULL; }
 
@@ -60,7 +87,12 @@ void game_delete(game g) {
   }
 }
 
-void game_set_piece_shape(game g, uint i, uint j, shape s) {}
+void game_set_piece_shape(game g, uint i, uint j, shape s) {
+  if( g == NULL){
+
+  }
+
+}
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {}
 
