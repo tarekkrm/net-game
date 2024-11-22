@@ -111,12 +111,14 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 }
 
 void game_delete(game g) {
-  // incorret
   if (g != NULL) {
     for (int i = 0; i < DEFAULT_SIZE; i++) {
-      free(g->grille[i]);
+      free(g->shapes[i]);        // Free each row of shapes
+      free(g->orientations[i]);  // same thing^
     }
-    free(g->grille);
+    free(g->shapes);              // Free the array of shape pointers
+    free(g->orientations);        // same thing^
+    free(g);                      // Free the game structure
   }
 }
 
