@@ -88,10 +88,11 @@ void game_delete(game g) {
 }
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if( g == NULL){
-
+  if( g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE ){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
   }
-
+  g->shapes[i * DEFAULT_SIZE + j] = s;
 }
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {}
