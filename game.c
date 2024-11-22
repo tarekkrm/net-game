@@ -73,19 +73,50 @@ game game_new(shape* shapes, direction* orientations) {
      return g;
 }
 
-game game_copy(cgame g) { return NULL; }
+game game_copy(cgame g) { 
+  if( g == NULL ){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+  game copy = game_new(NULL, NULL);
+  for(uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++){
+    copy->shapes[i] = g->shapes[i];
+    copy->orientations[i] = g->orientations[i];
+  }
+  return copy; 
+}
 
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { return true; }
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { 
+  if(g1 == NULL || g2 == NULL){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+
+  uint size = DEFAULT_SIZE * DEFAULT_SIZE;
+  
+  if(ignore_orientation){
+    for (uint i = 0; i < size; i++) {
+      if (g1->shapes[i] != g2->shapes[i]) {
+        return false;
+      }
+    }
+  } else {
+    for (uint i = 0; i < size; i++) {
+      if (g1->shapes[i] != g2->shapes[i] || g1->orientations[i] != g2->orientations[i]) {
+        return false;
+      }
+    }
+  }
+  return true; 
+}
 
 void game_delete(game g) {
+  // incorret
   if (g != NULL) {
     for (int i = 0; i < DEFAULT_SIZE; i++) {
-      free(g->shapes[i]);        // Free each row of shapes
-      free(g->orientations[i]);  // same thing ^
+      free(g->grille[i]);
     }
-    free(g->shapes);              // Free the array of shape pointers
-    free(g->orientations);        // same thing ^
-    free(g);                      // Free the game structure
+    free(g->grille);
   }
 }
 
