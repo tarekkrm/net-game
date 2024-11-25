@@ -1,41 +1,42 @@
 #include "game_aux.h"
-#include "game_struct.h"
-#include <stdlib.h> 
+
 #include <stdbool.h>
+#include <stdlib.h>
 
-void game_print(cgame g) {
-    
+#include "game_struct.h"
+
+void game_print(cgame g) {  // tarek
 }
 
-game game_default(void) {
-    
-    return NULL; 
+game game_default(void) {  // rani
+
+  return NULL;
 }
 
-game game_default_solution(void) {
+game game_default_solution(void) {  // chihab
 
-    return NULL;  
+  return NULL;
 }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
-    return false;  
+  // chihab
+  return false;
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-
-    return false;  
+  // TAREK
+  return false;
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-    return NOEDGE;  
+  return NOEDGE;
 }
-
-bool game_is_well_paired(cgame g) {
-    
-    return true;  
-}
+// chihab
+bool game_is_well_paired(cgame g) { return true; }
+// tarek & rani
 
 bool game_is_connected(cgame g) {
-    return true; 
+  // rani
+  return true;
 }
