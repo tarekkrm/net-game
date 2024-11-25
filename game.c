@@ -138,7 +138,13 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 
 void game_play_move(game g, uint i, uint j, int nb_quater_turns) {}
 
-bool game_won(cgame g) { return true; }
+bool game_won(cgame g) { 
+  if (g == NULL) {
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+  return (game_is_well_paired(g) && game_is_connected(g)); 
+}
 
 void game_reset_orientation(game g) {
   if (g == NULL) {
