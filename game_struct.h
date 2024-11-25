@@ -4,8 +4,8 @@
 #include <stdbool.h>
 
 struct game_s {
-    int score;
-    int level;
+  shape* shapes;
+  direction* orientations;
 };
 
 typedef struct game_s* game;
