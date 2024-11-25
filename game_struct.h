@@ -8,7 +8,4 @@ struct game_s {
   direction* orientations;
 };
 
-typedef struct game_s* game;
-typedef const struct game_s* cgame;
-
 #endif
