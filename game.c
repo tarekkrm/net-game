@@ -24,7 +24,7 @@ game game_new_empty(void) {
     fprintf(stderr, "not enough memory");
   }
 
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+  for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
     g->orientations[i] = NORTH;  // initialising directions on NORTH
     g->shapes[i] = EMPTY;        // initialising shapes on EMPTY
   }
@@ -140,6 +140,30 @@ void game_play_move(game g, uint i, uint j, int nb_quater_turns) {}
 
 bool game_won(cgame g) { return true; }
 
-void game_reset_orientation(game g) {}
+void game_reset_orientation(game g) {
+  if (g == NULL) {
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+  int size = DEFAULT_SIZE * DEFAULT_SIZE;
+  for (uint i = 0; i < size; i++) {
+    uint ligne = i / DEFAULT_SIZE;
+    uint colonne = i % DEFAULT_SIZE;
+    game_set_piece_orientation(g, ligne, colonne, NORTH);
+  }
+}
 
-void game_shuffle_orientation(game g) {}
+void game_shuffle_orientation(game g) {
+  if (g == NULL) {
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+
+  int size = DEFAULT_SIZE * DEFAULT_SIZE;
+  for (uint i = 0; i < size; i++) {
+    direction random_orientation = (direction)(rand() % 4);
+    uint ligne = i / DEFAULT_SIZE;
+    uint colonne = i % DEFAULT_SIZE;
+    game_set_piece_orientation(g, ligne, colonne, random_orientation);
+  }
+}
