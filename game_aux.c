@@ -99,11 +99,49 @@ void game_print(cgame g) {
     printf("-\n");
 }
 
+<<<<<<< Updated upstream
 
 
 game game_default(void) {  // rani
+=======
+game game_default(void) {
+>>>>>>> Stashed changes
 
-  return NULL;
+    game g = game_new_empty();
+    if (g == NULL)
+      return NULL;
+
+    game_set_piece(g, 0, 0, CORNER, S); // ┘
+    game_set_piece(g, 0, 1, ENDPOINT, N); // ^
+    game_set_piece(g, 0, 2, ENDPOINT, W); // <
+    game_set_piece(g, 0, 3, CORNER, W); // └
+    game_set_piece(g, 0, 4, ENDPOINT, S); // v
+
+    game_set_piece(g, 1, 0, TEE, N); // ┬
+    game_set_piece(g, 1, 1, TEE, E); // ┤
+    game_set_piece(g, 1, 2, TEE, S); // ┴
+    game_set_piece(g, 1, 3, TEE, W); // ├
+    game_set_piece(g, 1, 4, TEE, W); // ├
+
+    game_set_piece(g, 2, 0, ENDPOINT, E); // >
+    game_set_piece(g, 2, 1, ENDPOINT, N); // ^
+    game_set_piece(g, 2, 2, TEE, E); // ┤
+    game_set_piece(g, 2, 3, ENDPOINT, W); // <
+    game_set_piece(g, 2, 4, SEGMENT, E); // -
+
+    game_set_piece(g, 3, 0, ENDPOINT, S); // v
+    game_set_piece(g, 3, 1, TEE, N); // ┬
+    game_set_piece(g, 3, 2, TEE, S); // ┴
+    game_set_piece(g, 3, 3, CORNER, S); // ┘
+    game_set_piece(g, 3, 4, SEGMENT, N); // |
+
+    game_set_piece(g, 4, 0, ENDPOINT, E); // >
+    game_set_piece(g, 4, 1, TEE, E); // ┤
+    game_set_piece(g, 4, 2, ENDPOINT, S); // v
+    game_set_piece(g, 4, 3, ENDPOINT, E); // >
+    game_set_piece(g, 4, 4, ENDPOINT, S); // v
+
+    return g; 
 }
 
 game game_default_solution(void) {  // chihab
