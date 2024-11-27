@@ -2,11 +2,104 @@
 
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "game_struct.h"
 
-void game_print(cgame g) {  // tarek
+void game_print(cgame g) { 
+   if (g == NULL) {
+    printf("Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
+
+  uint height = DEFAULT_SIZE;
+  uint width = DEFAULT_SIZE;
+
+ 
+
+    // Affichage des indices de colonnes
+    printf("   ");
+    for (uint col = 0; col < width; col++) {
+        printf("%d ", col);
+    }
+    printf("\n   ");
+    for (uint col = 0; col < width; col++) {
+        printf("--");
+    }
+    printf("-\n");
+
+    for (uint row = 0; row < height; row++) {
+        printf("%d |", row); // Affichage des indices de lignes
+        for (uint col = 0; col < width; col++) {
+            shape s = game_get_piece_shape(g, row, col);
+            direction d = game_get_piece_orientation(g, row, col);
+            char c;
+
+            // Correspondance des formes et orientations avec des caractères ASCII
+            if (s == EMPTY) {
+                c = '.'; // Case vide
+            } else if (s == ENDPOINT) {
+                if (d == NORTH) {
+                    c = '^';
+                } else if (d == SOUTH) {
+                    c = 'v';
+                } else if (d == EAST) {
+                    c = '>';
+                } else if (d == WEST) {
+                    c = '<';
+                } else {
+                    c = '?';
+                }
+            } else if (s == SEGMENT) {
+                if (d == NORTH || d == SOUTH) {
+                    c = '|';
+                } else if (d == EAST || d == WEST) {
+                    c = '-';
+                } else {
+                    c = '?';
+                }
+            } else if (s == CORNER) {
+                if (d == NORTH) {
+                    c = 'L'; // Exemple: coin nord
+                } else if (d == SOUTH) {
+                    c = 'J'; // Exemple: coin sud
+                } else if (d == EAST) {
+                    c = 'r'; // Exemple: coin est
+                } else if (d == WEST) {
+                    c = 'l'; // Exemple: coin ouest
+                } else {
+                    c = '?';
+                }
+            } else if (s == TEE) {
+                if (d == NORTH) {
+                    c = 'T'; // Exemple: té vers le haut
+                } else if (d == SOUTH) {
+                    c = 'Y'; // Exemple: té vers le bas
+                } else if (d == EAST) {
+                    c = 'G'; // Exemple: té vers la droite
+                } else if (d == WEST) {
+                    c = 'F'; // Exemple: té vers la gauche
+                } else {
+                    c = '?';
+                }
+            } else {
+                c = '?'; // Cas par défaut pour des formes inconnues
+            }
+
+            printf("%c ", c); // Affiche la pièce
+        }
+        printf("|\n");
+    }
+
+    // Affichage de la ligne inférieure
+    printf("   ");
+    for (uint col = 0; col < width; col++) {
+        printf("--");
+    }
+    printf("-\n");
 }
+
+
 
 game game_default(void) {  // rani
 
@@ -39,4 +132,16 @@ bool game_is_well_paired(cgame g) { return true; }
 bool game_is_connected(cgame g) {
   // rani
   return true;
+}
+int main(void){
+  game g = game_new_empty();
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      game_set_piece_shape(g, i, j, CORNER);
+      game_set_piece_orientation(g, i, j, NORTH);
+    }
+  }
+  game_print(g);
+  game_delete(g);
+  return EXIT_SUCCESS;
 }
