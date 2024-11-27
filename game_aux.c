@@ -99,13 +99,9 @@ void game_print(cgame g) {
     printf("-\n");
 }
 
-<<<<<<< Updated upstream
 
 
-game game_default(void) {  // rani
-=======
 game game_default(void) {
->>>>>>> Stashed changes
 
     game g = game_new_empty();
     if (g == NULL)
@@ -168,18 +164,10 @@ bool game_is_well_paired(cgame g) { return true; }
 // tarek & rani
 
 bool game_is_connected(cgame g) {
-  // rani
-  return true;
-}
-int main(void){
-  game g = game_new_empty();
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      game_set_piece_shape(g, i, j, CORNER);
-      game_set_piece_orientation(g, i, j, NORTH);
-    }
+  if (g == NULL){
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
   }
-  game_print(g);
-  game_delete(g);
-  return EXIT_SUCCESS;
+
+  return true;
 }
