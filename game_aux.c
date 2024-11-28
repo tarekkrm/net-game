@@ -106,96 +106,187 @@ game game_default(void) {
 
     game g = game_new_empty();
     if (g == NULL)
-      return NULL;
+        return NULL;
 
-    game_set_piece_shape(g, 0, 0, CORNER); // ┘
+    game_set_piece_shape(g, 0, 0, CORNER);
     game_set_piece_orientation(g, 0, 0, SOUTH);
 
-    game_set_piece_shape(g, 0, 1, ENDPOINT); // ^
+    game_set_piece_shape(g, 0, 1, ENDPOINT);
     game_set_piece_orientation(g, 0, 1, NORTH);
 
-    game_set_piece_shape(g, 0, 2, ENDPOINT); // <
+    game_set_piece_shape(g, 0, 2, ENDPOINT);
     game_set_piece_orientation(g, 0, 2, WEST);
 
-    game_set_piece_shape(g, 0, 3, CORNER); // └
+    game_set_piece_shape(g, 0, 3, CORNER);
     game_set_piece_orientation(g, 0, 3, WEST);
 
-    game_set_piece_shape(g, 0, 4, ENDPOINT); // v
+    game_set_piece_shape(g, 0, 4, ENDPOINT);
     game_set_piece_orientation(g, 0, 4, SOUTH);
 
-    game_set_piece_shape(g, 1, 0, TEE); // ┬
+    game_set_piece_shape(g, 1, 0, TEE);
     game_set_piece_orientation(g, 1, 0, NORTH);
 
-    game_set_piece_shape(g, 1, 1, TEE); // ┤
+    game_set_piece_shape(g, 1, 1, TEE);
     game_set_piece_orientation(g, 1, 1, EAST);
 
-    game_set_piece_shape(g, 1, 2, TEE); // ┴
+    game_set_piece_shape(g, 1, 2, TEE);
     game_set_piece_orientation(g, 1, 2, SOUTH);
 
     game_set_piece_shape(g, 1, 3, TEE);
-    game_set_piece_orientation(g, 1, 3, WEST); // ├
+    game_set_piece_orientation(g, 1, 3, WEST);
 
     game_set_piece_shape(g, 1, 4, TEE);
-    game_set_piece_orientation(g, 1, 4, WEST); // ├
+    game_set_piece_orientation(g, 1, 4, WEST);
 
     game_set_piece_shape(g, 2, 0, ENDPOINT);
-    game_set_piece_orientation(g, 2, 0, EAST); // >
+    game_set_piece_orientation(g, 2, 0, EAST);
 
     game_set_piece_shape(g, 2, 1, ENDPOINT);
-    game_set_piece_orientation(g, 2, 1, NORTH); // ^
+    game_set_piece_orientation(g, 2, 1, NORTH);
 
     game_set_piece_shape(g, 2, 2, TEE);
-    game_set_piece_orientation(g, 2, 2, EAST); // ┤
+    game_set_piece_orientation(g, 2, 2, EAST);
 
     game_set_piece_shape(g, 2, 3, ENDPOINT);
-    game_set_piece_orientation(g, 2, 3, WEST); // <
+    game_set_piece_orientation(g, 2, 3, WEST);
 
     game_set_piece_shape(g, 2, 4, SEGMENT);
-    game_set_piece_orientation(g, 2, 4, EAST); // -
+    game_set_piece_orientation(g, 2, 4, EAST);
 
     game_set_piece_shape(g, 3, 0, ENDPOINT);
-    game_set_piece_orientation(g, 3, 0, SOUTH); // v
+    game_set_piece_orientation(g, 3, 0, SOUTH);
 
     game_set_piece_shape(g, 3, 1, TEE);
-    game_set_piece_orientation(g, 3, 1, NORTH); // ┬
+    game_set_piece_orientation(g, 3, 1, NORTH);
 
     game_set_piece_shape(g, 3, 2, TEE);
-    game_set_piece_orientation(g, 3, 2, SOUTH); // ┴
+    game_set_piece_orientation(g, 3, 2, SOUTH);
 
     game_set_piece_shape(g, 3, 3, CORNER);
-    game_set_piece_orientation(g, 3, 3, SOUTH); // ┘
+    game_set_piece_orientation(g, 3, 3, SOUTH);
 
     game_set_piece_shape(g, 3, 4, SEGMENT);
-    game_set_piece_orientation(g, 3, 4, NORTH); // |
+    game_set_piece_orientation(g, 3, 4, NORTH);
 
     game_set_piece_shape(g, 4, 0, ENDPOINT);
-    game_set_piece_orientation(g, 4, 0, EAST); // >
+    game_set_piece_orientation(g, 4, 0, EAST);
 
     game_set_piece_shape(g, 4, 1, TEE);
-    game_set_piece_orientation(g, 4, 1, EAST); // ┤
+    game_set_piece_orientation(g, 4, 1, EAST);
 
     game_set_piece_shape(g, 4, 2, ENDPOINT);
-    game_set_piece_orientation(g, 4, 2, SOUTH); // v
+    game_set_piece_orientation(g, 4, 2, SOUTH);
 
     game_set_piece_shape(g, 4, 3, ENDPOINT);
-    game_set_piece_orientation(g, 4, 3, EAST); // >
+    game_set_piece_orientation(g, 4, 3, EAST);
 
     game_set_piece_shape(g, 4, 4, ENDPOINT);
-    game_set_piece_orientation(g, 4, 4, SOUTH); // v
+    game_set_piece_orientation(g, 4, 4, SOUTH);
 
     return g;
- 
 }
 
-game game_default_solution(void) {  // chihab
 
-  return NULL;
+game game_default_solution(void) {  // chihab
+  game g = game_new_empty();
+    if (g == NULL)
+        return NULL;
+
+    
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_orientation(g, 0, 0, SOUTH); 
+    game_set_piece_shape(g, 0, 1, ENDPOINT);
+    game_set_piece_orientation(g, 0, 1, NORTH); 
+    game_set_piece_shape(g, 0, 2, ENDPOINT);
+    game_set_piece_orientation(g, 0, 2, WEST); 
+    game_set_piece_shape(g, 0, 3, CORNER);
+    game_set_piece_orientation(g, 0, 3, WEST);
+    game_set_piece_shape(g, 0, 4, ENDPOINT);
+    game_set_piece_orientation(g, 0, 4, SOUTH); 
+    
+    game_set_piece_shape(g, 1, 0, TEE);
+    game_set_piece_orientation(g, 1, 0, NORTH); 
+    game_set_piece_shape(g, 1, 1, TEE);
+    game_set_piece_orientation(g, 1, 1, EAST); 
+    game_set_piece_shape(g, 1, 2, TEE);
+    game_set_piece_orientation(g, 1, 2, SOUTH);
+    game_set_piece_shape(g, 1, 3, TEE);
+    game_set_piece_orientation(g, 1, 3, WEST); 
+    game_set_piece_shape(g, 1, 4, TEE);
+    game_set_piece_orientation(g, 1, 4, WEST); 
+    
+    game_set_piece_shape(g, 2, 0, ENDPOINT);
+    game_set_piece_orientation(g, 2, 0, EAST); 
+    game_set_piece_shape(g, 2, 1, ENDPOINT);
+    game_set_piece_orientation(g, 2, 1, NORTH); 
+    game_set_piece_shape(g, 2, 2, TEE);
+    game_set_piece_orientation(g, 2, 2, EAST); 
+    game_set_piece_shape(g, 2, 3, ENDPOINT);
+    game_set_piece_orientation(g, 2, 3, WEST); 
+    game_set_piece_shape(g, 2, 4, SEGMENT);
+    game_set_piece_orientation(g, 2, 4, EAST); 
+
+    
+    game_set_piece_shape(g, 3, 0, ENDPOINT);
+    game_set_piece_orientation(g, 3, 0, SOUTH);
+    game_set_piece_shape(g, 3, 1, TEE);
+    game_set_piece_orientation(g, 3, 1, NORTH); 
+    game_set_piece_shape(g, 3, 2, TEE);
+    game_set_piece_orientation(g, 3, 2, SOUTH); 
+    game_set_piece_shape(g, 3, 3, CORNER);
+    game_set_piece_orientation(g, 3, 3, SOUTH); 
+    game_set_piece_shape(g, 3, 4, SEGMENT);
+    game_set_piece_orientation(g, 3, 4, NORTH); 
+
+    game_set_piece_shape(g, 4, 0, ENDPOINT);
+    game_set_piece_orientation(g, 4, 0, EAST); 
+    game_set_piece_shape(g, 4, 1, TEE);
+    game_set_piece_orientation(g, 4, 1, EAST); 
+    game_set_piece_shape(g, 4, 2, ENDPOINT);
+    game_set_piece_orientation(g, 4, 2, SOUTH); 
+    game_set_piece_shape(g, 4, 3, ENDPOINT);
+    game_set_piece_orientation(g, 4, 3, EAST); 
+    game_set_piece_shape(g, 4, 4, ENDPOINT);
+    game_set_piece_orientation(g, 4, 4, SOUTH); 
+
+    return g; 
 }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
   // chihab
-  return false;
+  if (g == NULL || pi_next == NULL || pj_next == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        return false;
+    }
+
+    *pi_next = i;
+    *pj_next = j;
+
+    // Calcul des coordonnées en fonction de la direction
+    switch (d) {
+        case NORTH:
+            if (i == 0) return false; 
+            *pi_next = i - 1;
+            break;
+        case SOUTH:
+            if (i == DEFAULT_SIZE - 1) return false; 
+            *pi_next = i + 1;
+            break;
+        case EAST:
+            if (j == DEFAULT_SIZE - 1) return false; 
+            *pj_next = j + 1;
+            break;
+        case WEST:
+            if (j == 0) return false; 
+            *pj_next = j - 1;
+            break;
+        default:
+            fprintf(stderr, "direction invalide!\n");
+            return false;
+    }
+
+    return true;
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
