@@ -1,4 +1,6 @@
 #include "game.h"
+#include "game_aux.h"
+
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -136,7 +138,21 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->orientations[i * DEFAULT_SIZE + j];
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quater_turns) {}
+void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "Invalid parameter in game_play_move!\n");
+    exit(EXIT_FAILURE);
+  }
+  direction current_orientation = game_get_piece_orientation(g, i, j);
+  direction new_orientation = (current_orientation + nb_quater_turns) % 4;
+
+  if (new_orientation < 0) {
+    new_orientation += 4;
+  }
+  // Mettre à jour l'orientation de la pièce
+  game_set_piece_orientation(g, i, j, new_orientation);
+}
+
 
 bool game_won(cgame g) { 
   if (g == NULL) {
