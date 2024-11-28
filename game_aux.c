@@ -295,7 +295,32 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  return NOEDGE;
+  if (g == NULL) {
+        fprintf(stderr, "paramètre invalide!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    
+    uint i_next, j_next;
+    if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+        return NOEDGE; // Pas de case adjacente dans cette direction
+    }
+
+    bool current_has_half_edge = game_has_half_edge(g, i, j, d);
+    if (!current_has_half_edge) {
+        return NOEDGE; // Pas de demi-arête sur cette pièce
+    }
+
+    // Vérifier la demi-arête opposée sur la pièce adjacente
+    direction opposite_direction = (d + 2) % 4;
+    bool adjacent_has_half_edge = game_has_half_edge(g, i_next, j_next, opposite_direction);
+
+    if (!adjacent_has_half_edge) {
+        return MISMATCH; // Demi-arête manquante dans la pièce adjacente
+    }
+
+    // Si les deux pièces ont des demi-arêtes correspondantes
+    return MATCH;
 }
 // chihab
 bool game_is_well_paired(cgame g) { return true; }
