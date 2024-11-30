@@ -7,6 +7,9 @@
 
 #include "game_struct.h"
 
+#define UNVISITED 0
+#define VISITED 1
+
 void game_print(cgame g) { 
    if (g == NULL) {
     printf("Invalid parameter!\n");
@@ -326,11 +329,60 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 bool game_is_well_paired(cgame g) { return true; }
 // tarek & rani
 
+void mark_connected(cgame g, int visited[][DEFAULT_SIZE], uint i, uint j) {
+    if (visited[i][j] == VISITED) {
+        return;
+    }
+
+    visited[i][j] = VISITED; 
+    // On verifie les 4 directions
+    for (direction d = NORTH; d <= WEST; ++d) {
+        uint ni, nj;
+        if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
+            if (game_check_edge(g, i, j, d) == MATCH && game_get_piece_shape(g, ni, nj) != EMPTY) {
+                mark_connected(g, visited, ni, nj);
+            }
+        }
+    }
+}
+
 bool game_is_connected(cgame g) {
   if (g == NULL){
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
 
-  return true;
+    uint width = DEFAULT_SIZE;  
+    uint height = DEFAULT_SIZE;
+
+    int visited[DEFAULT_SIZE][DEFAULT_SIZE] = {0}; 
+
+    uint start_i = 0, start_j = 0;
+    bool found_start = false;
+    for(uint i = 0; i < height && !found_start; ++i) {
+        for (uint j = 0; j <width; ++j) {
+            if (game_get_piece_shape(g, i, j)!= EMPTY) {
+                start_i = i;
+                start_j = j;
+                found_start = true;
+                break;
+            }
+        }
+    }
+
+    if (!found_start) {
+        return false; //Le plateau n'est pas connecté s'il n'y a aucune pièce non vide
+    }
+
+    mark_connected(g, visited, start_i, start_j);
+
+    for (uint i = 0; i < height; ++i) {
+        for (uint j = 0; j < width; ++j) {
+            if (game_get_piece_shape(g, i, j) != EMPTY && visited[i][j] != VISITED) {
+                return false; // Found a non-empty piece that is not connected
+            }
+        }
+    }
+
+    return true; // All non-empty pieces are connected
 }
