@@ -258,7 +258,7 @@ game game_default_solution(void) {  // chihab
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
   // chihab
-  if (g == NULL || pi_next == NULL || pj_next == NULL) {
+  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
         fprintf(stderr, "Invalid parameter!\n");
         return false;
     }
@@ -293,9 +293,27 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  // TAREK
-  return false;
+    // Tarek
+    if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+        fprintf(stderr, "Invalid parameter!\n");
+        return false;
+    }
+
+    // Retrieve the shape and orientation of the piece
+    shape s = game_get_piece_shape(g, i, j);
+    if (s == EMPTY) return false;
+
+    orientation o = game_get_piece_orientation(g, i, j);
+
+    // Specific cases based on the type of piece
+    if (s == SEGMENT) return true;                  // Half-edge always present for SEGMENT
+    if (s == ENDPOINT) return (o == d);            // Half-edge present only in the orientation direction
+    if (s == CORNER) return (o == d || o == (d + 1) % 4); // Half-edge in two adjacent directions
+    if (s == TEE) return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d); // Half-edge in three directions
+
+    return false; // By default, no half-edge for unsupported types
 }
+
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL) {
@@ -326,7 +344,23 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     return MATCH;
 }
 // chihab
-bool game_is_well_paired(cgame g) { return true; }
+bool game_is_well_paired(cgame g){
+    if (g == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
+     // Only check EAST and SOUTH directions
+    // because each edge is shared between two squares
+    // ensures all edges are validated
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        for (uint j = 0; j < DEFAULT_SIZE; j++) {
+            if (game_check_edge(g, i, j, NORTH) == NOEDGE || game_check_edge(g, i, j, SOUTH) == NOEDGE || game_check_edge(g, i, j, EAST) == NOEDGE || game_check_edge(g, i, j, WEST) == NOEDGE) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 // tarek & rani
 
 void mark_connected(cgame g, int visited[][DEFAULT_SIZE], uint i, uint j) {
