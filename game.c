@@ -123,7 +123,7 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || g->shapes == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
@@ -131,7 +131,7 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
 }
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || g->orientations == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
