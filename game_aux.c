@@ -303,7 +303,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
     shape s = game_get_piece_shape(g, i, j);
     if (s == EMPTY) return false;
 
-    orientation o = game_get_piece_orientation(g, i, j);
+    direction o = game_get_piece_orientation(g, i, j);
 
     // Specific cases based on the type of piece
     if (s == SEGMENT) return true;                  // Half-edge always present for SEGMENT
@@ -363,7 +363,11 @@ bool game_is_well_paired(cgame g){
 }
 // tarek & rani
 
-void mark_connected(cgame g, int visited[][DEFAULT_SIZE], uint i, uint j) {
+void mark_connected(cgame g, int** visited, uint i, uint j) {
+    if (g == NULL || visited == NULL){
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
     if (visited[i][j] == VISITED) {
         return;
     }
@@ -389,7 +393,20 @@ bool game_is_connected(cgame g) {
     uint width = DEFAULT_SIZE;  
     uint height = DEFAULT_SIZE;
 
-    int visited[DEFAULT_SIZE][DEFAULT_SIZE] = {0}; 
+    int** visited = calloc(height, sizeof(int*));
+    if (visited == NULL) {
+        fprintf(stderr, "Not enough memory!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    for (uint i = 0; i < height; ++i) {
+        visited[i] = calloc(width, sizeof(int));
+        if (visited[i] == NULL) {
+            fprintf(stderr, "Not enough memory!\n");
+            free(visited);
+            exit(EXIT_FAILURE);
+        }
+    }
 
     uint start_i = 0, start_j = 0;
     bool found_start = false;
@@ -405,7 +422,11 @@ bool game_is_connected(cgame g) {
     }
 
     if (!found_start) {
-        return false; //Le plateau n'est pas connecté s'il n'y a aucune pièce non vide
+        for (uint i = 0; i < height; ++i) {
+            free(visited[i]);
+        }
+        free(visited);
+        return false; //the board is not connected if there are no non-empty pieces
     }
 
     mark_connected(g, visited, start_i, start_j);
@@ -413,10 +434,19 @@ bool game_is_connected(cgame g) {
     for (uint i = 0; i < height; ++i) {
         for (uint j = 0; j < width; ++j) {
             if (game_get_piece_shape(g, i, j) != EMPTY && visited[i][j] != VISITED) {
+                for (uint k = 0; k < height; ++k) {
+                    free(visited[k]);
+                }
+                free(visited);
                 return false; // Found a non-empty piece that is not connected
             }
         }
     }
+
+    for (uint i = 0; i < height; ++i) {
+        free(visited[i]);
+    }
+    free(visited);
 
     return true; // All non-empty pieces are connected
 }
