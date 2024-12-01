@@ -106,85 +106,65 @@ void game_print(cgame g) {
 
 
 game game_default(void) {
-
     game g = game_new_empty();
-   if (g == NULL) {
-        printf("Invalid parameter!\n");
-        exit(EXIT_FAILURE);
-  }
-
+    // Initialisation de la grille avec les formes et orientations par dÃ©faut
+    // Ligne 0
     game_set_piece_shape(g, 0, 0, CORNER);
-    game_set_piece_orientation(g, 0, 0, SOUTH);
-
+    game_set_piece_orientation(g, 0, 0, WEST);
     game_set_piece_shape(g, 0, 1, ENDPOINT);
     game_set_piece_orientation(g, 0, 1, NORTH);
-
     game_set_piece_shape(g, 0, 2, ENDPOINT);
     game_set_piece_orientation(g, 0, 2, WEST);
-
     game_set_piece_shape(g, 0, 3, CORNER);
-    game_set_piece_orientation(g, 0, 3, WEST);
-
+    game_set_piece_orientation(g, 0, 3, NORTH);
     game_set_piece_shape(g, 0, 4, ENDPOINT);
     game_set_piece_orientation(g, 0, 4, SOUTH);
 
-    game_set_piece_shape(g, 1, 0, TEE);
-    game_set_piece_orientation(g, 1, 0, NORTH);
-
-    game_set_piece_shape(g, 1, 1, TEE);
-    game_set_piece_orientation(g, 1, 1, EAST);
-
-    game_set_piece_shape(g, 1, 2, TEE);
-    game_set_piece_orientation(g, 1, 2, SOUTH);
-
-    game_set_piece_shape(g, 1, 3, TEE);
-    game_set_piece_orientation(g, 1, 3, WEST);
-
+    // Ligne 1
     game_set_piece_shape(g, 1, 4, TEE);
-    game_set_piece_orientation(g, 1, 4, WEST);
+    game_set_piece_orientation(g, 1, 4, EAST);
+    game_set_piece_shape(g, 1, 3, TEE);
+    game_set_piece_orientation(g, 1, 3, EAST);
+    game_set_piece_shape(g, 1, 2, TEE);
+    game_set_piece_orientation(g, 1, 2, NORTH);
+    game_set_piece_shape(g, 1, 1, TEE);
+    game_set_piece_orientation(g, 1, 1, WEST);
+    game_set_piece_shape(g, 1, 0, TEE);
+    game_set_piece_orientation(g, 1, 0, SOUTH);
 
+    // Ligne 2
     game_set_piece_shape(g, 2, 0, ENDPOINT);
     game_set_piece_orientation(g, 2, 0, EAST);
-
     game_set_piece_shape(g, 2, 1, ENDPOINT);
     game_set_piece_orientation(g, 2, 1, NORTH);
-
     game_set_piece_shape(g, 2, 2, TEE);
-    game_set_piece_orientation(g, 2, 2, EAST);
-
+    game_set_piece_orientation(g, 2, 2, WEST);
     game_set_piece_shape(g, 2, 3, ENDPOINT);
     game_set_piece_orientation(g, 2, 3, WEST);
-
     game_set_piece_shape(g, 2, 4, SEGMENT);
-    game_set_piece_orientation(g, 2, 4, EAST);
+    game_set_piece_orientation(g, 2, 4, WEST);
 
+    // Ligne 3
+    game_set_piece_shape(g, 3, 4, SEGMENT);
+    game_set_piece_orientation(g, 3, 4, SOUTH);
+    game_set_piece_shape(g, 3, 3, CORNER);
+    game_set_piece_orientation(g, 3, 3, WEST);
+    game_set_piece_shape(g, 3, 2, TEE);
+    game_set_piece_orientation(g, 3, 2, NORTH);
+    game_set_piece_shape(g, 3, 1, TEE);
+    game_set_piece_orientation(g, 3, 1, SOUTH);
     game_set_piece_shape(g, 3, 0, ENDPOINT);
     game_set_piece_orientation(g, 3, 0, SOUTH);
 
-    game_set_piece_shape(g, 3, 1, TEE);
-    game_set_piece_orientation(g, 3, 1, NORTH);
-
-    game_set_piece_shape(g, 3, 2, TEE);
-    game_set_piece_orientation(g, 3, 2, SOUTH);
-
-    game_set_piece_shape(g, 3, 3, CORNER);
-    game_set_piece_orientation(g, 3, 3, SOUTH);
-
-    game_set_piece_shape(g, 3, 4, SEGMENT);
-    game_set_piece_orientation(g, 3, 4, NORTH);
-
+    // Ligne 4
     game_set_piece_shape(g, 4, 0, ENDPOINT);
     game_set_piece_orientation(g, 4, 0, EAST);
-
     game_set_piece_shape(g, 4, 1, TEE);
-    game_set_piece_orientation(g, 4, 1, EAST);
-
+    game_set_piece_orientation(g, 4, 1, WEST);
     game_set_piece_shape(g, 4, 2, ENDPOINT);
     game_set_piece_orientation(g, 4, 2, SOUTH);
-
     game_set_piece_shape(g, 4, 3, ENDPOINT);
     game_set_piece_orientation(g, 4, 3, EAST);
-
     game_set_piece_shape(g, 4, 4, ENDPOINT);
     game_set_piece_orientation(g, 4, 4, SOUTH);
 
