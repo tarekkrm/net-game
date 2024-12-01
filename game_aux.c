@@ -108,8 +108,10 @@ void game_print(cgame g) {
 game game_default(void) {
 
     game g = game_new_empty();
-    if (g == NULL)
-        return NULL;
+   if (g == NULL) {
+        printf("Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+  }
 
     game_set_piece_shape(g, 0, 0, CORNER);
     game_set_piece_orientation(g, 0, 0, SOUTH);
