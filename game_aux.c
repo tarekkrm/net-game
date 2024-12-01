@@ -347,108 +347,104 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 }
 // chihab
 bool game_is_well_paired(cgame g){
+ if (g == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    uint size = DEFAULT_SIZE;
+
+    // Parcourir chaque pièce de la grille
+    for (uint i = 0; i < size; i++) {
+        for (uint j = 0; j < size; j++) {
+            // Vérifier les demi-arêtes dans les 4 directions
+            for (direction d = 0; d < NB_DIRS; d++) {
+                edge_status status = game_check_edge(g, i, j, d);
+
+                if (status == MISMATCH) {
+                    return false; // Arête mal appariée trouvée
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+
+bool game_is_connected(cgame g) {
     if (g == NULL) {
         fprintf(stderr, "Invalid parameter!\n");
         exit(EXIT_FAILURE);
     }
-     // Only check EAST and SOUTH directions
-    // because each edge is shared between two squares
-    // ensures all edges are validated
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        for (uint j = 0; j < DEFAULT_SIZE; j++) {
-            if (game_check_edge(g, i, j, NORTH) == NOEDGE || game_check_edge(g, i, j, SOUTH) == NOEDGE || game_check_edge(g, i, j, EAST) == NOEDGE || game_check_edge(g, i, j, WEST) == NOEDGE) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-// tarek & rani
 
-void mark_connected(cgame g, int** visited, uint i, uint j) {
-    if (g == NULL || visited == NULL){
-        fprintf(stderr, "Invalid parameter!\n");
-        exit(EXIT_FAILURE);
-    }
-    if (visited[i][j] == VISITED) {
-        return;
-    }
+    uint size = DEFAULT_SIZE;
 
-    visited[i][j] = VISITED; 
-    // On verifie les 4 directions
-    for (direction d = NORTH; d <= WEST; ++d) {
-        uint ni, nj;
-        if (game_get_ajacent_square(g, i, j, d, &ni, &nj)) {
-            if (game_check_edge(g, i, j, d) == MATCH && game_get_piece_shape(g, ni, nj) != EMPTY) {
-                mark_connected(g, visited, ni, nj);
-            }
-        }
-    }
-}
-
-bool game_is_connected(cgame g) {
-  if (g == NULL){
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
-  }
-
-    uint width = DEFAULT_SIZE;  
-    uint height = DEFAULT_SIZE;
-
-    int** visited = calloc(height, sizeof(int*));
-    if (visited == NULL) {
-        fprintf(stderr, "Not enough memory!\n");
-        exit(EXIT_FAILURE);
-    }
-
-    for (uint i = 0; i < height; ++i) {
-        visited[i] = calloc(width, sizeof(int));
-        if (visited[i] == NULL) {
-            fprintf(stderr, "Not enough memory!\n");
-            free(visited);
-            exit(EXIT_FAILURE);
+    // Tableau de suivi des cases visitées
+    int visited[size][size];
+    for (uint i = 0; i < size; i++) {
+        for (uint j = 0; j < size; j++) {
+            visited[i][j] = UNVISITED;
         }
     }
 
+    // Trouver une pièce de départ non vide
     uint start_i = 0, start_j = 0;
     bool found_start = false;
-    for(uint i = 0; i < height && !found_start; ++i) {
-        for (uint j = 0; j <width; ++j) {
-            if (game_get_piece_shape(g, i, j)!= EMPTY) {
+
+    for (uint i = 0; i < size; i++) {
+        for (uint j = 0; j < size; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY) {
                 start_i = i;
                 start_j = j;
                 found_start = true;
                 break;
             }
         }
+        if (found_start) break;
     }
 
-    if (!found_start) {
-        for (uint i = 0; i < height; ++i) {
-            free(visited[i]);
-        }
-        free(visited);
-        return false; //the board is not connected if there are no non-empty pieces
-    }
+    if (!found_start) return true; // Aucun élément non vide, donc connecté
 
-    mark_connected(g, visited, start_i, start_j);
+    // Pile pour exploration
+    uint stack[size * size][2];
+    uint stack_size = 0;
 
-    for (uint i = 0; i < height; ++i) {
-        for (uint j = 0; j < width; ++j) {
-            if (game_get_piece_shape(g, i, j) != EMPTY && visited[i][j] != VISITED) {
-                for (uint k = 0; k < height; ++k) {
-                    free(visited[k]);
+    stack[stack_size][0] = start_i;
+    stack[stack_size][1] = start_j;
+    stack_size++;
+
+    while (stack_size > 0) {
+        stack_size--;
+        uint current_i = stack[stack_size][0];
+        uint current_j = stack[stack_size][1];
+
+        if (visited[current_i][current_j] == VISITED) continue;
+
+        visited[current_i][current_j] = VISITED;
+
+        for (direction d = 0; d < NB_DIRS; d++) {
+            uint i_next, j_next;
+
+            if (game_get_ajacent_square(g, current_i, current_j, d, &i_next, &j_next)) {
+                if (game_check_edge(g, current_i, current_j, d) == MATCH) {
+                    if (visited[i_next][j_next] == UNVISITED) {
+                        stack[stack_size][0] = i_next;
+                        stack[stack_size][1] = j_next;
+                        stack_size++;
+                    }
                 }
-                free(visited);
-                return false; // Found a non-empty piece that is not connected
             }
         }
     }
 
-    for (uint i = 0; i < height; ++i) {
-        free(visited[i]);
+    for (uint i = 0; i < size; i++) {
+        for (uint j = 0; j < size; j++) {
+            if (game_get_piece_shape(g, i, j) != EMPTY && visited[i][j] == UNVISITED) {
+                return false;
+            }
+        }
     }
-    free(visited);
 
-    return true; // All non-empty pieces are connected
+    return true;
 }

@@ -131,12 +131,26 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
 }
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g == NULL || g->orientations == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
-  }
-  return g->orientations[i * DEFAULT_SIZE + j];
+if (g == NULL) {
+        fprintf(stderr, "Error: game pointer is NULL!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+        fprintf(stderr, "Error: Indices out of bounds (i=%u, j=%u) for DEFAULT_SIZE=%u.\n", i, j, DEFAULT_SIZE);
+        exit(EXIT_FAILURE);
+    }
+
+    // Vérifie si le tableau des orientations est correctement initialisé
+    if (g->orientations == NULL) {
+        fprintf(stderr, "Error: Orientations array is NULL!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    // Renvoie l'orientation stockée
+    return g->orientations[i * DEFAULT_SIZE + j];
 }
+
 
 void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
