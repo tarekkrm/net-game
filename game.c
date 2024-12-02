@@ -1,11 +1,10 @@
 #include "game.h"
-#include "game_aux.h"
-
 
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "game_aux.h"
 #include "game_struct.h"
 
 game game_new_empty(void) {
@@ -123,7 +122,8 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL || g->shapes == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || g->shapes == NULL || i >= DEFAULT_SIZE ||
+      j >= DEFAULT_SIZE) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
@@ -131,14 +131,12 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
 }
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-    if (g && i < DEFAULT_SIZE && j < DEFAULT_SIZE) {
-        return g->orientations[i * DEFAULT_SIZE + j];
-    }
-    fprintf(stderr, "Invalid parameter in game_get_piece_orientation!\n");
-    exit(EXIT_FAILURE);
+  if (g && i < DEFAULT_SIZE && j < DEFAULT_SIZE) {
+    return g->orientations[i * DEFAULT_SIZE + j];
+  }
+  fprintf(stderr, "Invalid parameter in game_get_piece_orientation!\n");
+  exit(EXIT_FAILURE);
 }
-
-
 
 void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
@@ -155,13 +153,12 @@ void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
   game_set_piece_orientation(g, i, j, new_orientation);
 }
 
-
-bool game_won(cgame g) { 
+bool game_won(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-  return (game_is_well_paired(g) && game_is_connected(g)); 
+  return (game_is_well_paired(g) && game_is_connected(g));
 }
 
 void game_reset_orientation(game g) {

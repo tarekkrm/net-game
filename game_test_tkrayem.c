@@ -156,43 +156,44 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected() {
-    // Test 1: Jeu par défaut 
-    game g1 = game_default_solution();
-    bool is_connected1 = game_is_connected(g1);
-    assert(is_connected1 == true);  // Le jeu par défaut solution doit être connecté
-    game_delete(g1);
+  // Test 1: Jeu par défaut
+  game g1 = game_default_solution();
+  bool is_connected1 = game_is_connected(g1);
+  assert(is_connected1 ==
+         true);  // Le jeu par défaut solution doit être connecté
+  game_delete(g1);
 
-    // Test 2: Jeu avec une seule pièce
-    game g2 = game_new_empty();
-    game_set_piece_shape(g2, 0, 0, SEGMENT);
-    bool is_connected2 = game_is_connected(g2);
-    assert(is_connected2 == false);
-    game_delete(g2);
+  // Test 2: Jeu avec une seule pièce
+  game g2 = game_new_empty();
+  game_set_piece_shape(g2, 0, 0, SEGMENT);
+  bool is_connected2 = game_is_connected(g2);
+  assert(is_connected2 == false);
+  game_delete(g2);
 
-    // Test 3: Jeu non connecté (pièces séparées)
-    game g3 = game_default();
-    bool is_connected3 = game_is_connected(g3);
-    assert(is_connected3 == false);
-    game_delete(g3);
+  // Test 3: Jeu non connecté (pièces séparées)
+  game g3 = game_default();
+  bool is_connected3 = game_is_connected(g3);
+  assert(is_connected3 == false);
+  game_delete(g3);
 
-    // Test 4: Jeu avec des pièces isolées
-    game g4 = game_new_empty();
-    game_set_piece_shape(g4, 0, 0, SEGMENT);
-    game_set_piece_shape(g4, 1, 1, SEGMENT);  // Pièce isolée
-    bool is_connected4 = game_is_connected(g4);
-    assert(is_connected4 == false);  // Les pièces ne sont pas connectées
-    game_delete(g4);
+  // Test 4: Jeu avec des pièces isolées
+  game g4 = game_new_empty();
+  game_set_piece_shape(g4, 0, 0, SEGMENT);
+  game_set_piece_shape(g4, 1, 1, SEGMENT);  // Pièce isolée
+  bool is_connected4 = game_is_connected(g4);
+  assert(is_connected4 == false);  // Les pièces ne sont pas connectées
+  game_delete(g4);
 
-    // Test 5: Jeu connecté
-    game g5 = game_new_empty();
-    game_set_piece_shape(g5, 0, 0, SEGMENT);
-    game_set_piece_shape(g5, 0, 1, SEGMENT);
-    game_set_piece_shape(g5, 1, 1, SEGMENT);
-    bool is_connected5 = game_is_connected(g5);
-    assert(is_connected5 == true);
-    game_delete(g5);
+  // Test 5: Jeu connecté
+  game g5 = game_new_empty();
+  game_set_piece_shape(g5, 0, 0, SEGMENT);
+  game_set_piece_shape(g5, 0, 1, SEGMENT);
+  game_set_piece_shape(g5, 1, 1, SEGMENT);
+  bool is_connected5 = game_is_connected(g5);
+  assert(is_connected5 == true);
+  game_delete(g5);
 
-    return true;
+  return true;
 }
 
 void usage(int argc, char *argv[]) {
