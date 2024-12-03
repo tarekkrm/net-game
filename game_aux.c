@@ -293,6 +293,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+  // Ensure the game pointer is valid and indices are within bounds
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || d >= NB_DIRS) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
@@ -300,28 +301,28 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
   uint i_next, j_next;
 
-  // Vérifier s'il y a une case adjacente valide dans la direction donnée
+  // Check if there's a valid adjacent square in the specified direction
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;  // Pas de case adjacente signifie pas d'arête
+    return NOEDGE;  // No adjacent square means no edge
   }
 
-  // Vérifier si la case actuelle a une demi-arête dans la direction donnée
+  // Check if the current square has a half-edge in the given direction
   bool has_edge_current = game_has_half_edge(g, i, j, d);
 
-  // Vérifier si la case adjacente a une demi-arête dans la direction opposée
+  // Check if the adjacent square has a half-edge in the opposite direction
   direction opposite_direction = (d + 2) % NB_DIRS;
-  bool has_edge_adjacent =
-      game_has_half_edge(g, i_next, j_next, opposite_direction);
+  bool has_edge_adjacent = game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-  // Déterminer l'état de l'arête
+  // Determine the status of the edge
   if (has_edge_current && has_edge_adjacent) {
-    return MATCH;  // Les deux cases ont des demi-arêtes correspondantes
+    return MATCH;  // Both squares have matching half-edges
   } else if (has_edge_current || has_edge_adjacent) {
-    return MISMATCH;  // Une case a une demi-arête, mais pas l'autre
+    return MISMATCH;  // One square has a half-edge, but not the other
   }
 
-  return NOEDGE;  // Aucune des cases n'a de demi-arête
+  return NOEDGE;  // Neither square has a half-edge
 }
+
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
