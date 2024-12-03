@@ -57,29 +57,31 @@ bool test_check_edge() {
   return true;
 }
 bool test_has_half_edge() {
-    game g = game_default();
+  game g = game_default();
 
-    if (g == NULL) {
+  if (g == NULL) {
+    return false;
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      bool has_any_edge = game_has_half_edge(g, i, j, NORTH) ||
+                          game_has_half_edge(g, i, j, EAST) ||
+                          game_has_half_edge(g, i, j, SOUTH) ||
+                          game_has_half_edge(g, i, j, WEST);
+
+      shape s = game_get_piece_shape(g, i, j);
+      if (s == EMPTY && has_any_edge) {
+        game_delete(g);
         return false;
+      }
+      if (s != EMPTY && !has_any_edge) {
+        game_delete(g);
+        return false;
+      }
     }
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-        for (int j = 0; j < DEFAULT_SIZE; j++) {
-            bool has_any_edge = game_has_half_edge(g, i, j, NORTH) || game_has_half_edge(g, i, j, EAST) ||
-                                game_has_half_edge(g, i, j, SOUTH) || game_has_half_edge(g, i, j, WEST);
-
-            shape s = game_get_piece_shape(g, i, j);
-            if (s == EMPTY && has_any_edge) {
-                game_delete(g);
-                return false;
-            }
-            if (s != EMPTY && !has_any_edge) {
-                game_delete(g);
-                return false;
-            }
-        }
-    }
-    game_delete(g);
-    return true;
+  }
+  game_delete(g);
+  return true;
 }
 bool test_print() {
   game g = game_new_empty();
