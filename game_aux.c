@@ -268,61 +268,53 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  // Tarek
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Invalid parameter!\n");
     return false;
   }
 
-  // Retrieve the shape and orientation of the piece
   shape s = game_get_piece_shape(g, i, j);
-  if (s == EMPTY) return false;
-
   direction o = game_get_piece_orientation(g, i, j);
 
-  // Specific cases based on the type of piece
-  if (s == SEGMENT) return true;  // Half-edge always present for SEGMENT
-  if (s == ENDPOINT)
-    return (o == d);  // Half-edge present only in the orientation direction
-  if (s == CORNER)
-    return (o == d ||
-            o == (d + 1) % 4);  // Half-edge in two adjacent directions
-  if (s == TEE)
-    return (o == d || (o + 1) % 4 == d ||
-            (o + 3) % 4 == d);  // Half-edge in three directions
-
-  return false;  // By default, no half-edge for unsupported types
+  switch (s) {
+    case EMPTY:
+      return false;
+    case ENDPOINT:
+      return (o == d);
+    case SEGMENT:
+      return (o == d || (o + 2) % 4 == d);
+    case CORNER:
+      return (o == d || (o + 1) % 4 == d);
+    case TEE:
+      return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d);
+    default:
+      return false;
+  }
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL) {
-    fprintf(stderr, "paramètre invalide!\n");
+    fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
 
   uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;  // Pas de case adjacente dans cette direction
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)){
+    return NOEDGE;
   }
 
-  bool current_has_half_edge = game_has_half_edge(g, i, j, d);
-  if (!current_has_half_edge) {
-    return NOEDGE;  // Pas de demi-arête sur cette pièce
-  }
-
-  // Vérifier la demi-arête opposée sur la pièce adjacente
   direction opposite_direction = (d + 2) % 4;
-  bool adjacent_has_half_edge =
-      game_has_half_edge(g, i_next, j_next, opposite_direction);
+  bool current_has_edge = game_has_half_edge(g, i, j, d);
+  bool adjacent_has_edge = game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-  if (!adjacent_has_half_edge) {
-    return MISMATCH;  // Demi-arête manquante dans la pièce adjacente
+  if(current_has_edge && adjacent_has_edge){
+    return MATCH;
+  } else if(current_has_edge || adjacent_has_edge){
+    return MISMATCH;
   }
-
-  // Si les deux pièces ont des demi-arêtes correspondantes
-  return MATCH;
+  return NOEDGE;
 }
-// chihab
+
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
