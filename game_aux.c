@@ -300,27 +300,27 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 
   uint i_next, j_next;
 
-  // check if there is a valid adjacent square in the specified direction
+  // Vérifier s'il y a une case adjacente valide dans la direction donnée
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;  // No adjacent square means no edge
+    return NOEDGE;  // Pas de case adjacente signifie pas d'arête
   }
 
-  // if the current square has a half-edge in the given direction
+  // Vérifier si la case actuelle a une demi-arête dans la direction donnée
   bool has_edge_current = game_has_half_edge(g, i, j, d);
 
-  // if the adjacent square has a half-edge in the opposite direction
+  // Vérifier si la case adjacente a une demi-arête dans la direction opposée
   direction opposite_direction = (d + 2) % NB_DIRS;
   bool has_edge_adjacent =
       game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-  // check for edge match/mismatch status
+  // Déterminer l'état de l'arête
   if (has_edge_current && has_edge_adjacent) {
-    return MATCH;  // Both squares have matching edges
+    return MATCH;  // Les deux cases ont des demi-arêtes correspondantes
   } else if (has_edge_current || has_edge_adjacent) {
-    return MISMATCH;  // One square has an edge, the other does not
+    return MISMATCH;  // Une case a une demi-arête, mais pas l'autre
   }
 
-  return NOEDGE;  // Neither square has an edge
+  return NOEDGE;  // Aucune des cases n'a de demi-arête
 }
 
 bool game_is_well_paired(cgame g) {
