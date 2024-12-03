@@ -294,23 +294,25 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (g == NULL) {
-    fprintf(stderr, "Invalid parameter!\n");
+    fprintf(stderr, "Invalid parameter in game_check_edge!\n");
     exit(EXIT_FAILURE);
   }
 
   uint i_next, j_next;
+  // check if there is an adjacent square
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
     return NOEDGE;
   }
 
+  // check for half-edges in both the current and adjacent squares
   direction opposite_direction = (d + 2) % 4;
-  bool current_has_edge = game_has_half_edge(g, i, j, d);
-  bool adjacent_has_edge =
+  bool has_current_half_edge = game_has_half_edge(g, i, j, d);
+  bool has_adjacent_half_edge =
       game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-  if (current_has_edge && adjacent_has_edge) {
+  if (has_current_half_edge && has_adjacent_half_edge) {
     return MATCH;
-  } else if (current_has_edge || adjacent_has_edge) {
+  } else if (has_current_half_edge || has_adjacent_half_edge) {
     return MISMATCH;
   }
   return NOEDGE;
