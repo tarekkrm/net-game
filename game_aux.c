@@ -305,7 +305,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   // check for half-edges in both the current and adjacent squares
-  direction opposite_direction = (d + 2) % 4;
+  direction opposite_direction = (d + 2) % NB_DIRS;
   bool has_current_half_edge = game_has_half_edge(g, i, j, d);
   bool has_adjacent_half_edge =
       game_has_half_edge(g, i_next, j_next, opposite_direction);
