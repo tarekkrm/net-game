@@ -335,7 +335,7 @@ bool game_is_well_paired(cgame g) {
     for (uint j = 0; j < size; j++) {
       // Vérifier les demi-arêtes dans les 4 directions
       for (direction d = 0; d < NB_DIRS; d++) {
-        if (game_has_half_edge(g, i, j, d) == MISMATCH) {
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
           return false;  // Demi-arête manquante dans cette direction
         }
       }
