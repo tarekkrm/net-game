@@ -50,11 +50,49 @@ bool test_reset_orientation() {
   return true;
 }
 bool test_check_edge() {
-  game g = game_new_empty();
-  if (!g) return false;
+   game g = game_new_empty();
+    if (!g) return false;
 
-  game_delete(g);
-  return true;
+    // Cas 1 : Deux pièces adjacentes avec des demi-arêtes correspondantes
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
+
+    if (game_check_edge(g, 0, 0, EAST) != MATCH) {
+        printf("Erreur : Cas 1, arêtes correspondantes non détectées.\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Cas 2 : Deux pièces adjacentes avec des demi-arêtes non correspondantes
+    game_set_piece_shape(g, 1, 0, SEGMENT);
+    game_set_piece_orientation(g, 1, 0, EAST);
+    game_set_piece_shape(g, 1, 1, ENDPOINT);
+    game_set_piece_orientation(g, 1, 1, SOUTH);
+
+    if (game_check_edge(g, 1, 0, EAST) != MISMATCH) {
+        printf("Erreur : Cas 2, mismatch non détecté.\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Cas 3 : Une case sans demi-arête dans la direction donnée
+    if (game_check_edge(g, 2, 2, NORTH) != NOEDGE) {
+        printf("Erreur : Cas 3, NOEDGE non détecté pour une case vide.\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Cas 4 : Vérifier une direction sans case adjacente (bord du plateau)
+    if (game_check_edge(g, 0, 0, NORTH) != NOEDGE) {
+        printf("Erreur : Cas 4, NOEDGE non détecté pour une case sans voisin.\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
 }
 bool test_has_half_edge() {
   game g = game_default();
@@ -182,7 +220,7 @@ int main(int argc, char *argv[]) {
   if (ok) {
     fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
     return EXIT_SUCCESS;
-  } else {
+  } else {  
     fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
     return EXIT_FAILURE;
   }
