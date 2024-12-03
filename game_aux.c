@@ -268,58 +268,60 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-    if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
-        fprintf(stderr, "Invalid parameter!\n");
-        return false;
-    }
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+    fprintf(stderr, "Invalid parameter!\n");
+    return false;
+  }
 
-    shape s = game_get_piece_shape(g, i, j);
-    direction o = game_get_piece_orientation(g, i, j);
+  shape s = game_get_piece_shape(g, i, j);
+  direction o = game_get_piece_orientation(g, i, j);
 
-    switch (s) {
-        case EMPTY:
-            return false;
-        case ENDPOINT:
-            return (o == d);
-        case SEGMENT:
-            return (o == d || (o + 2) % NB_DIRS == d);
-        case CORNER:
-            return (o == d || (o + 1) % NB_DIRS == d);
-        case TEE:
-            return (o == d || (o + 1) % NB_DIRS == d || (o + 3) % NB_DIRS == d);
-        default:
-            return false;
-    }
+  switch (s) {
+    case EMPTY:
+      return false;
+    case ENDPOINT:
+      return (o == d);
+    case SEGMENT:
+      return (o == d || (o + 2) % 4 == d);
+    case CORNER:
+      return (o == d || (o + 1) % 4 == d);
+    case TEE:
+      return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d);
+    default:
+      return false;
+  }
 }
-
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-    if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || d >= NB_DIRS) {
-        fprintf(stderr, "Invalid parameter!\n");
-        exit(EXIT_FAILURE);
-    }
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || d >= NB_DIRS) {
+    fprintf(stderr, "Invalid parameter!\n");
+    exit(EXIT_FAILURE);
+  }
 
-    uint i_next, j_next;
+  uint i_next, j_next;
 
-    // Vérifiez la case adjacente
-    if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-        return NOEDGE;
-    }
+  // Vérifier s'il y a une case adjacente valide dans la direction donnée
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+    return NOEDGE;  // Pas de case adjacente signifie pas d'arête
+  }
 
-    // Vérifiez les demi-arêtes des deux cases
-    bool has_edge_current = game_has_half_edge(g, i, j, d);
-    direction opposite_direction = (d + 2) % NB_DIRS;
-    bool has_edge_adjacent = game_has_half_edge(g, i_next, j_next, opposite_direction);
+  // Vérifier si la case actuelle a une demi-arête dans la direction donnée
+  bool has_edge_current = game_has_half_edge(g, i, j, d);
 
-    if (has_edge_current && has_edge_adjacent) {
-        return MATCH;
-    } else if (has_edge_current || has_edge_adjacent) {
-        return MISMATCH;
-    }
+  // Vérifier si la case adjacente a une demi-arête dans la direction opposée
+  direction opposite_direction = (d + 2) % NB_DIRS;
+  bool has_edge_adjacent =
+      game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-    return NOEDGE;
+  // Déterminer l'état de l'arête
+  if (has_edge_current && has_edge_adjacent) {
+    return MATCH;  // Les deux cases ont des demi-arêtes correspondantes
+  } else if (has_edge_current || has_edge_adjacent) {
+    return MISMATCH;  // Une case a une demi-arête, mais pas l'autre
+  }
+
+  return NOEDGE;  // Aucune des cases n'a de demi-arête
 }
-
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
