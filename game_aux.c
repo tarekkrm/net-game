@@ -293,29 +293,34 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL) {
-    fprintf(stderr, "Invalid parameter in game_check_edge!\n");
+  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE || d >= NB_DIRS) {
+    fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
 
   uint i_next, j_next;
-  // check if there is an adjacent square
+
+  // check if there is a valid adjacent square in the specified direction
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;
+    return NOEDGE;  // No adjacent square means no edge
   }
 
-  // check for half-edges in both the current and adjacent squares
+  // if the current square has a half-edge in the given direction
+  bool has_edge_current = game_has_half_edge(g, i, j, d);
+
+  // if the adjacent square has a half-edge in the opposite direction
   direction opposite_direction = (d + 2) % NB_DIRS;
-  bool has_current_half_edge = game_has_half_edge(g, i, j, d);
-  bool has_adjacent_half_edge =
+  bool has_edge_adjacent =
       game_has_half_edge(g, i_next, j_next, opposite_direction);
 
-  if (has_current_half_edge && has_adjacent_half_edge) {
-    return MATCH;
-  } else if (has_current_half_edge || has_adjacent_half_edge) {
-    return MISMATCH;
+  // check for edge match/mismatch status
+  if (has_edge_current && has_edge_adjacent) {
+    return MATCH;  // Both squares have matching edges
+  } else if (has_edge_current || has_edge_adjacent) {
+    return MISMATCH;  // One square has an edge, the other does not
   }
-  return NOEDGE;
+
+  return NOEDGE;  // Neither square has an edge
 }
 
 bool game_is_well_paired(cgame g) {
