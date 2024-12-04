@@ -156,57 +156,58 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected() {
-    game game_solution = game_default_solution();
-    game empty_game = game_new_empty();
-    game default_game = game_default();
+  game game_solution = game_default_solution();
+  game empty_game = game_new_empty();
+  game default_game = game_default();
 
-    if (game_solution == NULL || empty_game == NULL || default_game == NULL) {
-        return EXIT_FAILURE;
-    }
+  if (game_solution == NULL || empty_game == NULL || default_game == NULL) {
+    return EXIT_FAILURE;
+  }
 
-    // Test jeu vide (doit être connecté)
-    if (!game_is_connected(empty_game)) {
-        fprintf(stderr, "Test échoué : jeu vide non connecté\n");
-        game_delete(game_solution);
-        game_delete(empty_game);
-        game_delete(default_game);
-        return EXIT_FAILURE;
-    }
-
-    // Test solution par défaut (doit être connecté)
-    if (!game_is_connected(game_solution)) {
-        fprintf(stderr, "Test échoué : solution par défaut non connectée\n");
-        game_delete(game_solution);
-        game_delete(empty_game);
-        game_delete(default_game);
-        return EXIT_FAILURE;
-    }
-
-    // Test jeu par défaut (ne doit pas être connecté)
-    if (game_is_connected(default_game)) {
-        fprintf(stderr, "Test échoué : jeu par défaut connecté de manière inattendue\n");
-        game_delete(game_solution);
-        game_delete(empty_game);
-        game_delete(default_game);
-        return EXIT_FAILURE;
-    }
-
-    // Test modification partielle (doit rester connecté)
-    game_set_piece_shape(game_solution, 1, 2, CORNER);
-    game_set_piece_orientation(game_solution, 1, 2, SOUTH);
-    if (!game_is_connected(game_solution)) {
-        fprintf(stderr, "Test échoué : jeu solution modifié non connecté\n");
-        game_delete(game_solution);
-        game_delete(empty_game);
-        game_delete(default_game);
-        return EXIT_FAILURE;
-    }
-
-    // Libération mémoire et succès
+  // Test jeu vide (doit être connecté)
+  if (!game_is_connected(empty_game)) {
+    fprintf(stderr, "Test échoué : jeu vide non connecté\n");
     game_delete(game_solution);
     game_delete(empty_game);
     game_delete(default_game);
-    return EXIT_SUCCESS;
+    return EXIT_FAILURE;
+  }
+
+  // Test solution par défaut (doit être connecté)
+  if (!game_is_connected(game_solution)) {
+    fprintf(stderr, "Test échoué : solution par défaut non connectée\n");
+    game_delete(game_solution);
+    game_delete(empty_game);
+    game_delete(default_game);
+    return EXIT_FAILURE;
+  }
+
+  // Test jeu par défaut (ne doit pas être connecté)
+  if (game_is_connected(default_game)) {
+    fprintf(stderr,
+            "Test échoué : jeu par défaut connecté de manière inattendue\n");
+    game_delete(game_solution);
+    game_delete(empty_game);
+    game_delete(default_game);
+    return EXIT_FAILURE;
+  }
+
+  // Test modification partielle (doit rester connecté)
+  game_set_piece_shape(game_solution, 1, 2, CORNER);
+  game_set_piece_orientation(game_solution, 1, 2, SOUTH);
+  if (!game_is_connected(game_solution)) {
+    fprintf(stderr, "Test échoué : jeu solution modifié non connecté\n");
+    game_delete(game_solution);
+    game_delete(empty_game);
+    game_delete(default_game);
+    return EXIT_FAILURE;
+  }
+
+  // Libération mémoire et succès
+  game_delete(game_solution);
+  game_delete(empty_game);
+  game_delete(default_game);
+  return EXIT_SUCCESS;
 }
 
 void usage(int argc, char *argv[]) {
