@@ -5,16 +5,18 @@ include(CTest)
 enable_testing()
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
-add_library(game STATIC game.c game_aux.c
+add_library(game STATIC game.c game_aux.c game_ext.c
 )
 add_executable(game_text game_text.c)
 add_executable(game_test_tkrayem game_test_tkrayem.c)
 add_executable(game_test_rabdo game_test_rabdo.c)
 add_executable(game_test_cchafi game_test_cchafi.c)
+add_executable(game_test_v2 game_test_v2.c)
 
 target_link_libraries(game_test_cchafi game)
 target_link_libraries(game_test_tkrayem game)
 target_link_libraries(game_test_rabdo game)
+target_link_libraries(game_test_v2 game)
 target_link_libraries(game_text game)
 
 add_test(test_tkrayem_dummy ./game_test_tkrayem dummy)
@@ -43,3 +45,11 @@ add_test(test_cchafi_print ./game_test_cchafi print)
 add_test(test_cchafi_default_game ./game_test_cchafi game_default )
 add_test(test_cchafi_default_solution ./game_test_cchafi default_solution)
 add_test(test_cchafi_get_ajacent_square ./game_test_cchafi get_ajacent_square)
+
+add_test(test_v2_new_empty_ext ./game_test_v2 new_empty_ext)
+add_test(test_v2_new_ext ./game_test_v2 new_ext)
+add_test(test_v2_redo ./game_test_v2 redo)
+add_test(test_v2_undo ./game_test_v2 undo)
+add_test(test_v2_nb_rows ./game_test_v2 nb_rows)
+add_test(test_v2_nb_cols ./game_test_v2 nb_cols)
+add_test(test_v2_is_wrapping ./game_test_v2 is_wrapping)
