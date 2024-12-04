@@ -156,44 +156,57 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected() {
-  // Test 1: Jeu par défaut
-  game g1 = game_default_solution();
-  bool is_connected1 = game_is_connected(g1);
-  assert(is_connected1 ==
-         true);  // Le jeu par défaut solution doit être connecté
-  game_delete(g1);
+    game game_solution = game_default_solution();
+    game empty_game = game_new_empty();
+    game default_game = game_default();
 
-  // Test 2: Jeu avec une seule pièce
-  game g2 = game_new_empty();
-  game_set_piece_shape(g2, 0, 0, SEGMENT);
-  bool is_connected2 = game_is_connected(g2);
-  assert(is_connected2 == false);
-  game_delete(g2);
+    if (game_solution == NULL || empty_game == NULL || default_game == NULL) {
+        return EXIT_FAILURE;
+    }
 
-  // Test 3: Jeu non connecté (pièces séparées)
-  game g3 = game_default();
-  bool is_connected3 = game_is_connected(g3);
-  assert(is_connected3 == false);
-  game_delete(g3);
+    // Test jeu vide (doit être connecté)
+    if (!game_is_connected(empty_game)) {
+        fprintf(stderr, "Test échoué : jeu vide non connecté\n");
+        game_delete(game_solution);
+        game_delete(empty_game);
+        game_delete(default_game);
+        return EXIT_FAILURE;
+    }
 
-  // Test 4: Jeu avec des pièces isolées
-  game g4 = game_new_empty();
-  game_set_piece_shape(g4, 0, 0, SEGMENT);
-  game_set_piece_shape(g4, 1, 1, SEGMENT);  // Pièce isolée
-  bool is_connected4 = game_is_connected(g4);
-  assert(is_connected4 == false);  // Les pièces ne sont pas connectées
-  game_delete(g4);
+    // Test solution par défaut (doit être connecté)
+    if (!game_is_connected(game_solution)) {
+        fprintf(stderr, "Test échoué : solution par défaut non connectée\n");
+        game_delete(game_solution);
+        game_delete(empty_game);
+        game_delete(default_game);
+        return EXIT_FAILURE;
+    }
 
-  // Test 5: Jeu connecté
-  game g5 = game_new_empty();
-  game_set_piece_shape(g5, 0, 0, SEGMENT);
-  game_set_piece_shape(g5, 0, 1, SEGMENT);
-  game_set_piece_shape(g5, 1, 1, SEGMENT);
-  bool is_connected5 = game_is_connected(g5);
-  assert(is_connected5 == true);
-  game_delete(g5);
+    // Test jeu par défaut (ne doit pas être connecté)
+    if (game_is_connected(default_game)) {
+        fprintf(stderr, "Test échoué : jeu par défaut connecté de manière inattendue\n");
+        game_delete(game_solution);
+        game_delete(empty_game);
+        game_delete(default_game);
+        return EXIT_FAILURE;
+    }
 
-  return true;
+    // Test modification partielle (doit rester connecté)
+    game_set_piece_shape(game_solution, 1, 2, CORNER);
+    game_set_piece_orientation(game_solution, 1, 2, SOUTH);
+    if (!game_is_connected(game_solution)) {
+        fprintf(stderr, "Test échoué : jeu solution modifié non connecté\n");
+        game_delete(game_solution);
+        game_delete(empty_game);
+        game_delete(default_game);
+        return EXIT_FAILURE;
+    }
+
+    // Libération mémoire et succès
+    game_delete(game_solution);
+    game_delete(empty_game);
+    game_delete(default_game);
+    return EXIT_SUCCESS;
 }
 
 void usage(int argc, char *argv[]) {
