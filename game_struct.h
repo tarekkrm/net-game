@@ -3,6 +3,7 @@
 #include <stdbool.h>
 
 #include "game.h"
+#include "queue.h"
 
 struct game_s {
   shape* shapes;
@@ -10,8 +11,8 @@ struct game_s {
   uint nb_rows;
   uint nb_cols;
   bool wrapping;
-  deque_t* undo_stack;        // Pile des coups joués (pour undo)
-  deque_t* redo_stack;        // Pile des coups annulés (pour redo)
+  queue* undo_stack;        // Pile des coups joués (pour undo)
+  queue* redo_stack;        // Pile des coups annulés (pour redo)
 };
 
 #endif
