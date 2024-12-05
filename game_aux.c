@@ -268,61 +268,59 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  // Tarek
   if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
     fprintf(stderr, "Invalid parameter!\n");
     return false;
   }
 
-  // Retrieve the shape and orientation of the piece
   shape s = game_get_piece_shape(g, i, j);
-  if (s == EMPTY) return false;
-
   direction o = game_get_piece_orientation(g, i, j);
 
-  // Specific cases based on the type of piece
-  if (s == SEGMENT) return true;  // Half-edge always present for SEGMENT
-  if (s == ENDPOINT)
-    return (o == d);  // Half-edge present only in the orientation direction
-  if (s == CORNER)
-    return (o == d ||
-            o == (d + 1) % 4);  // Half-edge in two adjacent directions
-  if (s == TEE)
-    return (o == d || (o + 1) % 4 == d ||
-            (o + 3) % 4 == d);  // Half-edge in three directions
-
-  return false;  // By default, no half-edge for unsupported types
+  switch (s) {
+    case EMPTY:
+      return false;
+    case ENDPOINT:
+      return (o == d);
+    case SEGMENT:
+      return (o == d || (o + 2) % 4 == d);
+    case CORNER:
+      return (o == d || (o + 1) % 4 == d);
+    case TEE:
+      return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d);
+    default:
+      return false;
+  }
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL) {
-    fprintf(stderr, "paramètre invalide!\n");
+  if (g != NULL && i < DEFAULT_SIZE && j < DEFAULT_SIZE && d < NB_DIRS) {
+    uint i_next, j_next;
+
+    // Vérifier s'il y a une case adjacente valide dans la direction donnée
+    if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+      return NOEDGE;  // Pas de case adjacente signifie pas d'arête
+    }
+
+    // Vérifier si la case actuelle a une demi-arête dans la direction donnée
+    bool has_edge_current = game_has_half_edge(g, i, j, d);
+
+    // Vérifier si la case adjacente a une demi-arête dans la direction opposée
+    direction opposite_direction = (d + 2) % NB_DIRS;
+    bool has_edge_adjacent =
+        game_has_half_edge(g, i_next, j_next, opposite_direction);
+
+    // Déterminer l'état de l'arête
+    if (has_edge_current && has_edge_adjacent) {
+      return MATCH;  // Les deux cases ont des demi-arêtes correspondantes
+    } else if (has_edge_current || has_edge_adjacent) {
+      return MISMATCH;  // Une case a une demi-arête, mais pas l'autre
+    }
+  } else {
+    fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-
-  uint i_next, j_next;
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-    return NOEDGE;  // Pas de case adjacente dans cette direction
-  }
-
-  bool current_has_half_edge = game_has_half_edge(g, i, j, d);
-  if (!current_has_half_edge) {
-    return NOEDGE;  // Pas de demi-arête sur cette pièce
-  }
-
-  // Vérifier la demi-arête opposée sur la pièce adjacente
-  direction opposite_direction = (d + 2) % 4;
-  bool adjacent_has_half_edge =
-      game_has_half_edge(g, i_next, j_next, opposite_direction);
-
-  if (!adjacent_has_half_edge) {
-    return MISMATCH;  // Demi-arête manquante dans la pièce adjacente
-  }
-
-  // Si les deux pièces ont des demi-arêtes correspondantes
-  return MATCH;
+  return NOEDGE;  // Aucune des cases n'a de demi-arête
 }
-// chihab
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
@@ -336,10 +334,8 @@ bool game_is_well_paired(cgame g) {
     for (uint j = 0; j < size; j++) {
       // Vérifier les demi-arêtes dans les 4 directions
       for (direction d = 0; d < NB_DIRS; d++) {
-        edge_status status = game_check_edge(g, i, j, d);
-
-        if (status == MISMATCH) {
-          return false;  // Arête mal appariée trouvée
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
+          return false;  // Demi-arête manquante dans cette direction
         }
       }
     }
@@ -348,28 +344,38 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
+bool explore(cgame g, uint visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
+             uint j) {
+  if (visited[i][j]) {
+    return true;  // Already visited
+  }
+
+  visited[i][j] = 1;
+
+  for (direction d = 0; d < NB_DIRS; d++) {
+    uint i_next, j_next;
+    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+      if (game_check_edge(g, i, j, d) == MATCH) {
+        explore(g, visited, i_next, j_next);
+      }
+    }
+  }
+  return true;
+}
+
 bool game_is_connected(cgame g) {
   if (g == NULL) {
-    fprintf(stderr, "Invalid parameter!\n");
+    fprintf(stderr, "Invalid parameter in game_is_connected!\n");
     exit(EXIT_FAILURE);
   }
 
-  uint size = DEFAULT_SIZE;
+  uint visited[DEFAULT_SIZE][DEFAULT_SIZE] = {0};
 
-  // Tableau de suivi des cases visitées
-  int visited[size][size];
-  for (uint i = 0; i < size; i++) {
-    for (uint j = 0; j < size; j++) {
-      visited[i][j] = UNVISITED;
-    }
-  }
-
-  // Trouver une pièce de départ non vide
+  // Find the first non-empty piece as the start point
   uint start_i = 0, start_j = 0;
   bool found_start = false;
-
-  for (uint i = 0; i < size; i++) {
-    for (uint j = 0; j < size; j++) {
+  for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
@@ -377,48 +383,17 @@ bool game_is_connected(cgame g) {
         break;
       }
     }
-    if (found_start) break;
   }
 
-  if (!found_start) return true;  // Aucun élément non vide, donc connecté
+  if (!found_start) return true;  // No pieces, trivially connected.
 
-  // Pile pour exploration
-  uint stack[size * size][2];
-  uint stack_size = 0;
+  // Explore from the starting position
+  explore(g, visited, start_i, start_j);
 
-  stack[stack_size][0] = start_i;
-  stack[stack_size][1] = start_j;
-  stack_size++;
-
-  while (stack_size > 0) {
-    stack_size--;
-    uint current_i = stack[stack_size][0];
-    uint current_j = stack[stack_size][1];
-
-    if (visited[current_i][current_j] == VISITED) continue;
-
-    visited[current_i][current_j] = VISITED;
-
-    for (direction d = 0; d < NB_DIRS; d++) {
-      uint i_next, j_next;
-
-      if (game_get_ajacent_square(g, current_i, current_j, d, &i_next,
-                                  &j_next)) {
-        if (game_check_edge(g, current_i, current_j, d) == MATCH) {
-          if (visited[i_next][j_next] == UNVISITED) {
-            stack[stack_size][0] = i_next;
-            stack[stack_size][1] = j_next;
-            stack_size++;
-          }
-        }
-      }
-    }
-  }
-
-  for (uint i = 0; i < size; i++) {
-    for (uint j = 0; j < size; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY &&
-          visited[i][j] == UNVISITED) {
+  // Check if all non-empty pieces were visited
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
         return false;
       }
     }
