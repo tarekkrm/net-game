@@ -65,7 +65,7 @@ game game_copy(cgame g) {
     exit(EXIT_FAILURE);
   }
   game copy = game_new(NULL, NULL);
-  for (uint i = 0; i < (DEFAULT_SIZE * DEFAULT_SIZE); i++) {
+  for (uint i = 0; i < (g->nb_cols * g->nb_rows); i++) {
     copy->shapes[i] = g->shapes[i];
     copy->orientations[i] = g->orientations[i];
   }
@@ -77,8 +77,8 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     fprintf(stderr, "Invalid parameter  game g = game_new_empty();!\n");
     exit(EXIT_FAILURE);
   }
-
-  uint size = DEFAULT_SIZE * DEFAULT_SIZE;
+  // faut il faire seize de g2?
+  uint size = g1->nb_cols * g1->nb_rows;
 
   if (ignore_orientation) {
     for (uint i = 0; i < size; i++) {
@@ -106,40 +106,40 @@ void game_delete(game g) {
 }
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-  g->shapes[i * DEFAULT_SIZE + j] = s;
+  g->shapes[i * g->nb_cols + j] = s;
 }
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-  g->orientations[i * DEFAULT_SIZE + j] = o;
+  g->orientations[i * g->nb_cols + j] = o;
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL || g->shapes == NULL || i >= DEFAULT_SIZE ||
-      j >= DEFAULT_SIZE) {
+  if (g == NULL || g->shapes == NULL || i >= g->nb_rows ||
+      j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-  return g->shapes[i * DEFAULT_SIZE + j];
+  return g->shapes[i * g->nb_cols + j];
 }
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g && i < DEFAULT_SIZE && j < DEFAULT_SIZE) {
-    return g->orientations[i * DEFAULT_SIZE + j];
+  if (g && i < g->nb_rows && j < g->nb_cols) {
+    return g->orientations[i * g->nb_cols + j];
   }
   fprintf(stderr, "Invalid parameter in game_get_piece_orientation!\n");
   exit(EXIT_FAILURE);
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter in game_play_move!\n");
     exit(EXIT_FAILURE);
   }
@@ -166,10 +166,10 @@ void game_reset_orientation(game g) {
     fprintf(stderr, "Invalid parameter!\n");
     exit(EXIT_FAILURE);
   }
-  int size = DEFAULT_SIZE * DEFAULT_SIZE;
+  int size = g->nb_cols * g->nb_rows;
   for (uint i = 0; i < size; i++) {
-    uint ligne = i / DEFAULT_SIZE;
-    uint colonne = i % DEFAULT_SIZE;
+    uint ligne = i / g->nb_cols;
+    uint colonne = i % g->nb_cols;
     game_set_piece_orientation(g, ligne, colonne, NORTH);
   }
 }
@@ -180,11 +180,11 @@ void game_shuffle_orientation(game g) {
     exit(EXIT_FAILURE);
   }
 
-  int size = DEFAULT_SIZE * DEFAULT_SIZE;
+  int size = g->nb_cols * g->nb_rows;
   for (uint i = 0; i < size; i++) {
     direction random_orientation = (direction)(rand() % 4);
-    uint ligne = i / DEFAULT_SIZE;
-    uint colonne = i % DEFAULT_SIZE;
+    uint ligne = i / g->nb_cols;
+    uint colonne = i % g->nb_cols;
     game_set_piece_orientation(g, ligne, colonne, random_orientation);
   }
 }
