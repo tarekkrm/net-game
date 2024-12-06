@@ -16,8 +16,8 @@ void game_print(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  uint height = DEFAULT_SIZE;
-  uint width = DEFAULT_SIZE;
+  uint height = g->nb_cols;
+  uint width = g->nb_rows;
 
   // Affichage des indices de colonnes
   printf("   ");
@@ -232,8 +232,8 @@ game game_default_solution(void) {  // chihab
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
   // chihab
-  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= DEFAULT_SIZE ||
-      j >= DEFAULT_SIZE) {
+  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= g->nb_rows ||
+      j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter!\n");
     return false;
   }
@@ -248,11 +248,11 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       *pi_next = i - 1;
       break;
     case SOUTH:
-      if (i == DEFAULT_SIZE - 1) return false;
+      if (i == g->nb_rows - 1) return false;
       *pi_next = i + 1;
       break;
     case EAST:
-      if (j == DEFAULT_SIZE - 1) return false;
+      if (j == g->nb_cols - 1) return false;
       *pj_next = j + 1;
       break;
     case WEST:
@@ -268,7 +268,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL || i >= DEFAULT_SIZE || j >= DEFAULT_SIZE) {
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter!\n");
     return false;
   }
@@ -293,7 +293,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g != NULL && i < DEFAULT_SIZE && j < DEFAULT_SIZE && d < NB_DIRS) {
+  if (g != NULL && i < g->nb_rows && j < g->nb_cols && d < NB_DIRS) {
     uint i_next, j_next;
 
     // Vérifier s'il y a une case adjacente valide dans la direction donnée
@@ -327,11 +327,10 @@ bool game_is_well_paired(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  uint size = DEFAULT_SIZE;
 
   // Parcourir chaque pièce de la grille
-  for (uint i = 0; i < size; i++) {
-    for (uint j = 0; j < size; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       // Vérifier les demi-arêtes dans les 4 directions
       for (direction d = 0; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH) {
@@ -344,7 +343,7 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-bool explore(cgame g, uint visited[DEFAULT_SIZE][DEFAULT_SIZE], uint i,
+bool explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i,
              uint j) {
   if (visited[i][j]) {
     return true;  // Already visited
@@ -374,8 +373,8 @@ bool game_is_connected(cgame g) {
   // Find the first non-empty piece as the start point
   uint start_i = 0, start_j = 0;
   bool found_start = false;
-  for (uint i = 0; i < DEFAULT_SIZE && !found_start; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows && !found_start; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         start_i = i;
         start_j = j;
@@ -391,8 +390,8 @@ bool game_is_connected(cgame g) {
   explore(g, visited, start_i, start_j);
 
   // Check if all non-empty pieces were visited
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
         return false;
       }
