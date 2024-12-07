@@ -164,6 +164,8 @@ game game_default(void) {
   game_set_piece_shape(g, 4, 4, ENDPOINT);
   game_set_piece_orientation(g, 4, 4, SOUTH);
 
+  g->wrapping = false;
+
   return g;
 }
 
@@ -226,42 +228,44 @@ game game_default_solution(void) {  // chihab
   game_set_piece_shape(g, 4, 4, ENDPOINT);
   game_set_piece_orientation(g, 4, 4, NORTH);
 
+  g->wrapping = false;
+
   return g;
 }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
-  // chihab
-  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= g->nb_rows ||
-      j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
-    return false;
+  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= g->nb_rows || j >= g->nb_cols) {
+      fprintf(stderr, "Invalid parameter!\n");
+      return false;
   }
 
   *pi_next = i;
   *pj_next = j;
 
-  // Calcul des coordonnées en fonction de la direction
   switch (d) {
-    case NORTH:
-      if (i == 0) return false;
-      *pi_next = i - 1;
-      break;
-    case SOUTH:
-      if (i == g->nb_rows - 1) return false;
-      *pi_next = i + 1;
-      break;
-    case EAST:
-      if (j == g->nb_cols - 1) return false;
-      *pj_next = j + 1;
-      break;
-    case WEST:
-      if (j == 0) return false;
-      *pj_next = j - 1;
-      break;
-    default:
-      fprintf(stderr, "direction invalide!\n");
-      return false;
+      case NORTH:
+          *pi_next = (g->wrapping && i == 0) ? g->nb_rows - 1 : i - 1;
+          break;
+      case SOUTH:
+          *pi_next = (g->wrapping && i == g->nb_rows - 1) ? 0 : i + 1;
+          break;
+      case EAST:
+          *pj_next = (g->wrapping && j == g->nb_cols - 1) ? 0 : j + 1;
+          break;
+      case WEST:
+          *pj_next = (g->wrapping && j == 0) ? g->nb_cols - 1 : j - 1;
+          break;
+      default:
+          fprintf(stderr, "Invalid direction!\n");
+          return false;
+  }
+
+  if (!g->wrapping) {
+      // on vérifie que les indices restent dans les limites
+      if (*pi_next >= g->nb_rows || *pj_next >= g->nb_cols) {
+          return false;
+      }
   }
 
   return true;
