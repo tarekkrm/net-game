@@ -8,29 +8,66 @@
 #include "game_struct.h"
 
 game game_new_empty(void) {
-  game g = malloc(sizeof(struct game_s));  // malloc of the structure
-  if (g == NULL) {                         // test of malloc
-    fprintf(stderr, "not enough memory");
-    exit(EXIT_FAILURE);
-  }
-  // same as allocation of 2D table
-  g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE *
-                     sizeof(shape));  // table of pointers of shape
-  if (g->shapes == NULL) {            // test of malloc
-    fprintf(stderr, "not enough memory");
-    exit(EXIT_FAILURE);
-  }
-  g->orientations = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
-  if (g->orientations == NULL) {  // test of malloc
-    fprintf(stderr, "not enough memory");
-  }
+    // Allocation de la structure principale
+    game g = malloc(sizeof(struct game_s));  // malloc de la structure
+    if (g == NULL) {
+        fprintf(stderr, "Not enough memory\n");
+        exit(EXIT_FAILURE);
+    }
 
-  for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    g->orientations[i] = NORTH;  // initialising directions on NORTH
-    g->shapes[i] = EMPTY;        // initialising shapes on EMPTY
-  }
-  return g;
+    // Allocation pour la grille de shapes
+    g->shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
+    if (g->shapes == NULL) {
+        fprintf(stderr, "Not enough memory\n");
+        free(g);  // Libérer la mémoire déjà allouée
+        exit(EXIT_FAILURE);
+    }
+
+    // Allocation pour la grille d'orientations
+    g->orientations = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
+    if (g->orientations == NULL) {
+        fprintf(stderr, "Not enough memory\n");
+        free(g->shapes);
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+
+    // Initialisation des cases de la grille
+    for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        g->shapes[i] = EMPTY;
+        g->orientations[i] = NORTH;
+    }
+
+    // Initialisation des dimensions par défaut
+    g->nb_rows = DEFAULT_SIZE;
+    g->nb_cols = DEFAULT_SIZE;
+
+    // Initialisation du wrapping (par défaut : false)
+    g->wrapping = false;
+
+    // Initialisation des piles undo/redo
+    g->undo_stack = queue_new();  // Allocation de la pile undo
+    if (g->undo_stack == NULL) {
+        fprintf(stderr, "Not enough memory for undo_stack\n");
+        free(g->shapes);
+        free(g->orientations);
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+
+    g->redo_stack = queue_new();  // Allocation de la pile redo
+    if (g->redo_stack == NULL) {
+        fprintf(stderr, "Not enough memory for redo_stack\n");
+        queue_free(g->undo_stack);
+        free(g->shapes);
+        free(g->orientations);
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+
+    return g;
 }
+
 
 game game_new(shape* shapes, direction* orientations) {
   game g = game_new_empty();
@@ -60,50 +97,67 @@ game game_new(shape* shapes, direction* orientations) {
 }
 
 game game_copy(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
-  }
-  game copy = game_new(NULL, NULL);
-  for (uint i = 0; i < (g->nb_cols * g->nb_rows); i++) {
-    copy->shapes[i] = g->shapes[i];
-    copy->orientations[i] = g->orientations[i];
-  }
-  return copy;
+    if (g == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    game copy = game_new(NULL, NULL);
+    uint size = g->nb_rows * g->nb_cols;
+
+    for (uint i = 0; i < size; i++) {
+        copy->shapes[i] = g->shapes[i];
+        copy->orientations[i] = g->orientations[i];
+    }
+
+    copy->nb_rows = g->nb_rows;
+    copy->nb_cols = g->nb_cols;
+    copy->wrapping = g->wrapping;
+
+    return copy;
 }
+
 
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if (g1 == NULL || g2 == NULL) {
-    fprintf(stderr, "Invalid parameter  game g = game_new_empty();!\n");
-    exit(EXIT_FAILURE);
-  }
-  // faut il faire seize de g2?
-  uint size = g1->nb_cols * g1->nb_rows;
+    if (g1 == NULL || g2 == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
 
-  if (ignore_orientation) {
-    for (uint i = 0; i < size; i++) {
-      if (g1->shapes[i] != g2->shapes[i]) {
+    if (g1->nb_rows != g2->nb_rows || g1->nb_cols != g2->nb_cols || g1->wrapping != g2->wrapping) {
         return false;
-      }
     }
-  } else {
-    for (uint i = 0; i < size; i++) {
-      if (g1->shapes[i] != g2->shapes[i] ||
-          g1->orientations[i] != g2->orientations[i]) {
-        return false;
-      }
+
+    uint size = g1->nb_rows * g1->nb_cols;
+
+    if (ignore_orientation) {
+        for (uint i = 0; i < size; i++) {
+            if (g1->shapes[i] != g2->shapes[i]) {
+                return false;
+            }
+        }
+    } else {
+        for (uint i = 0; i < size; i++) {
+            if (g1->shapes[i] != g2->shapes[i] || g1->orientations[i] != g2->orientations[i]) {
+                return false;
+            }
+        }
     }
-  }
-  return true;
+
+    return true;
 }
+
 
 void game_delete(game g) {
-  if (g != NULL) {
-    free(g->shapes);        // Free the array of shape pointers
-    free(g->orientations);  // same thing^
-    free(g);                // Free the game structure
-  }
+    if (g != NULL) {
+        free(g->shapes);
+        free(g->orientations);
+        queue_free(g->undo_stack);
+        queue_free(g->redo_stack);
+        free(g);
+    }
 }
+
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
