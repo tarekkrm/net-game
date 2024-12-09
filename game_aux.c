@@ -372,7 +372,12 @@ bool game_is_connected(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  uint visited[DEFAULT_SIZE][DEFAULT_SIZE] = {0};
+  uint visited[g->nb_rows][g->nb_cols];
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      visited[i][j] = 0;
+    }
+  }
 
   // Find the first non-empty piece as the start point
   uint start_i = 0, start_j = 0;
