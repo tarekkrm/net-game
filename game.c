@@ -160,50 +160,111 @@ void game_delete(game g) {
 
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
+  if (g == NULL) {
+      fprintf(stderr, "Invalid parameter!\n");
+      exit(EXIT_FAILURE);
+  }
+
+  if (g->wrapping) {
+      i = (i + g->nb_rows) % g->nb_rows;
+      j = (j + g->nb_cols) % g->nb_cols;
+  } else if (i >= g->nb_rows || j >= g->nb_cols) {
+      fprintf(stderr, "Index out of bounds!\n");
+      exit(EXIT_FAILURE);
   }
   g->shapes[i * g->nb_cols + j] = s;
 }
 
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
+  if (g == NULL) {
+      fprintf(stderr, "Invalid parameter!\n");
+      exit(EXIT_FAILURE);
+  }
+
+  if (g->wrapping) {
+      i = (i + g->nb_rows) % g->nb_rows;
+      j = (j + g->nb_cols) % g->nb_cols;
+  } else if (i >= g->nb_rows || j >= g->nb_cols) {
+      fprintf(stderr, "Index out of bounds!\n");
+      exit(EXIT_FAILURE);
   }
   g->orientations[i * g->nb_cols + j] = o;
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL || g->shapes == NULL || i >= g->nb_rows ||
-      j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
+  if (g == NULL || g->shapes == NULL) {
+      fprintf(stderr, "Invalid parameter!\n");
+      exit(EXIT_FAILURE);
   }
+
+  if (g->wrapping) {
+      i = (i + g->nb_rows) % g->nb_rows;
+      j = (j + g->nb_cols) % g->nb_cols;
+  } else if (i >= g->nb_rows || j >= g->nb_cols) {
+      fprintf(stderr, "Index out of bounds!\n");
+      exit(EXIT_FAILURE);
+  }
+
   return g->shapes[i * g->nb_cols + j];
 }
 
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g && i < g->nb_rows && j < g->nb_cols) {
-    return g->orientations[i * g->nb_cols + j];
+  if (g == NULL || g->orientations == NULL) {
+      fprintf(stderr, "Invalid parameter!\n");
+      exit(EXIT_FAILURE);
   }
-  fprintf(stderr, "Invalid parameter in game_get_piece_orientation!\n");
-  exit(EXIT_FAILURE);
+
+  if (g->wrapping) {
+      i = (i + g->nb_rows) % g->nb_rows;
+      j = (j + g->nb_cols) % g->nb_cols;
+  } else if (i >= g->nb_rows || j >= g->nb_cols) {
+      fprintf(stderr, "Index out of bounds!\n");
+      exit(EXIT_FAILURE);
+  }
+
+  return g->orientations[i * g->nb_cols + j];
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quater_turns) {
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter in game_play_move!\n");
-    exit(EXIT_FAILURE);
+      fprintf(stderr, "Invalid parameter in game_play_move!\n");
+      exit(EXIT_FAILURE);
   }
-  direction current_orientation = game_get_piece_orientation(g, i, j);
-  direction new_orientation = (current_orientation + nb_quater_turns) % 4;
 
+  // Obtenir l'orientation actuelle
+  direction current_orientation = game_get_piece_orientation(g, i, j);
+
+  // Calculer la nouvelle orientation
+  direction new_orientation = (current_orientation + nb_quarter_turns) % 4;
   if (new_orientation < 0) {
-    new_orientation += 4;
+      new_orientation += 4;
   }
-  // Mettre à jour l'orientation de la pièce
+
+  // Enregistrer les informations dans undo_stack
+  uint* stored_i = malloc(sizeof(uint));
+  uint* stored_j = malloc(sizeof(uint));
+  direction* stored_current = malloc(sizeof(direction));
+  direction* stored_new = malloc(sizeof(direction));
+
+  if (!stored_i || !stored_j || !stored_current || !stored_new) {
+      fprintf(stderr, "Memory allocation error in game_play_move!\n");
+      exit(EXIT_FAILURE);
+  }
+
+  *stored_i = i;
+  *stored_j = j;
+  *stored_current = current_orientation;
+  *stored_new = new_orientation;
+
+  queue_push_head(g->undo_stack, stored_i);
+  queue_push_head(g->undo_stack, stored_j);
+  queue_push_head(g->undo_stack, stored_current);
+  queue_push_head(g->undo_stack, stored_new);
+
+  // Vider redo_stack
+  queue_clear(g->redo_stack);
+
+  // Mettre à jour l'orientation
   game_set_piece_orientation(g, i, j, new_orientation);
 }
 
