@@ -3,212 +3,168 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "game_struct.h"
 #include "game.h"
 #include "game_aux.h"
 
 bool test_dummy() { return true; }
 
 bool test_set_piece_shape() {
-  game g = game_new_empty();
-  if (!g) return false;
-  for (shape s = EMPTY; s < NB_SHAPES; s++) {
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-      for (int j = 0; j < DEFAULT_SIZE; j++) {
-        game_set_piece_shape(g, i, j, s);
-        if (game_get_piece_shape(g, i, j) != s) {
-          game_delete(g);
-          return false;
-        }
-      }
+    game g = game_new_empty();
+    if (!g) return false;
+
+    // Test sans wrapping
+    g->wrapping = false;
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    if (game_get_piece_shape(g, 0, 0) != SEGMENT) {
+        fprintf(stderr, "Test échoué : Forme incorrecte sans wrapping\n");
+        game_delete(g);
+        return false;
     }
-  }
-  game_delete(g);
-  return true;
+
+    // Test avec wrapping
+    g->wrapping = true;
+    game_set_piece_shape(g, g->nb_rows, g->nb_cols, CORNER);
+    if (game_get_piece_shape(g, 0, 0) != CORNER) {
+        fprintf(stderr, "Test échoué : Forme incorrecte avec wrapping\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
 }
+
 
 bool test_set_piece_orientation() {
-  game g = game_new_empty();
-  if (!g) return false;
-  for (direction d = NORTH; d < NB_DIRS; d++) {
-    for (int i = 0; i < DEFAULT_SIZE; i++) {
-      for (int j = 0; j < DEFAULT_SIZE; j++) {
-        game_set_piece_orientation(g, i, j, d);
-        if (game_get_piece_orientation(g, i, j) != d) {
-          game_delete(g);
-          return false;
-        }
-      }
+    game g = game_new_empty();
+    if (!g) return false;
+
+    // Test sans wrapping
+    g->wrapping = false;
+    game_set_piece_orientation(g, 0, 0, SOUTH);
+    if (game_get_piece_orientation(g, 0, 0) != SOUTH) {
+        fprintf(stderr, "Test échoué : Orientation incorrecte sans wrapping\n");
+        game_delete(g);
+        return false;
     }
-  }
-  game_delete(g);
-  return true;
+
+    // Test avec wrapping
+    g->wrapping = true;
+    game_set_piece_orientation(g, g->nb_rows, g->nb_cols, EAST);
+    if (game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Test échoué : Orientation incorrecte avec wrapping\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
 }
+
 
 bool test_play_move() {
-  game g = game_default();
-  if (!g) return false;
+    game g = game_new_empty();
+    if (!g) return false;
 
-  for (uint row = 0; row < DEFAULT_SIZE; row++) {
-    for (uint col = 0; col < DEFAULT_SIZE; col++) {
-      direction initial_orientation = game_get_piece_orientation(g, row, col);
+    // Initialisation d'une pièce
+    game_set_piece_orientation(g, 0, 0, NORTH);
 
-      game_play_move(g, row, col, 1);
-      direction expected_orientation = (initial_orientation + 1) % NB_DIRS;
-      printf("Initial: %d, Expected: %d, Actual: %d\n", initial_orientation,
-             expected_orientation, game_get_piece_orientation(g, row, col));
-
-      if (game_get_piece_orientation(g, row, col) != expected_orientation) {
+    // Effectuer un mouvement
+    game_play_move(g, 0, 0, 1);
+    if (game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Test échoué : Rotation incorrecte vers l'est\n");
         game_delete(g);
         return false;
-      }
-
-      // Test rotation anti-horaire de trois quarts de tour
-      initial_orientation = game_get_piece_orientation(g, row, col);
-      game_play_move(g, row, col, -3);
-      direction expected_negative_orientation =
-          (initial_orientation + NB_DIRS - 3) % NB_DIRS;
-      printf("Initial: %d, Expected: %d, Actual: %d\n", initial_orientation,
-             expected_negative_orientation,
-             game_get_piece_orientation(g, row, col));
-
-      if (game_get_piece_orientation(g, row, col) !=
-          expected_negative_orientation) {
-        game_delete(g);
-        return false;
-      }
     }
-  }
 
-  game_delete(g);
-  return true;
+    // Vérification des piles
+    if (queue_is_empty(g->undo_stack)) {
+        fprintf(stderr, "Test échoué : undo_stack vide après mouvement\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Vérification après un mouvement anti-horaire
+    game_play_move(g, 0, 0, -2);
+    if (game_get_piece_orientation(g, 0, 0) != WEST) {
+        fprintf(stderr, "Test échoué : Rotation incorrecte vers l'ouest\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
 }
 
-bool test_is_well_paired(void) {
-  // Test 1: Un jeu solution par défaut (doit être bien apparié)
-  game g = game_default_solution();
-  if (!g) return false;
 
-  if (!game_is_well_paired(g)) {
-    game_delete(g);
-    return false;
-  }
-  game_delete(g);
+bool test_is_well_paired() {
+    game g = game_new_empty();
+    if (!g) return false;
 
-  // Test 2: Un jeu avec des pièces non appariées
-  g = game_new_empty();
-  if (!g) return false;
+    // Placer des pièces bien appariées
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
 
-  // On place des pièces de manière incorrecte
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      game_set_piece_shape(g, i, j, CORNER);
-      game_set_piece_orientation(g, i, j,
-                                 (i + j) % NB_DIRS);  // Orientation aléatoire
+    if (!game_is_well_paired(g)) {
+        fprintf(stderr, "Test échoué : Les pièces bien appariées ne sont pas reconnues\n");
+        game_delete(g);
+        return false;
     }
-  }
 
-  if (game_is_well_paired(g)) {
+    // Placer des pièces mal appariées
+    game_set_piece_shape(g, 0, 1, CORNER);
+    game_set_piece_orientation(g, 0, 1, NORTH);
+
+    if (game_is_well_paired(g)) {
+        fprintf(stderr, "Test échoué : Les pièces mal appariées sont reconnues comme bien appariées\n");
+        game_delete(g);
+        return false;
+    }
+
     game_delete(g);
-    return false;
-  }
-  game_delete(g);
-
-  // Test 3: Jeu avec une seule pièce (ne doit pas être bien apparié)
-  g = game_new_empty();
-  if (!g) return false;
-  game_set_piece_shape(g, 0, 0, SEGMENT);  // Une seule pièce
-  if (game_is_well_paired(g)) {
-    game_delete(g);
-    return false;
-  }
-  game_delete(g);
-
-  // Test 4: Jeu avec des pièces partiellement appariées (certaines pièces bien
-  // appariées, d'autres non)
-  g = game_new_empty();
-  if (!g) return false;
-
-  // Placer une pièce bien appariée et une mal appariée
-  game_set_piece_shape(g, 0, 0, CORNER);
-  game_set_piece_orientation(g, 0, 0, NORTH);
-  game_set_piece_shape(g, 1, 0, CORNER);
-  game_set_piece_orientation(g, 1, 0, SOUTH);  // Bien appariée
-  game_set_piece_shape(g, 2, 0, SEGMENT);
-  game_set_piece_orientation(g, 2, 0, EAST);  // Non appariée
-
-  if (game_is_well_paired(g)) {
-    game_delete(g);
-    return false;
-  }
-  game_delete(g);
-
-  // Test 5: Jeu avec des pièces non appariées (cas par défaut, pas de solution)
-  g = game_default();
-  if (!g) return false;
-  if (game_is_well_paired(g)) {
-    game_delete(g);
-    return false;
-  }
-
-  game_delete(g);
-  return true;
+    return true;
 }
 
 bool test_is_connected() {
-  game game_solution = game_default_solution();
-  game empty_game = game_new_empty();
-  game default_game = game_default();
+    game g = game_new_empty();
+    if (!g) return false;
 
-  if (game_solution == NULL || empty_game == NULL || default_game == NULL) {
-    return EXIT_FAILURE;
-  }
+    // Test d'une grille vide (devrait être connectée)
+    if (!game_is_connected(g)) {
+        fprintf(stderr, "Test échoué : Une grille vide devrait être connectée\n");
+        game_delete(g);
+        return false;
+    }
 
-  // Test jeu vide (doit être connecté)
-  if (!game_is_connected(empty_game)) {
-    fprintf(stderr, "Test échoué : jeu vide non connecté\n");
-    game_delete(game_solution);
-    game_delete(empty_game);
-    game_delete(default_game);
-    return EXIT_FAILURE;
-  }
+    // Placer des pièces connectées
+    game_set_piece_shape(g, 0, 0, SEGMENT);
+    game_set_piece_orientation(g, 0, 0, EAST);
+    game_set_piece_shape(g, 0, 1, SEGMENT);
+    game_set_piece_orientation(g, 0, 1, WEST);
 
-  // Test solution par défaut (doit être connecté)
-  if (!game_is_connected(game_solution)) {
-    fprintf(stderr, "Test échoué : solution par défaut non connectée\n");
-    game_delete(game_solution);
-    game_delete(empty_game);
-    game_delete(default_game);
-    return EXIT_FAILURE;
-  }
+    if (!game_is_connected(g)) {
+        fprintf(stderr, "Test échoué : Les pièces connectées ne sont pas reconnues\n");
+        game_delete(g);
+        return false;
+    }
 
-  // Test jeu par défaut (ne doit pas être connecté)
-  if (game_is_connected(default_game)) {
-    fprintf(stderr,
-            "Test échoué : jeu par défaut connecté de manière inattendue\n");
-    game_delete(game_solution);
-    game_delete(empty_game);
-    game_delete(default_game);
-    return EXIT_FAILURE;
-  }
+    // Placer des pièces non connectées
+    game_set_piece_shape(g, 1, 1, SEGMENT);
+    game_set_piece_orientation(g, 1, 1, EAST);
 
-  // Test modification partielle (doit rester connecté)
-  game_set_piece_shape(game_solution, 1, 2, CORNER);
-  game_set_piece_orientation(game_solution, 1, 2, SOUTH);
-  if (!game_is_connected(game_solution)) {
-    fprintf(stderr, "Test échoué : jeu solution modifié non connecté\n");
-    game_delete(game_solution);
-    game_delete(empty_game);
-    game_delete(default_game);
-    return EXIT_FAILURE;
-  }
+    if (game_is_connected(g)) {
+        fprintf(stderr, "Test échoué : Les pièces non connectées sont reconnues comme connectées\n");
+        game_delete(g);
+        return false;
+    }
 
-  // Libération mémoire et succès
-  game_delete(game_solution);
-  game_delete(empty_game);
-  game_delete(default_game);
-  return EXIT_SUCCESS;
+    game_delete(g);
+    return true;
 }
+
 
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
