@@ -293,7 +293,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g != NULL && i < DEFAULT_SIZE && j < DEFAULT_SIZE && d < NB_DIRS) {
+  if (g != NULL && g->orientations != NULL && g->shapes != NULL &&
+      i < DEFAULT_SIZE && j < DEFAULT_SIZE && d < NB_DIRS) {
     uint i_next, j_next;
 
     // Vérifier s'il y a une case adjacente valide dans la direction donnée
