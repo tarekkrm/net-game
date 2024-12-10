@@ -97,7 +97,6 @@ bool test_play_move() {
     return true;
 }
 
-
 bool test_is_well_paired() {
     game g = game_new_empty();
     if (!g) return false;
@@ -108,13 +107,22 @@ bool test_is_well_paired() {
     game_set_piece_shape(g, 0, 1, SEGMENT);
     game_set_piece_orientation(g, 0, 1, WEST);
 
+    fprintf(stderr, "Testing well-paired pieces...\n");
     if (!game_is_well_paired(g)) {
         fprintf(stderr, "Test échoué : Les pièces bien appariées ne sont pas reconnues\n");
         game_delete(g);
         return false;
     }
 
+    // Vérifier les pièces placées
+    if (game_get_piece_shape(g, 0, 0) != SEGMENT || game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Erreur: La pièce (0,0) n'est pas configurée correctement\n");
+        game_delete(g);
+        return false;
+    }
+
     // Placer des pièces mal appariées
+    fprintf(stderr, "Testing mismatched pieces...\n");
     game_set_piece_shape(g, 0, 1, CORNER);
     game_set_piece_orientation(g, 0, 1, NORTH);
 
@@ -127,6 +135,7 @@ bool test_is_well_paired() {
     game_delete(g);
     return true;
 }
+
 
 bool test_is_connected() {
     game g = game_new_empty();
