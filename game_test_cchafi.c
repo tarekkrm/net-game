@@ -53,6 +53,27 @@ bool test_check_edge() {
   game g = game_new_empty();
   if (!g) return false;
 
+  // Placer deux pièces bien appariées
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 0, 1, SEGMENT);
+  game_set_piece_orientation(g, 0, 1, WEST);
+
+  // Vérifier l'arête
+  if (game_check_edge(g, 0, 0, EAST) != MATCH) {
+      game_delete(g);
+      return false;
+  }
+
+  // Placer deux pièces mal appariées
+  game_set_piece_shape(g, 0, 1, CORNER);
+  game_set_piece_orientation(g, 0, 1, NORTH);
+
+  if (game_check_edge(g, 0, 0, EAST) != MISMATCH) {
+      game_delete(g);
+      return false;
+  }
+
   game_delete(g);
   return true;
 }
@@ -71,9 +92,9 @@ bool test_has_half_edge() {
 
       shape s = game_get_piece_shape(g, i, j);
       if (s == EMPTY && has_any_edge) {
-        game_delete(g);
-        return false;
-      }
+      game_delete(g);
+      return false;
+  }
       if (s != EMPTY && !has_any_edge) {
         game_delete(g);
         return false;
@@ -83,6 +104,7 @@ bool test_has_half_edge() {
   game_delete(g);
   return true;
 }
+
 bool test_print() {
   game g = game_new_empty();
   if (!g) return false;
@@ -92,6 +114,7 @@ bool test_print() {
   game_delete(g);
   return true;
 }
+
 bool test_game_default(void) {
   game g = game_default();
   if (g == NULL) return false;
