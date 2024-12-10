@@ -9,9 +9,9 @@
 #include "game_struct.h"
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-    if (nb_rows < 1 || nb_rows > 10 || nb_cols < 1 || nb_cols > 10) {
+    if (nb_rows == 0 || nb_rows > 10 || nb_cols == 0 || nb_cols > 10) {
         fprintf(stderr, "Invalid dimensions!\n");
-        exit(EXIT_FAILURE);
+        return NULL;
     }
 
     game g = malloc(sizeof(struct game_s));  // Allouer la structure
@@ -71,9 +71,9 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 }
 
 game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
-    if (nb_rows < 1 || nb_rows > 10 || nb_cols < 1 || nb_cols > 10) {
+    if (nb_rows == 0 || nb_rows > 10 || nb_cols == 0 || nb_cols > 10) {
         fprintf(stderr, "Invalid dimensions!\n");
-        exit(EXIT_FAILURE);
+        return NULL;
     }
 
     game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
