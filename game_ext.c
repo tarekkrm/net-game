@@ -8,7 +8,7 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
-game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     if (nb_rows < 1 || nb_rows > 10 || nb_cols < 1 || nb_cols > 10) {
         fprintf(stderr, "Invalid dimensions!\n");
         exit(EXIT_FAILURE);
@@ -19,36 +19,27 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientat
         fprintf(stderr, "Not enough memory\n");
         exit(EXIT_FAILURE);
     }
-
     // Allouer et initialiser les shapes
-    if (shapes == NULL) {
-        g->shapes = malloc(nb_rows * nb_cols * sizeof(shape));
-        if (g->shapes == NULL) {
-            fprintf(stderr, "Not enough memory for shapes\n");
-            free(g);
-            exit(EXIT_FAILURE);
-        }
-        for (uint i = 0; i < nb_rows * nb_cols; i++) {
-            g->shapes[i] = EMPTY;
-        }
-    } else {
-        g->shapes = shapes;
-  }
+    g->shapes = malloc(nb_rows * nb_cols * sizeof(shape));
+    if (g->shapes == NULL) {
+        fprintf(stderr, "Not enough memory for shapes\n");
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+    for (uint i = 0; i < nb_rows * nb_cols; i++) {
+        g->shapes[i] = EMPTY;
+    }
 
     // Allouer et initialiser les orientations
-    if (orientations == NULL) {
-        g->orientations = malloc(nb_rows * nb_cols * sizeof(direction));
-        if (g->orientations == NULL) {
-            fprintf(stderr, "Not enough memory for orientations\n");
-            free(g->shapes);
-            free(g);
-            exit(EXIT_FAILURE);
-        }
-        for (uint i = 0; i < nb_rows * nb_cols; i++) {
-            g->orientations[i] = NORTH;
-        }
-    } else {
-        g->orientations = orientations;
+    g->orientations = malloc(nb_rows * nb_cols * sizeof(direction));
+    if (g->orientations == NULL) {
+        fprintf(stderr, "Not enough memory for orientations\n");
+        free(g->shapes);
+        free(g);
+        exit(EXIT_FAILURE);
+    }
+    for (uint i = 0; i < nb_rows * nb_cols; i++) {
+        g->orientations[i] = NORTH;
     }
 
     // Initialiser les piles undo/redo
@@ -79,8 +70,31 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientat
     return g;
 }
 
-game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-  return NULL;
+game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes, direction* orientations, bool wrapping) {
+    if (nb_rows < 1 || nb_rows > 10 || nb_cols < 1 || nb_cols > 10) {
+        fprintf(stderr, "Invalid dimensions!\n");
+        exit(EXIT_FAILURE);
+    }
+
+    game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+    if (g == NULL){
+        fprintf(stderr, "Not enough memory\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if(shapes != NULL){
+      for (uint i = 0; i < nb_rows * nb_cols; i++) {
+          g->shapes[i] = shapes[i];
+      }
+    }
+
+    if(orientations != NULL){
+      for (uint i = 0; i < nb_rows * nb_cols; i++) {
+          g->orientations[i] = orientations[i];
+      }
+    }
+
+  return g;
 }
 
 uint game_nb_rows(cgame g) { 
