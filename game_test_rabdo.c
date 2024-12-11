@@ -15,31 +15,31 @@ bool test_new_empty(void) {
 
   // Vérification des dimensions
   if (g->nb_rows != DEFAULT_SIZE || g->nb_cols != DEFAULT_SIZE) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   // Vérification du wrapping
   if (g->wrapping != false) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   // Vérification des piles undo/redo
   if (g->undo_stack == NULL || g->redo_stack == NULL) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   // Vérification des shapes et orientations
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
-          if (game_get_piece_shape(g, i, j) != EMPTY ||
-              game_get_piece_orientation(g, i, j) != NORTH) {
-              game_delete(g);
-              return false;
-          }
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY ||
+          game_get_piece_orientation(g, i, j) != NORTH) {
+        game_delete(g);
+        return false;
       }
+    }
   }
 
   game_delete(g);
@@ -48,64 +48,67 @@ bool test_new_empty(void) {
 
 bool test_new(void) {
   shape* shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
-  direction* orientations = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
+  direction* orientations =
+      malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
   if (!shapes || !orientations) return false;
 
   for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-      shapes[i] = CORNER;
-      orientations[i] = SOUTH;
+    shapes[i] = CORNER;
+    orientations[i] = SOUTH;
   }
 
   // Test avec données fournies
   game g = game_new(shapes, orientations);
   if (!g) {
-      free(shapes);
-      free(orientations);
-      return false;
+    free(shapes);
+    free(orientations);
+    return false;
   }
 
   // Vérification de wrapping et dimensions
-  if (g->wrapping != false || g->nb_rows != DEFAULT_SIZE || g->nb_cols != DEFAULT_SIZE) {
-      game_delete(g);
-      free(shapes);
-      free(orientations);
-      return false;
+  if (g->wrapping != false || g->nb_rows != DEFAULT_SIZE ||
+      g->nb_cols != DEFAULT_SIZE) {
+    game_delete(g);
+    free(shapes);
+    free(orientations);
+    return false;
   }
 
   // Vérification des données fournies
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
-          if (game_get_piece_shape(g, i, j) != CORNER ||
-              game_get_piece_orientation(g, i, j) != SOUTH) {
-              game_delete(g);
-              free(shapes);
-              free(orientations);
-              return false;
-          }
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != CORNER ||
+          game_get_piece_orientation(g, i, j) != SOUTH) {
+        game_delete(g);
+        free(shapes);
+        free(orientations);
+        return false;
       }
+    }
   }
 
   // Test avec valeurs par défaut
   game g_default = game_new(NULL, NULL);
   if (!g_default) {
-      game_delete(g);
-      free(shapes);
-      free(orientations);
-      return false;
+    game_delete(g);
+    free(shapes);
+    free(orientations);
+    return false;
   }
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
-          if (game_get_piece_shape(g_default, i, j) != EMPTY ||
-              game_get_piece_orientation(g_default, i, j) != NORTH) {
-              fprintf(stderr, "Test échoué : Initialisation par défaut incorrecte.\n");
-              game_delete(g_default);
-              game_delete(g);
-              free(shapes);
-              free(orientations);
-              return false;
-          }
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g_default, i, j) != EMPTY ||
+          game_get_piece_orientation(g_default, i, j) != NORTH) {
+        fprintf(stderr,
+                "Test échoué : Initialisation par défaut incorrecte.\n");
+        game_delete(g_default);
+        game_delete(g);
+        free(shapes);
+        free(orientations);
+        return false;
       }
+    }
   }
 
   game_delete(g);
@@ -120,7 +123,8 @@ bool test_delete(void) {
   if (!g) return false;
 
   // Vérifier les champs avant suppression
-  if (g->shapes == NULL || g->orientations == NULL || g->undo_stack == NULL || g->redo_stack == NULL) {
+  if (g->shapes == NULL || g->orientations == NULL || g->undo_stack == NULL ||
+      g->redo_stack == NULL) {
     game_delete(g);
     return false;
   }
@@ -139,17 +143,17 @@ bool test_equal(void) {
   g1->wrapping = true;
   g2->wrapping = false;
   if (game_equal(g1, g2, false)) {
-      game_delete(g1);
-      game_delete(g2);
-      return false;
+    game_delete(g1);
+    game_delete(g2);
+    return false;
   }
 
   // Cas : Grilles identiques
   g1->wrapping = false;
   if (!game_equal(g1, g2, false)) {
-      game_delete(g1);
-      game_delete(g2);
-      return false;
+    game_delete(g1);
+    game_delete(g2);
+    return false;
   }
 
   game_delete(g1);
@@ -158,89 +162,89 @@ bool test_equal(void) {
 }
 
 bool test_won(void) {
-    game g;
+  game g;
 
-    // Cas 1: Well-paired but not connected
-    g = game_new_empty();
-    if (!g) return false;
-    game_set_piece_shape(g, 0, 0, SEGMENT);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    game_set_piece_shape(g, 0, 1, SEGMENT);
-    game_set_piece_orientation(g, 0, 1, WEST);
-    game_set_piece_shape(g, 4, 4, SEGMENT);
-    game_set_piece_orientation(g, 4, 4, WEST);
-    game_set_piece_shape(g, 4, 3, SEGMENT);
-    game_set_piece_orientation(g, 4, 3, EAST);
+  // Cas 1: Well-paired but not connected
+  g = game_new_empty();
+  if (!g) return false;
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 0, 1, SEGMENT);
+  game_set_piece_orientation(g, 0, 1, WEST);
+  game_set_piece_shape(g, 4, 4, SEGMENT);
+  game_set_piece_orientation(g, 4, 4, WEST);
+  game_set_piece_shape(g, 4, 3, SEGMENT);
+  game_set_piece_orientation(g, 4, 3, EAST);
 
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
+  if (game_won(g)) {
     game_delete(g);
+    return false;
+  }
+  game_delete(g);
 
-    // Cas 2: Not well-paired but connected
-    g = game_default_solution();
-    if (!g) return false;
-    game_set_piece_orientation(g, 0, 1, NORTH);
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
+  // Cas 2: Not well-paired but connected
+  g = game_default_solution();
+  if (!g) return false;
+  game_set_piece_orientation(g, 0, 1, NORTH);
+  if (game_won(g)) {
     game_delete(g);
+    return false;
+  }
+  game_delete(g);
 
-    // Cas 3: Not well-paired and not connected
-    g = game_new_empty();
-    if (!g) return false;
-    game_set_piece_shape(g, 0, 0, ENDPOINT);
-    game_set_piece_orientation(g, 0, 0, EAST);
-    game_set_piece_shape(g, 4, 4, ENDPOINT);
-    game_set_piece_orientation(g, 4, 4, WEST);
-    if (game_won(g)) {
-        game_delete(g);
-        return false;
-    }
+  // Cas 3: Not well-paired and not connected
+  g = game_new_empty();
+  if (!g) return false;
+  game_set_piece_shape(g, 0, 0, ENDPOINT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 4, 4, ENDPOINT);
+  game_set_piece_orientation(g, 4, 4, WEST);
+  if (game_won(g)) {
     game_delete(g);
+    return false;
+  }
+  game_delete(g);
 
-    // Cas 4: Well-paired and connected
-    g = game_default_solution();
-    if (!g) return false;
-    if (!game_won(g)) {
-        game_delete(g);
-        return false;
-    }
+  // Cas 4: Well-paired and connected
+  g = game_default_solution();
+  if (!g) return false;
+  if (!game_won(g)) {
     game_delete(g);
+    return false;
+  }
+  game_delete(g);
 
-    return true;
+  return true;
 }
-
 
 bool test_shuffle_orientation(void) {
   game g = game_new_empty();
   if (!g) return false;
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
-          game_set_piece_shape(g, i, j, SEGMENT);
-          game_set_piece_orientation(g, i, j, NORTH);
-      }
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      game_set_piece_shape(g, i, j, SEGMENT);
+      game_set_piece_orientation(g, i, j, NORTH);
+    }
   }
 
-  g->wrapping = true;  
+  g->wrapping = true;
   game g_copy = game_copy(g);
   if (!g_copy) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   game_shuffle_orientation(g);
 
   uint different_count = 0;
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
-          if (game_get_piece_orientation(g, i, j) != game_get_piece_orientation(g_copy, i, j)) {
-              different_count++;
-          }
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_orientation(g, i, j) !=
+          game_get_piece_orientation(g_copy, i, j)) {
+        different_count++;
       }
+    }
   }
 
   game_delete(g);
@@ -276,7 +280,8 @@ bool test_get_piece_orientation(void) {
   g->wrapping = true;
 
   uint rows = DEFAULT_SIZE, cols = DEFAULT_SIZE;
-  for (int i = -1; i <= (int)rows; i++) { // Inclure des indices négatifs et hors limites
+  for (int i = -1; i <= (int)rows;
+       i++) {  // Inclure des indices négatifs et hors limites
     for (int j = -1; j <= (int)cols; j++) {
       uint wrapped_i = (i + rows) % rows;
       uint wrapped_j = (j + cols) % cols;

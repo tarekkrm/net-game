@@ -61,8 +61,8 @@ bool test_check_edge() {
 
   // Vérifier l'arête
   if (game_check_edge(g, 0, 0, EAST) != MATCH) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   // Placer deux pièces mal appariées
@@ -70,8 +70,8 @@ bool test_check_edge() {
   game_set_piece_orientation(g, 0, 1, NORTH);
 
   if (game_check_edge(g, 0, 0, EAST) != MISMATCH) {
-      game_delete(g);
-      return false;
+    game_delete(g);
+    return false;
   }
 
   game_delete(g);
@@ -92,9 +92,9 @@ bool test_has_half_edge() {
 
       shape s = game_get_piece_shape(g, i, j);
       if (s == EMPTY && has_any_edge) {
-      game_delete(g);
-      return false;
-  }
+        game_delete(g);
+        return false;
+      }
       if (s != EMPTY && !has_any_edge) {
         game_delete(g);
         return false;
