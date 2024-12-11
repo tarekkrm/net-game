@@ -1,5 +1,6 @@
 #include "game_aux.h"
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -313,8 +314,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
         // case en face en a une dans la direction opposée
         return MATCH;
         // 2 arête correspondent
-      }
-       else {
+      } else {
         // dans le cas où notre case a une demi-arête dans la direction et la
         // case en face n’en a pas dans la direction opposée
         return MISMATCH;
@@ -333,8 +333,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
         // 0 arête
       }
     }
-  }
-  else {
+  } else {
     if (game_has_half_edge(g, i, j, d)) {
       // dans le cas où notre case a une demi-arête dans la direction mais qu’il
       // n’y a pas de case en face
