@@ -96,42 +96,69 @@ bool test_play_move() {
   return true;
 }
 
-bool test_is_well_paired() {
-  game g = game_new_empty();
+bool test_is_well_paired(void) {
+  // Test 1: Un jeu solution par défaut (doit être bien apparié)
+  game g = game_default_solution();
   if (!g) return false;
 
-  // Placer des pièces bien appariées
-  game_set_piece_shape(g, 0, 0, SEGMENT);
-  game_set_piece_orientation(g, 0, 0, EAST);
-  game_set_piece_shape(g, 0, 1, SEGMENT);
-  game_set_piece_orientation(g, 0, 1, WEST);
-
-  fprintf(stderr, "Testing well-paired pieces...\n");
   if (!game_is_well_paired(g)) {
-    fprintf(stderr,
-            "Test échoué : Les pièces bien appariées ne sont pas reconnues\n");
     game_delete(g);
     return false;
   }
+  game_delete(g);
 
-  // Vérifier les pièces placées
-  if (game_get_piece_shape(g, 0, 0) != SEGMENT ||
-      game_get_piece_orientation(g, 0, 0) != EAST) {
-    fprintf(stderr,
-            "Erreur: La pièce (0,0) n'est pas configurée correctement\n");
-    game_delete(g);
-    return false;
+  // Test 2: Un jeu avec des pièces non appariées
+  g = game_new_empty();
+  if (!g) return false;
+
+  // On place des pièces de manière incorrecte
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      game_set_piece_shape(g, i, j, CORNER);
+      game_set_piece_orientation(g, i, j,
+                                 (i + j) % NB_DIRS);  // Orientation aléatoire
+    }
   }
-
-  // Placer des pièces mal appariées
-  fprintf(stderr, "Testing mismatched pieces...\n");
-  game_set_piece_shape(g, 0, 1, CORNER);
-  game_set_piece_orientation(g, 0, 1, NORTH);
 
   if (game_is_well_paired(g)) {
-    fprintf(stderr,
-            "Test échoué : Les pièces mal appariées sont reconnues comme bien "
-            "appariées\n");
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  // Test 3: Jeu avec une seule pièce (ne doit pas être bien apparié)
+  g = game_new_empty();
+  if (!g) return false;
+  game_set_piece_shape(g, 0, 0, SEGMENT);  // Une seule pièce
+  if (game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  // Test 4: Jeu avec des pièces partiellement appariées (certaines pièces bien
+  // appariées, d'autres non)
+  g = game_new_empty();
+  if (!g) return false;
+
+  // Placer une pièce bien appariée et une mal appariée
+  game_set_piece_shape(g, 0, 0, CORNER);
+  game_set_piece_orientation(g, 0, 0, NORTH);
+  game_set_piece_shape(g, 1, 0, CORNER);
+  game_set_piece_orientation(g, 1, 0, SOUTH);  // Bien appariée
+  game_set_piece_shape(g, 2, 0, SEGMENT);
+  game_set_piece_orientation(g, 2, 0, EAST);  // Non appariée
+
+  if (game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  // Test 5: Jeu avec des pièces non appariées (cas par défaut, pas de solution)
+  g = game_default();
+  if (!g) return false;
+  if (game_is_well_paired(g)) {
     game_delete(g);
     return false;
   }
