@@ -123,42 +123,37 @@ bool game_is_wrapping(cgame g) {
 }
 
 void game_undo(game g) {
-  if (g == NULL || queue_is_empty(g->undo_stack)) {
-    fprintf(stderr, "Erreur : rien à annuler ou jeu invalide.\n");
-    return;
-  }
+    if (!g || queue_is_empty(g->undo_stack)) {
+        fprintf(stderr, "Erreur : rien à annuler ou jeu invalide.\n");
+        return;
+    }
 
-  // Récupérer les états depuis undo_stack
-  direction* previous_orientations = (direction*)queue_pop_head(g->undo_stack);
-  shape* previous_shapes = (shape*)queue_pop_head(g->undo_stack);
+    // Récupérer les états depuis undo_stack
+    shape* previous_shapes = queue_pop_head(g->undo_stack);
+    direction* previous_orientations = queue_pop_head(g->undo_stack);
 
-  // Sauvegarder l'état actuel dans redo_stack
-  shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
-  direction* current_orientations =
-      malloc(g->nb_rows * g->nb_cols * sizeof(direction));
+    // Sauvegarder l'état actuel dans redo_stack
+    shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
+    direction* current_orientations = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
 
-  if (!current_shapes || !current_orientations) {
-    fprintf(stderr, "Erreur : allocation mémoire échouée dans undo.\n");
-    exit(EXIT_FAILURE);
-  }
+    if (!current_shapes || !current_orientations) {
+        fprintf(stderr, "Erreur : allocation mémoire échouée dans undo.\n");
+        exit(EXIT_FAILURE);
+    }
 
-  for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
-    current_shapes[i] = g->shapes[i];
-    current_orientations[i] = g->orientations[i];
-  }
+    memcpy(current_shapes, g->shapes, g->nb_rows * g->nb_cols * sizeof(shape));
+    memcpy(current_orientations, g->orientations, g->nb_rows * g->nb_cols * sizeof(direction));
 
-  queue_push_head(g->redo_stack, current_orientations);
-  queue_push_head(g->redo_stack, current_shapes);
+    queue_push_head(g->redo_stack, current_orientations);
+    queue_push_head(g->redo_stack, current_shapes);
 
-  // Appliquer les états depuis undo_stack
-  for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
-    g->shapes[i] = previous_shapes[i];
-    g->orientations[i] = previous_orientations[i];
-  }
+    // Appliquer les états depuis undo_stack
+    memcpy(g->shapes, previous_shapes, g->nb_rows * g->nb_cols * sizeof(shape));
+    memcpy(g->orientations, previous_orientations, g->nb_rows * g->nb_cols * sizeof(direction));
 
-  // Libérer la mémoire des états restaurés
-  free(previous_shapes);
-  free(previous_orientations);
+    // Libérer la mémoire des états restaurés
+    free(previous_shapes);
+    free(previous_orientations);
 }
 
 void game_redo(game g) {
