@@ -161,41 +161,48 @@ void game_undo(game g) {
 }
 
 void game_redo(game g) {
-  if (!g || queue_is_empty(g->redo_stack)) {
-    fprintf(stderr, "Erreur : rien à refaire ou jeu invalide.\n");
-    return;
-  }
+    if (!g || queue_is_empty(g->redo_stack)) {
+        fprintf(stderr, "Erreur : rien à refaire ou jeu invalide.\n");
+        return;
+    }
 
-  // Récupérer l'état à restaurer depuis redo_stack
-  shape* redo_shapes = queue_pop_head(g->redo_stack);
-  direction* redo_orientations = queue_pop_head(g->redo_stack);
+    printf("Redo : Longueur redo_stack avant pop : %d\n", queue_length(g->redo_stack));
 
-  if (!redo_shapes || !redo_orientations) {
-    fprintf(stderr, "Erreur : état invalide dans redo_stack.\n");
-    exit(EXIT_FAILURE);
-  }
+    // Récupérer l'état à restaurer
+    direction* redo_orientations = (direction*)queue_pop_head(g->redo_stack);
+    shape* redo_shapes = (shape*)queue_pop_head(g->redo_stack);
 
-  // Sauvegarder l'état actuel dans undo_stack
-  shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
-  direction* current_orientations =
-      malloc(g->nb_rows * g->nb_cols * sizeof(direction));
-  if (!current_shapes || !current_orientations) {
-    fprintf(stderr, "Erreur : allocation mémoire échouée dans redo.\n");
-    exit(EXIT_FAILURE);
-  }
+    if (!redo_orientations || !redo_shapes) {
+        fprintf(stderr, "Erreur : état invalide récupéré dans redo_stack.\n");
+        exit(EXIT_FAILURE);
+    }
 
-  memcpy(current_shapes, g->shapes, g->nb_rows * g->nb_cols * sizeof(shape));
-  memcpy(current_orientations, g->orientations,
-         g->nb_rows * g->nb_cols * sizeof(direction));
-  queue_push_head(g->undo_stack, current_orientations);
-  queue_push_head(g->undo_stack, current_shapes);
+    // Sauvegarder l'état actuel dans undo_stack
+    shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
+    direction* current_orientations = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
 
-  // Appliquer l'état restauré
-  memcpy(g->shapes, redo_shapes, g->nb_rows * g->nb_cols * sizeof(shape));
-  memcpy(g->orientations, redo_orientations,
-         g->nb_rows * g->nb_cols * sizeof(direction));
+    if (!current_shapes || !current_orientations) {
+        fprintf(stderr, "Erreur : allocation mémoire échouée dans redo.\n");
+        free(redo_shapes);
+        free(redo_orientations);
+        exit(EXIT_FAILURE);
+    }
 
-  // Libérer la mémoire des états restaurés
-  free(redo_shapes);
-  free(redo_orientations);
+    memcpy(current_shapes, g->shapes, g->nb_rows * g->nb_cols * sizeof(shape));
+    memcpy(current_orientations, g->orientations, g->nb_rows * g->nb_cols * sizeof(direction));
+
+    queue_push_head(g->undo_stack, current_shapes);
+    queue_push_head(g->undo_stack, current_orientations);
+
+    printf("Redo : Longueur undo_stack après push : %d\n", queue_length(g->undo_stack));
+
+    // Restaurer l'état depuis redo_stack
+    memcpy(g->shapes, redo_shapes, g->nb_rows * g->nb_cols * sizeof(shape));
+    memcpy(g->orientations, redo_orientations, g->nb_rows * g->nb_cols * sizeof(direction));
+
+    // Libérer la mémoire des états restaurés
+    free(redo_shapes);
+    free(redo_orientations);
+
+    printf("Redo : Succès. Longueur redo_stack après pop : %d\n", queue_length(g->redo_stack));
 }
