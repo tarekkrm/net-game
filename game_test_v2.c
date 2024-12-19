@@ -450,8 +450,49 @@ bool test_undo(void) {
     return true;
 }
 
+bool test_redo(void) {
+    printf("Test Redo: Début du test.\n");
 
-bool test_redo(void) { return true; }
+    game g = game_new_empty_ext(3, 3, false);
+    if (!g) {
+        fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
+        return false;
+    }
+
+    game_play_move(g, 0, 0, 1); // Rotation EAST
+    game_play_move(g, 0, 1, 2); // Rotation SOUTH
+    printf("Avant undo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
+    printf("Avant undo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
+
+    game_undo(g); // Annule le mouvement sur (0, 1)
+    game_undo(g); // Annule le mouvement sur (0, 0)
+
+    if (game_get_piece_orientation(g, 0, 0) != NORTH || game_get_piece_orientation(g, 0, 1) != NORTH) {
+        fprintf(stderr, "Test Redo: Orientation incorrecte après undo.\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_redo(g); // Rejoue le mouvement sur (0, 0)
+    printf("Après redo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
+    if (game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+        game_delete(g);
+        return false;
+    }
+
+    game_redo(g); // Rejoue le mouvement sur (0, 1)
+    printf("Après redo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
+    if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
+        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 1).\n");
+        game_delete(g);
+        return false;
+    }
+
+    printf("Test Redo: Succès.\n");
+    game_delete(g);
+    return true;
+}
 
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
