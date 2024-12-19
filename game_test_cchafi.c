@@ -84,29 +84,23 @@ bool test_check_edge() {
 }
 
 bool test_has_half_edge() {
-  game g = game_default();
+  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
+  if (!g) return false;
 
-  if (g == NULL) {
+  // Placer une pièce avec demi-arête
+  game_set_piece_shape(g, 0, 0, ENDPOINT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+
+  if (!game_has_half_edge(g, 0, 0, EAST)) {
+    game_delete(g);
     return false;
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      bool has_any_edge = game_has_half_edge(g, i, j, NORTH) ||
-                          game_has_half_edge(g, i, j, EAST) ||
-                          game_has_half_edge(g, i, j, SOUTH) ||
-                          game_has_half_edge(g, i, j, WEST);
 
-      shape s = game_get_piece_shape(g, i, j);
-      if (s == EMPTY && has_any_edge) {
-        game_delete(g);
-        return false;
-      }
-      if (s != EMPTY && !has_any_edge) {
-        game_delete(g);
-        return false;
-      }
-    }
+  if (game_has_half_edge(g, 0, 0, NORTH)) {
+    game_delete(g);
+    return false;
   }
+
   game_delete(g);
   return true;
 }
