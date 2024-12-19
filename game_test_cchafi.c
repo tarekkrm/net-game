@@ -155,21 +155,26 @@ bool test_default_solution() {
   return true;
 }
 
-bool test_get_ajacent_square(void) {
-  game g = game_new_empty();
-  if (g == NULL) return false;
+bool test_get_ajacent_square() {
+  game g = game_new_empty_ext(3, 3, true);  // Jeu 3x3 avec wrapping
+  if (!g) return false;
 
   uint i_next, j_next;
 
-  bool test1 = game_get_ajacent_square(g, 0, 0, EAST, &i_next, &j_next) &&
-               (i_next == 0 && j_next == 1);
-  bool test2 = game_get_ajacent_square(g, 1, 1, SOUTH, &i_next, &j_next) &&
-               (i_next == 2 && j_next == 1);
-  bool test3 = !game_get_ajacent_square(g, 0, 0, NORTH, &i_next,
-                                        &j_next);  // Hors de la grille
+  if (!game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next) ||
+      i_next != 2 || j_next != 0) {
+    game_delete(g);
+    return false;
+  }
+
+  if (!game_get_ajacent_square(g, 0, 0, WEST, &i_next, &j_next) ||
+      i_next != 0 || j_next != 2) {
+    game_delete(g);
+    return false;
+  }
 
   game_delete(g);
-  return test1 && test2 && test3;
+  return true;
 }
 
 int main(int argc, char *argv[]) {
