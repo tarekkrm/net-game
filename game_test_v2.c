@@ -7,6 +7,9 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_struct.h"
+#include "queue.h"
+
 
 bool test_new_ext(void) {
   // Cas 1 : Création d'un jeu avec des dimensions valides, shapes et
