@@ -5,6 +5,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "game_struct.h"
 
 bool test_dummy() { return true; }
@@ -221,8 +222,11 @@ bool test_shuffle_orientation(void) {
   game g = game_new_empty();
   if (!g) return false;
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  uint rows = game_nb_rows(g);
+  uint cols = game_nb_cols(g);
+
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       game_set_piece_shape(g, i, j, SEGMENT);
       game_set_piece_orientation(g, i, j, NORTH);
     }
@@ -238,8 +242,8 @@ bool test_shuffle_orientation(void) {
   game_shuffle_orientation(g);
 
   uint different_count = 0;
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       if (game_get_piece_orientation(g, i, j) !=
           game_get_piece_orientation(g_copy, i, j)) {
         different_count++;
@@ -256,9 +260,12 @@ bool test_get_piece_orientation(void) {
   game g = game_new_empty();
   if (!g) return false;
 
+  uint rows = game_nb_rows(g);
+  uint cols = game_nb_cols(g);
+
   // Initialiser avec des formes et orientations
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       game_set_piece_shape(g, i, j, CORNER);
       direction expected = (i + j) % NB_DIRS;
       game_set_piece_orientation(g, i, j, expected);
@@ -266,8 +273,8 @@ bool test_get_piece_orientation(void) {
   }
 
   // Vérifier les orientations dans les limites normales
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
       direction expected = (i + j) % NB_DIRS;
       if (game_get_piece_orientation(g, i, j) != expected) {
         game_delete(g);
@@ -279,7 +286,6 @@ bool test_get_piece_orientation(void) {
   // Activer le wrapping
   g->wrapping = true;
 
-  uint rows = DEFAULT_SIZE, cols = DEFAULT_SIZE;
   for (int i = -1; i <= (int)rows;
        i++) {  // Inclure des indices négatifs et hors limites
     for (int j = -1; j <= (int)cols; j++) {
