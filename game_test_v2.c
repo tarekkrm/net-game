@@ -10,7 +10,6 @@
 #include "game_struct.h"
 #include "queue.h"
 
-
 bool test_new_ext(void) {
   // Cas 1 : Création d'un jeu avec des dimensions valides, shapes et
   // orientations non spécifiés
@@ -415,86 +414,97 @@ bool test_is_wrapping(void) {
 }
 
 bool test_undo(void) {
-    printf("Test Undo: Début du test.\n");
+  printf("Test Undo: Début du test.\n");
 
-    // Créer un jeu 3x3
-    game g = game_new_empty_ext(3, 3, false);
-    if (!g) {
-        fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
-        return false;
-    }
-    printf("Test Undo: Jeu 3x3 créé avec succès.\n");
+  // Créer un jeu 3x3
+  game g = game_new_empty_ext(3, 3, false);
+  if (!g) {
+    fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
+    return false;
+  }
+  printf("Test Undo: Jeu 3x3 créé avec succès.\n");
 
-    // Effectuer des mouvements
-    game_play_move(g, 0, 0, 1); // Rotation de 90° (orientation EAST)
-    printf("Avant undo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
-    game_play_move(g, 0, 1, 2); // Rotation de 180° (orientation SOUTH)
-    printf("Avant undo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
+  // Effectuer des mouvements
+  game_play_move(g, 0, 0, 1);  // Rotation de 90° (orientation EAST)
+  printf("Avant undo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  game_play_move(g, 0, 1, 2);  // Rotation de 180° (orientation SOUTH)
+  printf("Avant undo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
 
-    // Annuler les mouvements
-    game_undo(g);
-    printf("Après undo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
-    if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-        fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 1).\n");
-        game_delete(g);
-        return false;
-    }
-
-    game_undo(g);
-    printf("Après undo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
-    if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-        fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 0).\n");
-        game_delete(g);
-        return false;
-    }
-
-    printf("Test Undo: Succès.\n");
+  // Annuler les mouvements
+  game_undo(g);
+  printf("Après undo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
+  if (game_get_piece_orientation(g, 0, 1) != NORTH) {
+    fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 1).\n");
     game_delete(g);
-    return true;
+    return false;
+  }
+
+  game_undo(g);
+  printf("Après undo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+    fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 0).\n");
+    game_delete(g);
+    return false;
+  }
+
+  printf("Test Undo: Succès.\n");
+  game_delete(g);
+  return true;
 }
 
 bool test_redo(void) {
-    printf("Test Redo: Début du test.\n");
+  printf("Test Redo: Début du test.\n");
 
-    game g = game_new_empty_ext(3, 3, false);
-    if (!g) {
-        fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
-        return false;
-    }
+  game g = game_new_empty_ext(3, 3, false);
+  if (!g) {
+    fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
+    return false;
+  }
 
-    game_play_move(g, 0, 0, 1); // Rotation EAST
-    game_play_move(g, 0, 1, 2); // Rotation SOUTH
-    printf("Avant undo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
-    printf("Avant undo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
+  game_play_move(g, 0, 0, 1);  // Rotation EAST
+  game_play_move(g, 0, 1, 2);  // Rotation SOUTH
+  printf("Avant undo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  printf("Avant undo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
 
-    game_undo(g); // Annule le mouvement sur (0, 1)
-    game_undo(g); // Annule le mouvement sur (0, 0)
+  game_undo(g);  // Annule le mouvement sur (0, 1)
+  game_undo(g);  // Annule le mouvement sur (0, 0)
 
-    if (game_get_piece_orientation(g, 0, 0) != NORTH || game_get_piece_orientation(g, 0, 1) != NORTH) {
-        fprintf(stderr, "Test Redo: Orientation incorrecte après undo.\n");
-        game_delete(g);
-        return false;
-    }
-
-    game_redo(g); // Rejoue le mouvement sur (0, 0)
-    printf("Après redo : orientation (0, 0) = %d\n", game_get_piece_orientation(g, 0, 0));
-    if (game_get_piece_orientation(g, 0, 0) != EAST) {
-        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
-        game_delete(g);
-        return false;
-    }
-
-    game_redo(g); // Rejoue le mouvement sur (0, 1)
-    printf("Après redo : orientation (0, 1) = %d\n", game_get_piece_orientation(g, 0, 1));
-    if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
-        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 1).\n");
-        game_delete(g);
-        return false;
-    }
-
-    printf("Test Redo: Succès.\n");
+  if (game_get_piece_orientation(g, 0, 0) != NORTH ||
+      game_get_piece_orientation(g, 0, 1) != NORTH) {
+    fprintf(stderr, "Test Redo: Orientation incorrecte après undo.\n");
     game_delete(g);
-    return true;
+    return false;
+  }
+
+  game_redo(g);  // Rejoue le mouvement sur (0, 0)
+  printf("Après redo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+    fprintf(stderr,
+            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+    game_delete(g);
+    return false;
+  }
+
+  game_redo(g);  // Rejoue le mouvement sur (0, 1)
+  printf("Après redo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
+  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
+    fprintf(stderr,
+            "Test Redo: Orientation incorrecte après redo pour (0, 1).\n");
+    game_delete(g);
+    return false;
+  }
+
+  printf("Test Redo: Succès.\n");
+  game_delete(g);
+  return true;
 }
 
 void usage(int argc, char *argv[]) {

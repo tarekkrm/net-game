@@ -10,7 +10,6 @@
 #include "game_struct.h"
 #include "queue.h"
 
-
 bool test_dummy() { return true; }
 
 bool test_get_piece_shape() {
