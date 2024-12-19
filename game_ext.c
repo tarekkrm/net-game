@@ -175,6 +175,7 @@ void game_undo(game g) {
   printf("Undo : Succès. Longueur undo_stack après pop : %d\n",
          queue_length(g->undo_stack));
 }
+//
 
 void game_redo(game g) {
   if (!g || queue_is_empty(g->redo_stack)) {
