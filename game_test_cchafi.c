@@ -106,14 +106,16 @@ bool test_has_half_edge() {
 }
 
 bool test_print() {
-  game g = game_new_empty();
+  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
   if (!g) return false;
 
+  printf("Affichage du jeu :\n");
   game_print(g);
 
   game_delete(g);
   return true;
 }
+
 
 bool test_game_default(void) {
   game g = game_default();
