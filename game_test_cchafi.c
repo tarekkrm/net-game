@@ -56,7 +56,7 @@ bool test_reset_orientation() {
 }
 
 bool test_check_edge() {
-  game g = game_new_empty();
+  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
   if (!g) return false;
 
   // Placer deux pièces bien appariées
@@ -65,7 +65,6 @@ bool test_check_edge() {
   game_set_piece_shape(g, 0, 1, SEGMENT);
   game_set_piece_orientation(g, 0, 1, WEST);
 
-  // Vérifier l'arête
   if (game_check_edge(g, 0, 0, EAST) != MATCH) {
     game_delete(g);
     return false;
@@ -83,6 +82,7 @@ bool test_check_edge() {
   game_delete(g);
   return true;
 }
+
 bool test_has_half_edge() {
   game g = game_default();
 
