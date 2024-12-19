@@ -414,79 +414,80 @@ bool test_is_wrapping(void) {
 }
 
 bool test_undo(void) {
-  printf("Test Undo: Début du test.\n");
+    printf("Test Undo: Début du test.\n");
 
-  // Créer un jeu 3x3
-  game g = game_new_empty_ext(3, 3, false);
-  if (!g) {
-    fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
-    return false;
-  }
-  printf("Test Undo: Jeu 3x3 créé avec succès.\n");
+    // Créer un jeu 3x3
+    game g = game_new_empty_ext(3, 3, false);
+    if (!g) {
+        fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
+        return false;
+    }
 
-  // Effectuer des mouvements
-  game_play_move(g, 0, 0, 1);  // Rotation de 90° (orientation EAST)
-  printf("Avant undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
-  game_play_move(g, 0, 1, 2);  // Rotation de 180° (orientation SOUTH)
-  printf("Avant undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
+    // Effectuer des mouvements
+    game_play_move(g, 0, 0, 1); // Rotation de 90° (EAST)
+    game_play_move(g, 0, 1, 2); // Rotation de 180° (SOUTH)
 
-  // Annuler les mouvements
-  game_undo(g);
-  printf("Après undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
-  if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-    fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 1).\n");
+    // Annuler le dernier mouvement
+    game_undo(g);
+    if (game_get_piece_orientation(g, 0, 1) != NORTH) {
+        fprintf(stderr, "Test Undo: Orientation incorrecte après undo pour (0, 1).\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Annuler le mouvement précédent
+    game_undo(g);
+    if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+        fprintf(stderr, "Test Undo: Orientation incorrecte après undo pour (0, 0).\n");
+        game_delete(g);
+        return false;
+    }
+
+    printf("Test Undo: Succès.\n");
     game_delete(g);
-    return false;
-  }
-
-  game_undo(g);
-  printf("Après undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
-  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-    fprintf(stderr, "Test Undo: Orientation incorrecte pour (0, 0).\n");
-    game_delete(g);
-    return false;
-  }
-
-  printf("Test Undo: Succès.\n");
-  game_delete(g);
-  return true;
+    return true;
 }
+
 
 bool test_redo(void) {
-  printf("Test Redo: Début du test.\n");
+    printf("Test Redo: Début du test.\n");
 
-  game g = game_new_empty_ext(3, 3, false);
-  if (!g) {
-    fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
-    return false;
-  }
+    // Créer un jeu 3x3
+    game g = game_new_empty_ext(3, 3, false);
+    if (!g) {
+        fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
+        return false;
+    }
 
-  game_play_move(g, 0, 0, 1);
-  game_play_move(g, 0, 1, 2);
+    // Effectuer des mouvements
+    game_play_move(g, 0, 0, 1); // Rotation de 90° (EAST)
+    game_play_move(g, 0, 1, 2); // Rotation de 180° (SOUTH)
 
-  game_undo(g);
-  printf("Après undo : longueur redo_stack = %d\n",
-         queue_length(g->redo_stack));
+    // Annuler les deux mouvements
+    game_undo(g);
+    game_undo(g);
 
-  game_redo(g);
-  printf("Après redo : longueur undo_stack = %d\n",
-         queue_length(g->undo_stack));
+    // Rejouer le premier mouvement annulé
+    game_redo(g);
+    if (game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+        game_delete(g);
+        return false;
+    }
 
-  if (game_get_piece_orientation(g, 0, 0) != EAST) {
-    fprintf(stderr,
-            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+    // Rejouer le second mouvement annulé
+    game_redo(g);
+    if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
+        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 1).\n");
+        game_delete(g);
+        return false;
+    }
+
+    printf("Test Redo: Succès.\n");
     game_delete(g);
-    return false;
-  }
-
-  game_delete(g);
-  printf("Test Redo: Succès.\n");
-  return true;
+    return true;
 }
+
 
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
