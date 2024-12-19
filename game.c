@@ -241,35 +241,35 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
     fprintf(stderr, "Invalid parameter in game_play_move!\n");
     exit(EXIT_FAILURE);
   }
 
   // Sauvegarder l'état actuel dans undo_stack
-  uint* stored_i = malloc(sizeof(uint));
-  uint* stored_j = malloc(sizeof(uint));
-  direction* current_orientation = malloc(sizeof(direction));
-
-  if (!stored_i || !stored_j || !current_orientation) {
+  shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
+  direction* current_orientations =
+      malloc(g->nb_rows * g->nb_cols * sizeof(direction));
+  if (!current_shapes || !current_orientations) {
     fprintf(stderr, "Memory allocation error in game_play_move!\n");
     exit(EXIT_FAILURE);
   }
 
-  *stored_i = i;
-  *stored_j = j;
-  *current_orientation = game_get_piece_orientation(g, i, j);
+  memcpy(current_shapes, g->shapes, g->nb_rows * g->nb_cols * sizeof(shape));
+  memcpy(current_orientations, g->orientations,
+         g->nb_rows * g->nb_cols * sizeof(direction));
+  queue_push_head(g->undo_stack, current_orientations);
+  queue_push_head(g->undo_stack, current_shapes);
 
-  queue_push_head(g->undo_stack, current_orientation);
-  queue_push_head(g->undo_stack, stored_i);
-  queue_push_head(g->undo_stack, stored_j);
-
-  // Vider redo_stack après un nouveau mouvement
+  // Vider redo_stack
   queue_clear(g->redo_stack);
 
-  // Calculer la nouvelle orientation et mettre à jour
-  direction new_orientation =
-      (game_get_piece_orientation(g, i, j) + nb_quarter_turns) % 4;
+  // Calculer la nouvelle orientation
+  direction current_orientation = game_get_piece_orientation(g, i, j);
+  direction new_orientation = (current_orientation + nb_quarter_turns) % 4;
+  if (new_orientation < 0) new_orientation += 4;
+
+  // Mettre à jour l'orientation
   game_set_piece_orientation(g, i, j, new_orientation);
 }
 
