@@ -124,96 +124,97 @@ bool game_is_wrapping(cgame g) {
 }
 
 void game_undo(game g) {
-    if (!g || queue_is_empty(g->undo_stack)) {
-        fprintf(stderr, "Nothing to undo or invalid game state.\n");
-        return;
-    }
+  if (!g || queue_is_empty(g->undo_stack)) {
+    fprintf(stderr, "Nothing to undo or invalid game state.\n");
+    return;
+  }
 
-    // Récupérer l'état précédent depuis undo_stack
-    uint* stored_j = queue_pop_head(g->undo_stack);
-    uint* stored_i = queue_pop_head(g->undo_stack);
-    direction* stored_orientation = queue_pop_head(g->undo_stack);
+  // Récupérer l'état précédent depuis undo_stack
+  uint* stored_j = queue_pop_head(g->undo_stack);
+  uint* stored_i = queue_pop_head(g->undo_stack);
+  direction* stored_orientation = queue_pop_head(g->undo_stack);
 
-    if (!stored_i || !stored_j || !stored_orientation) {
-        fprintf(stderr, "Error: Corrupted undo_stack state.\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!stored_i || !stored_j || !stored_orientation) {
+    fprintf(stderr, "Error: Corrupted undo_stack state.\n");
+    exit(EXIT_FAILURE);
+  }
 
-    // Sauvegarder l'état actuel dans redo_stack
-    direction* current_orientation = malloc(sizeof(direction));
-    uint* current_i = malloc(sizeof(uint));
-    uint* current_j = malloc(sizeof(uint));
+  // Sauvegarder l'état actuel dans redo_stack
+  direction* current_orientation = malloc(sizeof(direction));
+  uint* current_i = malloc(sizeof(uint));
+  uint* current_j = malloc(sizeof(uint));
 
-    if (!current_orientation || !current_i || !current_j) {
-        fprintf(stderr, "Memory allocation failed in game_undo!\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!current_orientation || !current_i || !current_j) {
+    fprintf(stderr, "Memory allocation failed in game_undo!\n");
+    exit(EXIT_FAILURE);
+  }
 
-    *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
-    *current_i = *stored_i;
-    *current_j = *stored_j;
+  *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
+  *current_i = *stored_i;
+  *current_j = *stored_j;
 
-    queue_push_head(g->redo_stack, current_orientation);
-    queue_push_head(g->redo_stack, current_i);
-    queue_push_head(g->redo_stack, current_j);
+  queue_push_head(g->redo_stack, current_orientation);
+  queue_push_head(g->redo_stack, current_i);
+  queue_push_head(g->redo_stack, current_j);
 
-    // Appliquer l'état précédent
-    game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
+  // Appliquer l'état précédent
+  game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
 
-    printf("DEBUG: Undo move (%u, %u) -> Restored orientation: %d\n", *stored_i, *stored_j, *stored_orientation);
-    printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
-    printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
+  printf("DEBUG: Undo move (%u, %u) -> Restored orientation: %d\n", *stored_i,
+         *stored_j, *stored_orientation);
+  printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
+  printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
 
-    // Libérer la mémoire des éléments récupérés
-    free(stored_orientation);
-    free(stored_i);
-    free(stored_j);
+  // Libérer la mémoire des éléments récupérés
+  free(stored_orientation);
+  free(stored_i);
+  free(stored_j);
 }
 
 void game_redo(game g) {
-    if (!g || queue_is_empty(g->redo_stack)) {
-        fprintf(stderr, "Nothing to redo or invalid game state.\n");
-        return;
-    }
+  if (!g || queue_is_empty(g->redo_stack)) {
+    fprintf(stderr, "Nothing to redo or invalid game state.\n");
+    return;
+  }
 
-    // Récupérer l'état précédent depuis redo_stack
-    uint* stored_j = queue_pop_head(g->redo_stack);
-    uint* stored_i = queue_pop_head(g->redo_stack);
-    direction* stored_orientation = queue_pop_head(g->redo_stack);
+  // Récupérer l'état précédent depuis redo_stack
+  uint* stored_j = queue_pop_head(g->redo_stack);
+  uint* stored_i = queue_pop_head(g->redo_stack);
+  direction* stored_orientation = queue_pop_head(g->redo_stack);
 
-    if (!stored_i || !stored_j || !stored_orientation) {
-        fprintf(stderr, "Error: Corrupted redo_stack state.\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!stored_i || !stored_j || !stored_orientation) {
+    fprintf(stderr, "Error: Corrupted redo_stack state.\n");
+    exit(EXIT_FAILURE);
+  }
 
-    // Sauvegarder l'état actuel dans undo_stack
-    direction* current_orientation = malloc(sizeof(direction));
-    uint* current_i = malloc(sizeof(uint));
-    uint* current_j = malloc(sizeof(uint));
+  // Sauvegarder l'état actuel dans undo_stack
+  direction* current_orientation = malloc(sizeof(direction));
+  uint* current_i = malloc(sizeof(uint));
+  uint* current_j = malloc(sizeof(uint));
 
-    if (!current_orientation || !current_i || !current_j) {
-        fprintf(stderr, "Memory allocation failed in game_redo!\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!current_orientation || !current_i || !current_j) {
+    fprintf(stderr, "Memory allocation failed in game_redo!\n");
+    exit(EXIT_FAILURE);
+  }
 
-    *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
-    *current_i = *stored_i;
-    *current_j = *stored_j;
+  *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
+  *current_i = *stored_i;
+  *current_j = *stored_j;
 
-    queue_push_head(g->undo_stack, current_orientation);
-    queue_push_head(g->undo_stack, current_i);
-    queue_push_head(g->undo_stack, current_j);
+  queue_push_head(g->undo_stack, current_orientation);
+  queue_push_head(g->undo_stack, current_i);
+  queue_push_head(g->undo_stack, current_j);
 
-    // Appliquer l'état restauré
-    game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
+  // Appliquer l'état restauré
+  game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
 
-    printf("DEBUG: Redo move (%u, %u) -> Restored orientation: %d\n", *stored_i, *stored_j, *stored_orientation);
-    printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
-    printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
+  printf("DEBUG: Redo move (%u, %u) -> Restored orientation: %d\n", *stored_i,
+         *stored_j, *stored_orientation);
+  printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
+  printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
 
-    // Libérer la mémoire des éléments récupérés
-    free(stored_orientation);
-    free(stored_i);
-    free(stored_j);
+  // Libérer la mémoire des éléments récupérés
+  free(stored_orientation);
+  free(stored_i);
+  free(stored_j);
 }
-

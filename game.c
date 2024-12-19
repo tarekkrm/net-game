@@ -241,50 +241,49 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-    if (!g || i >= g->nb_rows || j >= g->nb_cols) {
-        fprintf(stderr, "Invalid parameters in game_play_move!\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Invalid parameters in game_play_move!\n");
+    exit(EXIT_FAILURE);
+  }
 
-    // Obtenir l'orientation actuelle
-    direction current_orientation = game_get_piece_orientation(g, i, j);
+  // Obtenir l'orientation actuelle
+  direction current_orientation = game_get_piece_orientation(g, i, j);
 
-    // Calculer la nouvelle orientation
-    direction new_orientation = (current_orientation + nb_quarter_turns) % 4;
-    if (new_orientation < 0) {
-        new_orientation += 4;
-    }
+  // Calculer la nouvelle orientation
+  direction new_orientation = (current_orientation + nb_quarter_turns) % 4;
+  if (new_orientation < 0) {
+    new_orientation += 4;
+  }
 
-    // Enregistrer l'état actuel dans undo_stack
-    direction* stored_orientation = malloc(sizeof(direction));
-    uint* stored_i = malloc(sizeof(uint));
-    uint* stored_j = malloc(sizeof(uint));
+  // Enregistrer l'état actuel dans undo_stack
+  direction* stored_orientation = malloc(sizeof(direction));
+  uint* stored_i = malloc(sizeof(uint));
+  uint* stored_j = malloc(sizeof(uint));
 
-    if (!stored_orientation || !stored_i || !stored_j) {
-        fprintf(stderr, "Memory allocation failed in game_play_move!\n");
-        exit(EXIT_FAILURE);
-    }
+  if (!stored_orientation || !stored_i || !stored_j) {
+    fprintf(stderr, "Memory allocation failed in game_play_move!\n");
+    exit(EXIT_FAILURE);
+  }
 
-    *stored_orientation = current_orientation;
-    *stored_i = i;
-    *stored_j = j;
+  *stored_orientation = current_orientation;
+  *stored_i = i;
+  *stored_j = j;
 
-    queue_push_head(g->undo_stack, stored_orientation);
-    queue_push_head(g->undo_stack, stored_i);
-    queue_push_head(g->undo_stack, stored_j);
+  queue_push_head(g->undo_stack, stored_orientation);
+  queue_push_head(g->undo_stack, stored_i);
+  queue_push_head(g->undo_stack, stored_j);
 
-    // Vider redo_stack
-    queue_clear(g->redo_stack);
+  // Vider redo_stack
+  queue_clear(g->redo_stack);
 
-    // Mettre à jour l'orientation
-    game_set_piece_orientation(g, i, j, new_orientation);
+  // Mettre à jour l'orientation
+  game_set_piece_orientation(g, i, j, new_orientation);
 
-    printf("DEBUG: Played move (%u, %u) -> New orientation: %d\n", i, j, new_orientation);
-    printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
-    printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
+  printf("DEBUG: Played move (%u, %u) -> New orientation: %d\n", i, j,
+         new_orientation);
+  printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
+  printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
 }
-
-
 
 bool game_won(cgame g) {
   if (g == NULL) {
