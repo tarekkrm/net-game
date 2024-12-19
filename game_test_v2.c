@@ -457,32 +457,35 @@ bool test_undo(void) {
 }
 
 bool test_redo(void) {
-    printf("Test Redo: Début du test.\n");
+  printf("Test Redo: Début du test.\n");
 
-    game g = game_new_empty_ext(3, 3, false);
-    if (!g) {
-        fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
-        return false;
-    }
+  game g = game_new_empty_ext(3, 3, false);
+  if (!g) {
+    fprintf(stderr, "Test Redo: Impossible de créer le jeu.\n");
+    return false;
+  }
 
-    game_play_move(g, 0, 0, 1);
-    game_play_move(g, 0, 1, 2);
+  game_play_move(g, 0, 0, 1);
+  game_play_move(g, 0, 1, 2);
 
-    game_undo(g);
-    printf("Après undo : longueur redo_stack = %d\n", queue_length(g->redo_stack));
+  game_undo(g);
+  printf("Après undo : longueur redo_stack = %d\n",
+         queue_length(g->redo_stack));
 
-    game_redo(g);
-    printf("Après redo : longueur undo_stack = %d\n", queue_length(g->undo_stack));
+  game_redo(g);
+  printf("Après redo : longueur undo_stack = %d\n",
+         queue_length(g->undo_stack));
 
-    if (game_get_piece_orientation(g, 0, 0) != EAST) {
-        fprintf(stderr, "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
-        game_delete(g);
-        return false;
-    }
-
+  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+    fprintf(stderr,
+            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
     game_delete(g);
-    printf("Test Redo: Succès.\n");
-    return true;
+    return false;
+  }
+
+  game_delete(g);
+  printf("Test Redo: Succès.\n");
+  return true;
 }
 
 void usage(int argc, char *argv[]) {

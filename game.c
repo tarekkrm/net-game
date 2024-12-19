@@ -149,29 +149,29 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 }
 
 void game_delete(game g) {
-    if (!g) return;
+  if (!g) return;
 
-    // Libérer les piles undo_stack et redo_stack
-    while (!queue_is_empty(g->undo_stack)) {
-        shape* shapes = queue_pop_head(g->undo_stack);
-        direction* orientations = queue_pop_head(g->undo_stack);
-        free(shapes);
-        free(orientations);
-    }
+  // Libérer les piles undo_stack et redo_stack
+  while (!queue_is_empty(g->undo_stack)) {
+    shape* shapes = queue_pop_head(g->undo_stack);
+    direction* orientations = queue_pop_head(g->undo_stack);
+    free(shapes);
+    free(orientations);
+  }
 
-    while (!queue_is_empty(g->redo_stack)) {
-        shape* shapes = queue_pop_head(g->redo_stack);
-        direction* orientations = queue_pop_head(g->redo_stack);
-        free(shapes);
-        free(orientations);
-    }
+  while (!queue_is_empty(g->redo_stack)) {
+    shape* shapes = queue_pop_head(g->redo_stack);
+    direction* orientations = queue_pop_head(g->redo_stack);
+    free(shapes);
+    free(orientations);
+  }
 
-    queue_free(g->undo_stack);
-    queue_free(g->redo_stack);
+  queue_free(g->undo_stack);
+  queue_free(g->redo_stack);
 
-    free(g->shapes);
-    free(g->orientations);
-    free(g);
+  free(g->shapes);
+  free(g->orientations);
+  free(g);
 }
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
