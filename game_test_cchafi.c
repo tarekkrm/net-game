@@ -116,18 +116,17 @@ bool test_print() {
   return true;
 }
 
-
-bool test_game_default(void) {
+bool test_game_default() {
   game g = game_default();
   if (g == NULL) return false;
 
-  if (DEFAULT_SIZE != 5) {
+  if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5) {
     game_delete(g);
     return false;
   }
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_shape(g, i, j) == EMPTY) {
         game_delete(g);
         return false;
@@ -155,6 +154,7 @@ bool test_default_solution() {
   game_delete(g);
   return true;
 }
+
 bool test_get_ajacent_square(void) {
   game g = game_new_empty();
   if (g == NULL) return false;
