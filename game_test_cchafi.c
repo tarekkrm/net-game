@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -5,15 +6,19 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include "game_struct.h"
+#include "queue.h"
+
 
 bool test_dummy() { return true; }
 
 bool test_get_piece_shape() {
-  game g = game_new_empty();
+  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
   if (!g) return false;
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         game_delete(g);
         return false;
