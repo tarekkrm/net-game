@@ -71,8 +71,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,
-                  direction* orientations, bool wrapping) {
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
+                  direction *orientations, bool wrapping) {
   if (nb_rows == 0 || nb_rows > 10 || nb_cols == 0 || nb_cols > 10) {
     fprintf(stderr, "Invalid dimensions!\n");
     return NULL;
@@ -125,96 +125,86 @@ bool game_is_wrapping(cgame g) {
 
 void game_undo(game g) {
   if (!g || queue_is_empty(g->undo_stack)) {
-    fprintf(stderr, "Nothing to undo or invalid game state.\n");
+    fprintf(stderr, "Erreur : rien à annuler ou jeu invalide.\n");
     return;
   }
 
-  // Récupérer l'état précédent depuis undo_stack
-  uint* stored_j = queue_pop_head(g->undo_stack);
-  uint* stored_i = queue_pop_head(g->undo_stack);
-  direction* stored_orientation = queue_pop_head(g->undo_stack);
+  // Récupérer les informations depuis undo_stack
+  uint *stored_j = queue_pop_head(g->undo_stack);
+  uint *stored_i = queue_pop_head(g->undo_stack);
+  direction *previous_orientation = queue_pop_head(g->undo_stack);
 
-  if (!stored_i || !stored_j || !stored_orientation) {
-    fprintf(stderr, "Error: Corrupted undo_stack state.\n");
+  if (!stored_i || !stored_j || !previous_orientation) {
+    fprintf(stderr, "Erreur : données manquantes dans undo_stack.\n");
     exit(EXIT_FAILURE);
   }
 
   // Sauvegarder l'état actuel dans redo_stack
-  direction* current_orientation = malloc(sizeof(direction));
-  uint* current_i = malloc(sizeof(uint));
-  uint* current_j = malloc(sizeof(uint));
+  uint *redo_i = malloc(sizeof(uint));
+  uint *redo_j = malloc(sizeof(uint));
+  direction *redo_orientation = malloc(sizeof(direction));
 
-  if (!current_orientation || !current_i || !current_j) {
-    fprintf(stderr, "Memory allocation failed in game_undo!\n");
+  if (!redo_i || !redo_j || !redo_orientation) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée dans undo.\n");
     exit(EXIT_FAILURE);
   }
 
-  *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
-  *current_i = *stored_i;
-  *current_j = *stored_j;
+  *redo_i = *stored_i;
+  *redo_j = *stored_j;
+  *redo_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
 
-  queue_push_head(g->redo_stack, current_orientation);
-  queue_push_head(g->redo_stack, current_i);
-  queue_push_head(g->redo_stack, current_j);
+  queue_push_head(g->redo_stack, redo_j);
+  queue_push_head(g->redo_stack, redo_i);
+  queue_push_head(g->redo_stack, redo_orientation);
 
-  // Appliquer l'état précédent
-  game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
+  // Restaurer l'état précédent
+  game_set_piece_orientation(g, *stored_i, *stored_j, *previous_orientation);
 
-  printf("DEBUG: Undo move (%u, %u) -> Restored orientation: %d\n", *stored_i,
-         *stored_j, *stored_orientation);
-  printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
-  printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
-
-  // Libérer la mémoire des éléments récupérés
-  free(stored_orientation);
+  // Libérer les données récupérées depuis undo_stack
   free(stored_i);
   free(stored_j);
+  free(previous_orientation);
 }
 
 void game_redo(game g) {
   if (!g || queue_is_empty(g->redo_stack)) {
-    fprintf(stderr, "Nothing to redo or invalid game state.\n");
+    fprintf(stderr, "Erreur : rien à refaire ou jeu invalide.\n");
     return;
   }
 
-  // Récupérer l'état précédent depuis redo_stack
-  uint* stored_j = queue_pop_head(g->redo_stack);
-  uint* stored_i = queue_pop_head(g->redo_stack);
-  direction* stored_orientation = queue_pop_head(g->redo_stack);
+  // Récupérer les informations depuis redo_stack
+  uint *stored_j = queue_pop_head(g->redo_stack);
+  uint *stored_i = queue_pop_head(g->redo_stack);
+  direction *next_orientation = queue_pop_head(g->redo_stack);
 
-  if (!stored_i || !stored_j || !stored_orientation) {
-    fprintf(stderr, "Error: Corrupted redo_stack state.\n");
+  if (!stored_i || !stored_j || !next_orientation) {
+    fprintf(stderr, "Erreur : données manquantes dans redo_stack.\n");
     exit(EXIT_FAILURE);
   }
 
   // Sauvegarder l'état actuel dans undo_stack
-  direction* current_orientation = malloc(sizeof(direction));
-  uint* current_i = malloc(sizeof(uint));
-  uint* current_j = malloc(sizeof(uint));
+  uint *undo_i = malloc(sizeof(uint));
+  uint *undo_j = malloc(sizeof(uint));
+  direction *undo_orientation = malloc(sizeof(direction));
 
-  if (!current_orientation || !current_i || !current_j) {
-    fprintf(stderr, "Memory allocation failed in game_redo!\n");
+  if (!undo_i || !undo_j || !undo_orientation) {
+    fprintf(stderr, "Erreur : allocation mémoire échouée dans redo.\n");
     exit(EXIT_FAILURE);
   }
 
-  *current_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
-  *current_i = *stored_i;
-  *current_j = *stored_j;
+  *undo_i = *stored_i;
+  *undo_j = *stored_j;
+  *undo_orientation = game_get_piece_orientation(g, *stored_i, *stored_j);
 
-  queue_push_head(g->undo_stack, current_orientation);
-  queue_push_head(g->undo_stack, current_i);
-  queue_push_head(g->undo_stack, current_j);
+  queue_push_head(g->undo_stack, undo_j);
+  queue_push_head(g->undo_stack, undo_i);
+  queue_push_head(g->undo_stack, undo_orientation);
 
-  // Appliquer l'état restauré
-  game_set_piece_orientation(g, *stored_i, *stored_j, *stored_orientation);
+  // Restaurer l'état suivant
+  game_set_piece_orientation(g, *stored_i, *stored_j, *next_orientation);
 
-  printf("DEBUG: Redo move (%u, %u) -> Restored orientation: %d\n", *stored_i,
-         *stored_j, *stored_orientation);
-  printf("DEBUG: Undo stack size: %d\n", queue_length(g->undo_stack));
-  printf("DEBUG: Redo stack size: %d\n", queue_length(g->redo_stack));
-
-  // Libérer la mémoire des éléments récupérés
-  free(stored_orientation);
+  // Libérer les données récupérées depuis redo_stack
   free(stored_i);
   free(stored_j);
+  free(next_orientation);
 }
