@@ -479,6 +479,7 @@ bool test_redo(void) {
         game_delete(g);
         return false;
     }
+
     game_delete(g);
     printf("Test Redo: Succès.\n");
     return true;
