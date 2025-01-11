@@ -375,7 +375,7 @@ bool game_is_well_paired(cgame g) {
 
 bool explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
   if (visited[i][j]) {
-    return true;  // Already visited
+    return true;
   }
 
   visited[i][j] = 1;
@@ -383,7 +383,7 @@ bool explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
   for (direction d = 0; d < NB_DIRS; d++) {
     uint i_next, j_next;
     if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-      if (game_check_edge(g, i, j, d) == MATCH) {
+      if (game_check_edge(g, i, j, d) == MATCH && !visited[i_next][j_next]) {
         explore(g, visited, i_next, j_next);
       }
     }
@@ -404,7 +404,7 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  // Find the first non-empty piece as the start point
+  // Trouver la première pièce non vide
   uint start_i = 0, start_j = 0;
   bool found_start = false;
   for (uint i = 0; i < g->nb_rows && !found_start; i++) {
@@ -418,12 +418,15 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  if (!found_start) return true;  // No pieces, trivially connected.
+  // Si aucune pièce non vide, le jeu est connecté
+  if (!found_start) {
+    return true;
+  }
 
-  // Explore from the starting position
+  // Explorer à partir de la première pièce trouvée
   explore(g, visited, start_i, start_j);
 
-  // Check if all non-empty pieces were visited
+  // Vérifier si toutes les pièces non vides ont été visitées
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
