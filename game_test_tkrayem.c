@@ -205,7 +205,7 @@ bool test_is_well_paired(void) {
 
 bool test_is_connected(void) {
   // Test 1: Une grille vide doit être connectée
-  game g = game_new_empty();
+  game g = game_new_empty_ext(3, 3, false);
   if (!g) {
     fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
     return false;
@@ -216,11 +216,10 @@ bool test_is_connected(void) {
     game_delete(g);
     return false;
   }
-
   game_delete(g);
 
   // Test 2: Placer des pièces connectées
-  g = game_new_empty();
+  g = game_new_empty_ext(3, 3, false);
   if (!g) {
     fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
     return false;
@@ -237,11 +236,10 @@ bool test_is_connected(void) {
     game_delete(g);
     return false;
   }
-
   game_delete(g);
 
   // Test 3: Placer des pièces non connectées
-  g = game_new_empty();
+  g = game_new_empty_ext(3, 3, false);
   if (!g) {
     fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
     return false;
