@@ -141,22 +141,36 @@ bool test_delete(void) {
 }
 
 bool test_equal(void) {
+  // Créer deux jeux vides identiques
   game g1 = game_new_empty();
   game g2 = game_new_empty();
-  if (!g1 || !g2) return false;
+  if (!g1 || !g2) {
+    if (g1) game_delete(g1);
+    if (g2) game_delete(g2);
+    return false;
+  }
 
-  // Cas : Vérification de wrapping
-  g1->wrapping = true;
-  g2->wrapping = false;
+  // Vérifier que deux jeux vides sont égaux
+  if (!game_equal(g1, g2, false)) {
+    game_delete(g1);
+    game_delete(g2);
+    return false;
+  }
+
+  // Modifier l'un des jeux (changer la forme d'une pièce)
+  game_set_piece_shape(g2, 0, 0, SEGMENT);
   if (game_equal(g1, g2, false)) {
     game_delete(g1);
     game_delete(g2);
     return false;
   }
 
-  // Cas : Grilles identiques
-  g1->wrapping = false;
-  if (!game_equal(g1, g2, false)) {
+  // Réinitialiser les jeux
+  game_set_piece_shape(g2, 0, 0, EMPTY);
+
+  // Tester avec l'option ignore_orientation
+  game_set_piece_orientation(g1, 0, 0, EAST);
+  if (!game_equal(g1, g2, true)) {
     game_delete(g1);
     game_delete(g2);
     return false;
