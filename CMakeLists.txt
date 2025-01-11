@@ -29,6 +29,7 @@ add_test(test_tkrayem_set_piece_orientation ./game_test_tkrayem set_piece_orient
 add_test(test_tkrayem_play_move ./game_test_tkrayem play_move)
 add_test(test_tkrayem_is_well_paired ./game_test_tkrayem is_well_paired)
 add_test(test_tkrayem_is_connected ./game_test_tkrayem is_connected)
+add_test(test_tkrayem_copy ./game_test_tkrayem copy)
 
 add_test(test_rabdo_new_empty ./game_test_rabdo new_empty)
 add_test(test_rabdo_new ./game_test_rabdo new)
