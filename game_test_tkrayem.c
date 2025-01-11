@@ -266,6 +266,23 @@ bool test_is_connected(void) {
   }
   game_delete(disconnected_game);
 
+  // Test 4 : Grille avec des pièces
+  game game_with_pieces = game_default();
+  if (!game_with_pieces) {
+    fprintf(stderr, "Erreur : Impossible de créer le jeu par défaut.\n");
+    return false;
+  }
+
+  if (game_is_connected(game_with_pieces)) {
+    fprintf(stderr,
+            "Test échoué : Le jeu par défaut contient des pièces "
+            "déconnectées.\n");
+    game_delete(game_with_pieces);
+    return false;
+  }
+
+  game_delete(game_with_pieces);
+
   // Tous les tests sont passés
   return true;
 }
