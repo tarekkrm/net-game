@@ -11,30 +11,27 @@
 bool test_dummy() { return true; }
 
 bool test_new_empty(void) {
+  // Créer un jeu vide
   game g = game_new_empty();
-  if (!g) return false;
+  if (!g) {
+    return false;
+  }
 
-  // Vérification des dimensions
-  if (g->nb_rows != DEFAULT_SIZE || g->nb_cols != DEFAULT_SIZE) {
+  // Vérification des dimensions par défaut
+  if (game_nb_rows(g) != DEFAULT_SIZE || game_nb_cols(g) != DEFAULT_SIZE) {
     game_delete(g);
     return false;
   }
 
-  // Vérification du wrapping
-  if (g->wrapping != false) {
-    game_delete(g);
-    return false;
-  }
-
-  // Vérification des piles undo/redo
-  if (g->undo_stack == NULL || g->redo_stack == NULL) {
+  // Vérification du wrapping (devrait être désactivé)
+  if (game_is_wrapping(g)) {
     game_delete(g);
     return false;
   }
 
   // Vérification des shapes et orientations
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY ||
           game_get_piece_orientation(g, i, j) != NORTH) {
         game_delete(g);
