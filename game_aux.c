@@ -375,7 +375,6 @@ bool game_is_well_paired(cgame g) {
 
 void explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
   if (visited[i][j]) return;
-
   visited[i][j] = 1;
 
   for (direction d = 0; d < NB_DIRS; d++) {
@@ -393,7 +392,6 @@ bool game_is_connected(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  // Initialisation de la grille visitée
   uint visited[g->nb_rows][g->nb_cols];
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
@@ -401,9 +399,9 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  // Trouver la première pièce non vide
   uint start_i = 0, start_j = 0;
   bool found_start = false;
+
   for (uint i = 0; i < g->nb_rows && !found_start; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
@@ -415,13 +413,10 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  // Si aucune pièce non vide, le jeu est connecté
   if (!found_start) return true;
 
-  // Lancer l'exploration depuis la première pièce
   explore(g, visited, start_i, start_j);
 
-  // Vérifier si toutes les pièces non vides ont été visitées
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {

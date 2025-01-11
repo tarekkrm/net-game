@@ -204,12 +204,13 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected(void) {
-  // Test 1 : Jeu vide (doit être connecté)
-  game g = game_new_empty();
+  // Test 1 : Grille vide (doit être connectée)
+  game g = game_new_empty_ext(3, 3, false);
   if (!g) {
-    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
     return false;
   }
+
   if (!game_is_connected(g)) {
     fprintf(stderr, "Test échoué : Une grille vide devrait être connectée.\n");
     game_delete(g);
@@ -218,15 +219,18 @@ bool test_is_connected(void) {
   game_delete(g);
 
   // Test 2 : Jeu avec des pièces connectées
-  g = game_new_empty();
+  g = game_new_empty_ext(3, 3, false);
   if (!g) {
-    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
     return false;
   }
+
+  // Placer deux pièces connectées
   game_set_piece_shape(g, 0, 0, SEGMENT);
   game_set_piece_orientation(g, 0, 0, EAST);
   game_set_piece_shape(g, 0, 1, SEGMENT);
   game_set_piece_orientation(g, 0, 1, WEST);
+
   if (!game_is_connected(g)) {
     fprintf(stderr,
             "Test échoué : Les pièces connectées ne sont pas reconnues.\n");
@@ -235,19 +239,21 @@ bool test_is_connected(void) {
   }
   game_delete(g);
 
-  // Test 3 : Jeu avec des pièces non connectées
-  g = game_new_empty();
+  // Test 3 : Jeu avec des pièces déconnectées
+  g = game_new_empty_ext(3, 3, false);
   if (!g) {
-    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
     return false;
   }
+
   game_set_piece_shape(g, 0, 0, SEGMENT);
   game_set_piece_orientation(g, 0, 0, EAST);
-  game_set_piece_shape(g, 1, 1, SEGMENT);
-  game_set_piece_orientation(g, 1, 1, EAST);
+  game_set_piece_shape(g, 2, 2, SEGMENT);
+  game_set_piece_orientation(g, 2, 2, EAST);
+
   if (game_is_connected(g)) {
     fprintf(stderr,
-            "Test échoué : Les pièces non connectées sont reconnues comme "
+            "Test échoué : Les pièces déconnectées sont reconnues comme "
             "connectées.\n");
     game_delete(g);
     return false;
