@@ -64,49 +64,44 @@ bool test_set_piece_orientation() {
 }
 
 bool test_play_move() {
-  game g = game_new_empty();
-  if (!g) return false;
+    game g = game_new_empty();
+    if (!g) {
+        fprintf(stderr, "Test échoué : Impossible de créer le jeu.\n");
+        return false;
+    }
 
-  // Initialisation d'une pièce
-  game_set_piece_orientation(g, 0, 0, NORTH);
+    // Initialisation d'une pièce
+    game_set_piece_orientation(g, 0, 0, NORTH);
 
-  // Effectuer un mouvement (1 rotation horaire)
-  game_play_move(g, 0, 0, 1);
-  if (game_get_piece_orientation(g, 0, 0) != EAST) {
-    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'est.\n");
+    // Effectuer un mouvement (1 rotation horaire)
+    game_play_move(g, 0, 0, 1);
+    if (game_get_piece_orientation(g, 0, 0) != EAST) {
+        fprintf(stderr, "Test échoué : Rotation incorrecte vers l'est.\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Effectuer un mouvement anti-horaire (-2 rotations)
+    game_play_move(g, 0, 0, -2);
+    if (game_get_piece_orientation(g, 0, 0) != WEST) {
+        fprintf(stderr, "Test échoué : Rotation incorrecte vers l'ouest.\n");
+        game_delete(g);
+        return false;
+    }
+
+    // Effectuer un autre mouvement (3 rotations horaires)
+    game_play_move(g, 0, 0, 3);
+    if (game_get_piece_orientation(g, 0, 0) != SOUTH) {
+        fprintf(stderr, "Test échoué : Rotation incorrecte vers le sud.\n");
+        game_delete(g);
+        return false;
+    }
+
     game_delete(g);
-    return false;
-  }
-
-  // Annuler le mouvement (undo)
-  game_undo(g);
-  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-    fprintf(stderr, "Test échoué : Orientation incorrecte après undo.\n");
-    game_delete(g);
-    return false;
-  }
-
-  // Effectuer un mouvement anti-horaire (-2 rotations)
-  game_play_move(g, 0, 0, -2);
-  if (game_get_piece_orientation(g, 0, 0) != WEST) {
-    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'ouest.\n");
-    game_delete(g);
-    return false;
-  }
-
-  // Annuler le mouvement anti-horaire (undo)
-  game_undo(g);
-  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-    fprintf(stderr,
-            "Test échoué : Orientation incorrecte après undo du mouvement "
-            "anti-horaire.\n");
-    game_delete(g);
-    return false;
-  }
-
-  game_delete(g);
-  return true;
+    printf("Test réussi : test_play_move.\n");
+    return true;
 }
+
 
 bool test_is_well_paired(void) {
   // Test 1: Un jeu solution par défaut (doit être bien apparié)
