@@ -205,61 +205,68 @@ bool test_is_well_paired(void) {
 
 bool test_is_connected(void) {
   // Test 1 : Grille vide (doit être connectée)
-  game g = game_new_empty_ext(3, 3, false);
-  if (!g) {
-    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
+  game empty_game = game_new_empty_ext(3, 3, false);
+  if (!empty_game) {
+    fprintf(stderr, "Erreur : Impossible de créer une grille vide.\n");
     return false;
   }
 
-  if (!game_is_connected(g)) {
+  if (!game_is_connected(empty_game)) {
     fprintf(stderr, "Test échoué : Une grille vide devrait être connectée.\n");
-    game_delete(g);
+    game_delete(empty_game);
     return false;
   }
-  game_delete(g);
+  game_delete(empty_game);
 
   // Test 2 : Jeu avec des pièces connectées
-  g = game_new_empty_ext(3, 3, false);
-  if (!g) {
-    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
+  game connected_game = game_new_empty_ext(3, 3, false);
+  if (!connected_game) {
+    fprintf(stderr,
+            "Erreur : Impossible de créer une grille pour les pièces "
+            "connectées.\n");
     return false;
   }
 
   // Placer deux pièces connectées
-  game_set_piece_shape(g, 0, 0, SEGMENT);
-  game_set_piece_orientation(g, 0, 0, EAST);
-  game_set_piece_shape(g, 0, 1, SEGMENT);
-  game_set_piece_orientation(g, 0, 1, WEST);
+  game_set_piece_shape(connected_game, 0, 0, SEGMENT);
+  game_set_piece_orientation(connected_game, 0, 0, EAST);
+  game_set_piece_shape(connected_game, 0, 1, SEGMENT);
+  game_set_piece_orientation(connected_game, 0, 1, WEST);
 
-  if (!game_is_connected(g)) {
+  if (!game_is_connected(connected_game)) {
     fprintf(stderr,
-            "Test échoué : Les pièces connectées ne sont pas reconnues.\n");
-    game_delete(g);
+            "Test échoué : Les pièces connectées ne sont pas reconnues comme "
+            "connectées.\n");
+    game_delete(connected_game);
     return false;
   }
-  game_delete(g);
+  game_delete(connected_game);
 
   // Test 3 : Jeu avec des pièces déconnectées
-  g = game_new_empty_ext(3, 3, false);
-  if (!g) {
-    fprintf(stderr, "Erreur : Impossible de créer un jeu vide.\n");
+  game disconnected_game = game_new_empty_ext(3, 3, false);
+  if (!disconnected_game) {
+    fprintf(stderr,
+            "Erreur : Impossible de créer une grille pour les pièces "
+            "déconnectées.\n");
     return false;
   }
 
-  game_set_piece_shape(g, 0, 0, SEGMENT);
-  game_set_piece_orientation(g, 0, 0, EAST);
-  game_set_piece_shape(g, 2, 2, SEGMENT);
-  game_set_piece_orientation(g, 2, 2, EAST);
+  // Placer deux pièces déconnectées
+  game_set_piece_shape(disconnected_game, 0, 0, SEGMENT);
+  game_set_piece_orientation(disconnected_game, 0, 0, EAST);
+  game_set_piece_shape(disconnected_game, 2, 2, SEGMENT);
+  game_set_piece_orientation(disconnected_game, 2, 2, EAST);
 
-  if (game_is_connected(g)) {
+  if (game_is_connected(disconnected_game)) {
     fprintf(stderr,
             "Test échoué : Les pièces déconnectées sont reconnues comme "
             "connectées.\n");
-    game_delete(g);
+    game_delete(disconnected_game);
     return false;
   }
-  game_delete(g);
+  game_delete(disconnected_game);
 
+  // Tous les tests sont passés
   return true;
 }
 
