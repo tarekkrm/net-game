@@ -48,14 +48,19 @@ bool test_new(void) {
   shape* shapes = malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(shape));
   direction* orientations =
       malloc(DEFAULT_SIZE * DEFAULT_SIZE * sizeof(direction));
-  if (!shapes || !orientations) return false;
+  if (!shapes || !orientations) {
+    free(shapes);
+    free(orientations);
+    return false;
+  }
 
+  // Initialisation des shapes et orientations
   for (uint i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
     shapes[i] = CORNER;
     orientations[i] = SOUTH;
   }
 
-  // Test avec données fournies
+  // Création d'un jeu avec données fournies
   game g = game_new(shapes, orientations);
   if (!g) {
     free(shapes);
@@ -63,16 +68,23 @@ bool test_new(void) {
     return false;
   }
 
-  // Vérification de wrapping et dimensions
-  if (g->wrapping != false || g->nb_rows != DEFAULT_SIZE ||
-      g->nb_cols != DEFAULT_SIZE) {
+  // Vérification des dimensions
+  if (game_nb_rows(g) != DEFAULT_SIZE || game_nb_cols(g) != DEFAULT_SIZE) {
     game_delete(g);
     free(shapes);
     free(orientations);
     return false;
   }
 
-  // Vérification des données fournies
+  // Vérification du wrapping (doit être désactivé)
+  if (game_is_wrapping(g)) {
+    game_delete(g);
+    free(shapes);
+    free(orientations);
+    return false;
+  }
+
+  // Vérification des shapes et orientations
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != CORNER ||
@@ -85,7 +97,7 @@ bool test_new(void) {
     }
   }
 
-  // Test avec valeurs par défaut
+  // Création d'un jeu avec valeurs par défaut
   game g_default = game_new(NULL, NULL);
   if (!g_default) {
     game_delete(g);
@@ -94,12 +106,11 @@ bool test_new(void) {
     return false;
   }
 
+  // Vérification des valeurs par défaut
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g_default, i, j) != EMPTY ||
           game_get_piece_orientation(g_default, i, j) != NORTH) {
-        fprintf(stderr,
-                "Test échoué : Initialisation par défaut incorrecte.\n");
         game_delete(g_default);
         game_delete(g);
         free(shapes);
@@ -109,6 +120,7 @@ bool test_new(void) {
     }
   }
 
+  // Nettoyage de la mémoire
   game_delete(g);
   game_delete(g_default);
   free(shapes);
