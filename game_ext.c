@@ -125,29 +125,28 @@ bool game_is_wrapping(cgame g) {
 
 void game_undo(game g) {
   if (!g || queue_is_empty(g->undo_stack)) {
-    fprintf(stderr, "Erreur : rien à annuler ou jeu invalide.\n");
+    fprintf(stderr, "Error: Nothing to undo or invalid game.\n");
     return;
   }
 
-  printf("Undo : Longueur undo_stack avant pop : %d\n",
-         queue_length(g->undo_stack));
-
-  direction* previous_orientations = (direction*)queue_pop_head(g->undo_stack);
+  // Pop the last saved state from the undo stack
   shape* previous_shapes = (shape*)queue_pop_head(g->undo_stack);
+  direction* previous_orientations = (direction*)queue_pop_head(g->undo_stack);
 
-  if (!previous_orientations || !previous_shapes) {
-    fprintf(stderr, "Erreur : état invalide récupéré dans undo_stack.\n");
+  if (!previous_shapes || !previous_orientations) {
+    fprintf(stderr, "Error: Invalid state in undo_stack.\n");
     free(previous_shapes);
     free(previous_orientations);
     return;
   }
 
+  // Save current state to redo stack
   shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
   direction* current_orientations =
       malloc(g->nb_rows * g->nb_cols * sizeof(direction));
 
   if (!current_shapes || !current_orientations) {
-    fprintf(stderr, "Erreur : allocation mémoire échouée dans undo.\n");
+    fprintf(stderr, "Error: Memory allocation failed in undo.\n");
     free(previous_shapes);
     free(previous_orientations);
     free(current_shapes);
@@ -155,6 +154,7 @@ void game_undo(game g) {
     return;
   }
 
+  // Copy current state into redo stack using loops
   for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
     current_shapes[i] = g->shapes[i];
     current_orientations[i] = g->orientations[i];
@@ -163,11 +163,13 @@ void game_undo(game g) {
   queue_push_head(g->redo_stack, current_shapes);
   queue_push_head(g->redo_stack, current_orientations);
 
+  // Restore previous state using loops
   for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
     g->shapes[i] = previous_shapes[i];
     g->orientations[i] = previous_orientations[i];
   }
 
+  // Free the memory of the popped state
   free(previous_shapes);
   free(previous_orientations);
 }
