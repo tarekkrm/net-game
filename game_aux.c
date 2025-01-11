@@ -373,30 +373,27 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-bool explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
-  if (visited[i][j]) {
-    return true;
-  }
+void explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
+  if (visited[i][j]) return;
 
   visited[i][j] = 1;
 
   for (direction d = 0; d < NB_DIRS; d++) {
     uint i_next, j_next;
-    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
-      if (game_check_edge(g, i, j, d) == MATCH && !visited[i_next][j_next]) {
-        explore(g, visited, i_next, j_next);
-      }
+    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
+        game_check_edge(g, i, j, d) == MATCH) {
+      explore(g, visited, i_next, j_next);
     }
   }
-  return true;
 }
 
 bool game_is_connected(cgame g) {
-  if (g == NULL) {
+  if (!g) {
     fprintf(stderr, "Invalid parameter in game_is_connected!\n");
     exit(EXIT_FAILURE);
   }
 
+  // Initialisation de la grille visitée
   uint visited[g->nb_rows][g->nb_cols];
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
@@ -419,11 +416,9 @@ bool game_is_connected(cgame g) {
   }
 
   // Si aucune pièce non vide, le jeu est connecté
-  if (!found_start) {
-    return true;
-  }
+  if (!found_start) return true;
 
-  // Explorer à partir de la première pièce trouvée
+  // Lancer l'exploration depuis la première pièce
   explore(g, visited, start_i, start_j);
 
   // Vérifier si toutes les pièces non vides ont été visitées
