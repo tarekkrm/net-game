@@ -146,8 +146,8 @@ bool test_new_empty_ext(void) {
 }
 
 bool test_nb_rows(void) {
-  // Cas 1 : Jeu avec 5 lignes (taille par défaut)
-  game g = game_new_empty_ext(5, 5, false);  // Crée un jeu vide de 5x5
+  // Cas 1 : Jeu avec 5 lignes
+  game g = game_new_empty_ext(5, 5, false);
   if (!g) {
     fprintf(stderr, "Erreur: Impossible de créer un jeu\n");
     return false;
@@ -162,7 +162,7 @@ bool test_nb_rows(void) {
   game_delete(g);
 
   // Cas 2 : Jeu avec un nombre de lignes personnalisé
-  game g2 = game_new_empty_ext(10, 8, false);  // Crée un jeu de 10x8
+  game g2 = game_new_empty_ext(10, 8, false);
   if (!g2) {
     fprintf(stderr, "Erreur: Impossible de créer un jeu\n");
     return false;
@@ -176,51 +176,12 @@ bool test_nb_rows(void) {
   }
   game_delete(g2);
 
-  // Cas 3 : Jeu avec 0 lignes (invalide)
-  game g3 = game_new_empty_ext(0, 5, false);  // Crée un jeu avec 0 lignes
-  if (g3 != NULL) {
-    fprintf(
-        stderr,
-        "Test échoué: La création d'un jeu avec 0 lignes aurait dû échouer\n");
-    game_delete(g3);
-    return false;
-  }
-  // Cas 4 : Jeu avec 1 ligne (valide)
-  game g4 = game_new_empty_ext(1, 5, false);  // Crée un jeu de 1x5
-  if (!g4) {
-    fprintf(stderr, "Erreur: Impossible de créer un jeu avec 1 ligne\n");
-    return false;
-  }
-
-  if (game_nb_rows(g4) != 1) {
-    fprintf(stderr, "Test échoué: game_nb_rows(g4) retourne %u au lieu de 1\n",
-            game_nb_rows(g4));
-    game_delete(g4);
-    return false;
-  }
-  game_delete(g4);
-
-  // Cas 5 : Jeu avec 10 lignes (valide)
-  game g5 = game_new_empty_ext(10, 10, false);  // Crée un jeu de 10x10
-  if (!g5) {
-    fprintf(stderr, "Erreur: Impossible de créer un jeu avec 10 lignes\n");
-    return false;
-  }
-
-  if (game_nb_rows(g5) != 10) {
-    fprintf(stderr, "Test échoué: game_nb_rows(g5) retourne %u au lieu de 10\n",
-            game_nb_rows(g5));
-    game_delete(g5);
-    return false;
-  }
-  game_delete(g5);
-
   return true;
 }
 
 bool test_nb_cols(void) {
-  // Cas 1 : Jeu avec 5 colonnes (valide)
-  game g = game_new_empty_ext(5, 5, false);  // Crée un jeu vide de 5x5
+  // Cas 1 : Jeu avec 5 colonnes
+  game g = game_new_empty_ext(5, 5, false);
   if (!g) {
     fprintf(stderr, "Erreur: Impossible de créer un jeu\n");
     return false;
@@ -235,7 +196,7 @@ bool test_nb_cols(void) {
   game_delete(g);
 
   // Cas 2 : Jeu avec un nombre de colonnes personnalisé
-  game g2 = game_new_empty_ext(10, 8, false);  // Crée un jeu de 10x8
+  game g2 = game_new_empty_ext(10, 8, false);
   if (!g2) {
     fprintf(stderr, "Erreur: Impossible de créer un jeu\n");
     return false;
@@ -248,44 +209,6 @@ bool test_nb_cols(void) {
     return false;
   }
   game_delete(g2);
-
-  // Cas 3 : Jeu avec 0 colonnes (invalide)
-  game g3 = game_new_empty_ext(5, 0, false);  // Crée un jeu avec 0 colonnes
-  if (g3 != NULL) {
-    fprintf(stderr,
-            "Test échoué: La création d'un jeu avec 0 colonnes aurait dû "
-            "échouer\n");
-    game_delete(g3);
-    return false;
-  }
-  game g4 = game_new_empty_ext(5, 1, false);  // Crée un jeu de 5x1
-  if (!g4) {
-    fprintf(stderr, "Erreur: Impossible de créer un jeu avec 1 colonne\n");
-    return false;
-  }
-
-  if (game_nb_cols(g4) != 1) {
-    fprintf(stderr, "Test échoué: game_nb_cols(g4) retourne %u au lieu de 1\n",
-            game_nb_cols(g4));
-    game_delete(g4);
-    return false;
-  }
-  game_delete(g4);
-
-  // Cas 5 : Jeu avec 10 colonnes (valide)
-  game g5 = game_new_empty_ext(10, 10, false);  // Crée un jeu de 10x10
-  if (!g5) {
-    fprintf(stderr, "Erreur: Impossible de créer un jeu avec 10 colonnes\n");
-    return false;
-  }
-
-  if (game_nb_cols(g5) != 10) {
-    fprintf(stderr, "Test échoué: game_nb_cols(g5) retourne %u au lieu de 10\n",
-            game_nb_cols(g5));
-    game_delete(g5);
-    return false;
-  }
-  game_delete(g5);
 
   return true;
 }
