@@ -257,7 +257,7 @@ bool test_shuffle_orientation(void) {
 }
 
 bool test_get_piece_orientation(void) {
-  game g = game_new_empty();
+  game g = game_new_empty_ext(3, 3, false);
   if (!g) return false;
 
   uint rows = game_nb_rows(g);
@@ -283,23 +283,37 @@ bool test_get_piece_orientation(void) {
     }
   }
 
-  // Activer le wrapping
-  g->wrapping = true;
+  // Test du wrapping en utilisant un jeu avec wrapping activé
+  game g_wrapped = game_new_empty_ext(3, 3, true);
+  if (!g_wrapped) {
+    game_delete(g);
+    return false;
+  }
 
-  for (int i = -1; i <= (int)rows;
-       i++) {  // Inclure des indices négatifs et hors limites
+  // Initialiser le jeu avec wrapping
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
+      direction expected = (i + j) % NB_DIRS;
+      game_set_piece_orientation(g_wrapped, i, j, expected);
+    }
+  }
+
+  // Vérifier les indices hors limites avec wrapping
+  for (int i = -1; i <= (int)rows; i++) {
     for (int j = -1; j <= (int)cols; j++) {
       uint wrapped_i = (i + rows) % rows;
       uint wrapped_j = (j + cols) % cols;
       direction expected = (wrapped_i + wrapped_j) % NB_DIRS;
-      if (game_get_piece_orientation(g, i, j) != expected) {
+      if (game_get_piece_orientation(g_wrapped, i, j) != expected) {
         game_delete(g);
+        game_delete(g_wrapped);
         return false;
       }
     }
   }
 
   game_delete(g);
+  game_delete(g_wrapped);
   return true;
 }
 
