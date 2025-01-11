@@ -204,7 +204,7 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected(void) {
-  // Test 1 : Grille vide (doit être connectée)
+  // Test 1 : Grille vide (doit être connectée, wrapping désactivé)
   game empty_game = game_new_empty_ext(3, 3, false);
   if (!empty_game) {
     fprintf(stderr, "Erreur : Impossible de créer une grille vide.\n");
@@ -218,7 +218,7 @@ bool test_is_connected(void) {
   }
   game_delete(empty_game);
 
-  // Test 2 : Jeu avec des pièces connectées
+  // Test 2 : Jeu avec des pièces connectées (sans wrapping)
   game connected_game = game_new_empty_ext(3, 3, false);
   if (!connected_game) {
     fprintf(stderr,
@@ -242,7 +242,29 @@ bool test_is_connected(void) {
   }
   game_delete(connected_game);
 
-  // Test 3 : Jeu avec des pièces déconnectées
+  // Test 3 : Jeu avec des pièces connectées (avec wrapping)
+  game wrapping_game = game_new_empty_ext(3, 3, true);
+  if (!wrapping_game) {
+    fprintf(stderr, "Erreur : Impossible de créer une grille avec wrapping.\n");
+    return false;
+  }
+
+  // Placer deux pièces connectées via wrapping
+  game_set_piece_shape(wrapping_game, 0, 0, SEGMENT);
+  game_set_piece_orientation(wrapping_game, 0, 0, WEST);  // Connecté à (0, 2)
+  game_set_piece_shape(wrapping_game, 0, 2, SEGMENT);
+  game_set_piece_orientation(wrapping_game, 0, 2, EAST);
+
+  if (!game_is_connected(wrapping_game)) {
+    fprintf(stderr,
+            "Test échoué : Les pièces connectées via wrapping ne sont pas "
+            "reconnues comme connectées.\n");
+    game_delete(wrapping_game);
+    return false;
+  }
+  game_delete(wrapping_game);
+
+  // Test 4 : Jeu avec des pièces déconnectées (wrapping désactivé)
   game disconnected_game = game_new_empty_ext(3, 3, false);
   if (!disconnected_game) {
     fprintf(stderr,
@@ -266,7 +288,7 @@ bool test_is_connected(void) {
   }
   game_delete(disconnected_game);
 
-  // Test 4 : Grille avec des pièces
+  // Test 5 : Grille par défaut avec des pièces (wrapping désactivé)
   game game_with_pieces = game_default();
   if (!game_with_pieces) {
     fprintf(stderr, "Erreur : Impossible de créer le jeu par défaut.\n");
@@ -274,9 +296,9 @@ bool test_is_connected(void) {
   }
 
   if (game_is_connected(game_with_pieces)) {
-    fprintf(stderr,
-            "Test échoué : Le jeu par défaut contient des pièces "
-            "déconnectées.\n");
+    fprintf(
+        stderr,
+        "Test échoué : Le jeu par défaut contient des pièces déconnectées.\n");
     game_delete(game_with_pieces);
     return false;
   }
