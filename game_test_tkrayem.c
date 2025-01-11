@@ -6,6 +6,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "game_struct.h"
 
 bool test_dummy() { return true; }
@@ -69,25 +70,36 @@ bool test_play_move() {
   // Initialisation d'une pièce
   game_set_piece_orientation(g, 0, 0, NORTH);
 
-  // Effectuer un mouvement
+  // Effectuer un mouvement (1 rotation horaire)
   game_play_move(g, 0, 0, 1);
   if (game_get_piece_orientation(g, 0, 0) != EAST) {
-    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'est\n");
+    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'est.\n");
     game_delete(g);
     return false;
   }
 
-  // Vérification des piles
-  if (queue_is_empty(g->undo_stack)) {
-    fprintf(stderr, "Test échoué : undo_stack vide après mouvement\n");
+  // Annuler le mouvement (undo)
+  game_undo(g);
+  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+    fprintf(stderr, "Test échoué : Orientation incorrecte après undo.\n");
     game_delete(g);
     return false;
   }
 
-  // Vérification après un mouvement anti-horaire
+  // Effectuer un mouvement anti-horaire (-2 rotations)
   game_play_move(g, 0, 0, -2);
   if (game_get_piece_orientation(g, 0, 0) != WEST) {
-    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'ouest\n");
+    fprintf(stderr, "Test échoué : Rotation incorrecte vers l'ouest.\n");
+    game_delete(g);
+    return false;
+  }
+
+  // Annuler le mouvement anti-horaire (undo)
+  game_undo(g);
+  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+    fprintf(stderr,
+            "Test échoué : Orientation incorrecte après undo du mouvement "
+            "anti-horaire.\n");
     game_delete(g);
     return false;
   }
