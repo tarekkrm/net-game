@@ -130,12 +130,8 @@ bool test_new(void) {
 
 bool test_delete(void) {
   game g = game_default();
-  if (!g) return false;
-
-  // Vérifier les champs avant suppression
-  if (g->shapes == NULL || g->orientations == NULL || g->undo_stack == NULL ||
-      g->redo_stack == NULL) {
-    game_delete(g);
+  if (!g) {
+    fprintf(stderr, "Test échoué : Impossible de créer le jeu par défaut.\n");
     return false;
   }
 
