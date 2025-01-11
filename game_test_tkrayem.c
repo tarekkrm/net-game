@@ -105,9 +105,16 @@ bool test_play_move() {
 bool test_is_well_paired(void) {
   // Test 1: Un jeu solution par défaut (doit être bien apparié)
   game g = game_default_solution();
-  if (!g) return false;
+  if (!g) {
+    fprintf(stderr,
+            "Test échoué : Impossible de créer le jeu solution par défaut.\n");
+    return false;
+  }
 
   if (!game_is_well_paired(g)) {
+    fprintf(
+        stderr,
+        "Test échoué : Le jeu solution par défaut n'est pas bien apparié.\n");
     game_delete(g);
     return false;
   }
@@ -115,18 +122,23 @@ bool test_is_well_paired(void) {
 
   // Test 2: Un jeu avec des pièces non appariées
   g = game_new_empty();
-  if (!g) return false;
+  if (!g) {
+    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    return false;
+  }
 
   // On place des pièces de manière incorrecte
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
       game_set_piece_shape(g, i, j, CORNER);
-      game_set_piece_orientation(g, i, j,
-                                 (i + j) % NB_DIRS);  // Orientation aléatoire
+      game_set_piece_orientation(g, i, j, (i + j) % NB_DIRS);
     }
   }
 
   if (game_is_well_paired(g)) {
+    fprintf(stderr,
+            "Test échoué : Le jeu avec des pièces incorrectes est considéré "
+            "comme bien apparié.\n");
     game_delete(g);
     return false;
   }
@@ -134,37 +146,55 @@ bool test_is_well_paired(void) {
 
   // Test 3: Jeu avec une seule pièce (ne doit pas être bien apparié)
   g = game_new_empty();
-  if (!g) return false;
-  game_set_piece_shape(g, 0, 0, SEGMENT);  // Une seule pièce
+  if (!g) {
+    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    return false;
+  }
+
+  game_set_piece_shape(g, 0, 0, SEGMENT);
   if (game_is_well_paired(g)) {
+    fprintf(stderr,
+            "Test échoué : Un jeu avec une seule pièce est considéré comme "
+            "bien apparié.\n");
     game_delete(g);
     return false;
   }
   game_delete(g);
 
-  // Test 4: Jeu avec des pièces partiellement appariées (certaines pièces bien
-  // appariées, d'autres non)
+  // Test 4: Jeu avec des pièces partiellement appariées
   g = game_new_empty();
-  if (!g) return false;
+  if (!g) {
+    fprintf(stderr, "Test échoué : Impossible de créer un jeu vide.\n");
+    return false;
+  }
 
-  // Placer une pièce bien appariée et une mal appariée
   game_set_piece_shape(g, 0, 0, CORNER);
   game_set_piece_orientation(g, 0, 0, NORTH);
   game_set_piece_shape(g, 1, 0, CORNER);
-  game_set_piece_orientation(g, 1, 0, SOUTH);  // Bien appariée
+  game_set_piece_orientation(g, 1, 0, SOUTH);
   game_set_piece_shape(g, 2, 0, SEGMENT);
-  game_set_piece_orientation(g, 2, 0, EAST);  // Non appariée
+  game_set_piece_orientation(g, 2, 0, EAST);
 
   if (game_is_well_paired(g)) {
+    fprintf(stderr,
+            "Test échoué : Un jeu partiellement apparié est considéré comme "
+            "bien apparié.\n");
     game_delete(g);
     return false;
   }
   game_delete(g);
 
-  // Test 5: Jeu avec des pièces non appariées (cas par défaut, pas de solution)
+  // Test 5: Jeu avec des pièces non appariées par défaut
   g = game_default();
-  if (!g) return false;
+  if (!g) {
+    fprintf(stderr, "Test échoué : Impossible de créer le jeu par défaut.\n");
+    return false;
+  }
+
   if (game_is_well_paired(g)) {
+    fprintf(
+        stderr,
+        "Test échoué : Le jeu par défaut est considéré comme bien apparié.\n");
     game_delete(g);
     return false;
   }
