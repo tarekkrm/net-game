@@ -204,7 +204,7 @@ bool test_is_well_paired(void) {
 }
 
 bool test_is_connected(void) {
-  // Test 1 : Grille vide (doit être connectée, wrapping désactivé)
+  // Test 1 : Grille vide (wrapping désactivé)
   game empty_game = game_new_empty_ext(3, 3, false);
   if (!empty_game) {
     fprintf(stderr, "Erreur : Impossible de créer une grille vide.\n");
@@ -218,12 +218,10 @@ bool test_is_connected(void) {
   }
   game_delete(empty_game);
 
-  // Test 2 : Jeu avec des pièces connectées (sans wrapping)
+  // Test 2 : Connexion simple sans wrapping
   game connected_game = game_new_empty_ext(3, 3, false);
   if (!connected_game) {
-    fprintf(stderr,
-            "Erreur : Impossible de créer une grille pour les pièces "
-            "connectées.\n");
+    fprintf(stderr, "Erreur : Impossible de créer une grille connectée.\n");
     return false;
   }
 
@@ -235,77 +233,69 @@ bool test_is_connected(void) {
 
   if (!game_is_connected(connected_game)) {
     fprintf(stderr,
-            "Test échoué : Les pièces connectées ne sont pas reconnues comme "
-            "connectées.\n");
+            "Test échoué : Les pièces connectées ne sont pas reconnues.\n");
     game_delete(connected_game);
     return false;
   }
   game_delete(connected_game);
 
-  // Test 3 : Jeu avec des pièces connectées (avec wrapping)
-  game wrapping_game = game_new_empty_ext(3, 3, true);
-  if (!wrapping_game) {
+  // Test 3 : Connexion via wrapping (gauche-droite)
+  game wrapping_game_lr = game_new_empty_ext(3, 3, true);
+  if (!wrapping_game_lr) {
     fprintf(stderr, "Erreur : Impossible de créer une grille avec wrapping.\n");
     return false;
   }
 
-  // Placer deux pièces connectées via wrapping
-  game_set_piece_shape(wrapping_game, 0, 0, SEGMENT);
-  game_set_piece_orientation(wrapping_game, 0, 0, WEST);  // Connecté à (0, 2)
-  game_set_piece_shape(wrapping_game, 0, 2, SEGMENT);
-  game_set_piece_orientation(wrapping_game, 0, 2, EAST);
+  game_set_piece_shape(wrapping_game_lr, 0, 0, SEGMENT);
+  game_set_piece_orientation(wrapping_game_lr, 0, 0, WEST);
+  game_set_piece_shape(wrapping_game_lr, 0, 2, SEGMENT);
+  game_set_piece_orientation(wrapping_game_lr, 0, 2, EAST);
 
-  if (!game_is_connected(wrapping_game)) {
-    fprintf(stderr,
-            "Test échoué : Les pièces connectées via wrapping ne sont pas "
-            "reconnues comme connectées.\n");
-    game_delete(wrapping_game);
+  if (!game_is_connected(wrapping_game_lr)) {
+    fprintf(
+        stderr,
+        "Test échoué : Connexion gauche-droite via wrapping non reconnue.\n");
+    game_delete(wrapping_game_lr);
     return false;
   }
-  game_delete(wrapping_game);
+  game_delete(wrapping_game_lr);
 
-  // Test 4 : Jeu avec des pièces déconnectées (wrapping désactivé)
-  game disconnected_game = game_new_empty_ext(3, 3, false);
-  if (!disconnected_game) {
-    fprintf(stderr,
-            "Erreur : Impossible de créer une grille pour les pièces "
-            "déconnectées.\n");
+  // Test 4 : Connexion via wrapping (haut-bas)
+  game wrapping_game_tb = game_new_empty_ext(3, 3, true);
+  if (!wrapping_game_tb) {
+    fprintf(stderr, "Erreur : Impossible de créer une grille avec wrapping.\n");
     return false;
   }
 
-  // Placer deux pièces déconnectées
-  game_set_piece_shape(disconnected_game, 0, 0, SEGMENT);
-  game_set_piece_orientation(disconnected_game, 0, 0, EAST);
-  game_set_piece_shape(disconnected_game, 2, 2, SEGMENT);
-  game_set_piece_orientation(disconnected_game, 2, 2, EAST);
+  game_set_piece_shape(wrapping_game_tb, 0, 1, SEGMENT);
+  game_set_piece_orientation(wrapping_game_tb, 0, 1, SOUTH);
+  game_set_piece_shape(wrapping_game_tb, 2, 1, SEGMENT);
+  game_set_piece_orientation(wrapping_game_tb, 2, 1, NORTH);
 
-  if (game_is_connected(disconnected_game)) {
+  if (!game_is_connected(wrapping_game_tb)) {
     fprintf(stderr,
-            "Test échoué : Les pièces déconnectées sont reconnues comme "
-            "connectées.\n");
-    game_delete(disconnected_game);
+            "Test échoué : Connexion haut-bas via wrapping non reconnue.\n");
+    game_delete(wrapping_game_tb);
     return false;
   }
-  game_delete(disconnected_game);
+  game_delete(wrapping_game_tb);
 
-  // Test 5 : Grille par défaut avec des pièces (wrapping désactivé)
-  game game_with_pieces = game_default();
-  if (!game_with_pieces) {
+  // Test 5 : Jeu par défaut avec des pièces déconnectées
+  game default_game = game_default();
+  if (!default_game) {
     fprintf(stderr, "Erreur : Impossible de créer le jeu par défaut.\n");
     return false;
   }
 
-  if (game_is_connected(game_with_pieces)) {
+  if (game_is_connected(default_game)) {
     fprintf(
         stderr,
         "Test échoué : Le jeu par défaut contient des pièces déconnectées.\n");
-    game_delete(game_with_pieces);
+    game_delete(default_game);
     return false;
   }
+  game_delete(default_game);
 
-  game_delete(game_with_pieces);
-
-  // Tous les tests sont passés
   return true;
 }
 
