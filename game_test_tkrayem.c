@@ -287,6 +287,70 @@ bool test_is_connected(void) {
   return true;
 }
 
+bool test_game_copy(void) {
+  // Créer un jeu avec des valeurs personnalisées
+  uint rows = 3, cols = 3;
+  game original = game_new_empty_ext(rows, cols, true);
+
+  // Initialiser le jeu avec des valeurs spécifiques
+  game_set_piece_shape(original, 0, 0, SEGMENT);
+  game_set_piece_orientation(original, 0, 0, EAST);
+  game_set_piece_shape(original, 1, 1, CORNER);
+  game_set_piece_orientation(original, 1, 1, NORTH);
+
+  // Copier le jeu
+  game copy = game_copy(original);
+
+  // Vérifier que les dimensions et options sont identiques
+  if (game_nb_rows(copy) != game_nb_rows(original) ||
+      game_nb_cols(copy) != game_nb_cols(original) ||
+      game_is_wrapping(copy) != game_is_wrapping(original)) {
+    fprintf(stderr,
+            "Test échoué : Les dimensions ou options de la copie ne "
+            "correspondent pas à l'original.\n");
+    game_delete(original);
+    game_delete(copy);
+    return false;
+  }
+
+  // Vérifier que toutes les pièces sont identiques
+  for (uint i = 0; i < rows; i++) {
+    for (uint j = 0; j < cols; j++) {
+      if (game_get_piece_shape(copy, i, j) !=
+              game_get_piece_shape(original, i, j) ||
+          game_get_piece_orientation(copy, i, j) !=
+              game_get_piece_orientation(original, i, j)) {
+        fprintf(stderr,
+                "Test échoué : La copie ne correspond pas à l'original à la "
+                "position (%u, %u).\n",
+                i, j);
+        game_delete(original);
+        game_delete(copy);
+        return false;
+      }
+    }
+  }
+
+  // Modifier l'original et vérifier que la copie n'est pas affectée
+  game_set_piece_shape(original, 0, 0, CORNER);
+  if (game_get_piece_shape(copy, 0, 0) ==
+      game_get_piece_shape(original, 0, 0)) {
+    fprintf(stderr,
+            "Test échoué : La copie est affectée par des modifications de "
+            "l'original.\n");
+    game_delete(original);
+    game_delete(copy);
+    return false;
+  }
+
+  // Nettoyer
+  game_delete(original);
+  game_delete(copy);
+
+  printf("Test réussi : game_copy fonctionne correctement.\n");
+  return true;
+}
+
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   fprintf(stderr, "Available tests:\n");
@@ -296,6 +360,7 @@ void usage(int argc, char *argv[]) {
   fprintf(stderr, "  play_move\n");
   fprintf(stderr, "  is_well_paired\n");
   fprintf(stderr, "  is_connected\n");
+  fprintf(stderr, "  copy\n");
   exit(EXIT_FAILURE);
 }
 
@@ -317,6 +382,8 @@ int main(int argc, char *argv[]) {
     ok = test_is_well_paired();
   } else if (strcmp("is_connected", argv[1]) == 0) {
     ok = test_is_connected();
+  } else if (strcmp("copy", argv[1]) == 0) {
+    ok = test_game_copy();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
