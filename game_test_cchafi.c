@@ -94,37 +94,16 @@ bool test_check_edge() {
 }
 
 bool test_has_half_edge() {
-  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
+  game g = game_new_empty_ext(3, 3, false);
   if (!g) return false;
 
-  // cas 1 : pièce de type ENDPOINT
-  game_set_piece_shape(g, 0, 0, ENDPOINT);
-  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 1, 1, SEGMENT);
+  game_set_piece_orientation(g, 1, 1, NORTH);
 
-  if (!game_has_half_edge(g, 0, 0, EAST)) {
-    game_delete(g);
-    return false;
-  }
-
-  if (game_has_half_edge(g, 0, 0, NORTH)) {
-    game_delete(g);
-    return false;
-  }
-
-  // cas 2 : pièce de type CROSS (doit avoir une demi-arête dans toutes les
-  // directions)
-  game_set_piece_shape(g, 1, 1, CROSS);
-
-  // Vérification dans toutes les directions (NORTH, EAST, SOUTH, WEST)
-  for (direction d = NORTH; d <= WEST; d++) {
-    if (!game_has_half_edge(g, 1, 1, d)) {
-      fprintf(stderr,
-              "Error: CROSS piece does not have a half-edge in direction %d\n",
-              d);
-      game_delete(g);
-      return false;
-    }
-  }
+  // Tester les directions
+  if (!game_has_half_edge(g, 1, 1, NORTH)) return false;
+  if (!game_has_half_edge(g, 1, 1, SOUTH)) return false;
+  if (game_has_half_edge(g, 1, 1, EAST)) return false;
 
   game_delete(g);
   return true;

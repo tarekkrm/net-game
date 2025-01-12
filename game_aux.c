@@ -309,59 +309,29 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL) {
-    fprintf(stderr, " g must be a valid pointer toward a game structure.\n ");
-    exit(EXIT_FAILURE);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Erreur : Paramètres invalides dans game_check_edge.\n");
+    return NOEDGE;
   }
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, " i and j must be within the size of the game.\n ");
-    exit(EXIT_FAILURE);
+
+  uint adj_i, adj_j;
+  if (!game_get_ajacent_square(g, i, j, d, &adj_i, &adj_j)) {
+    return NOEDGE;  // Pas d'arête si la case adjacente est hors limites
   }
-  uint pi_next;
-  uint pj_next;
-  // parcourons toutes les configurations possibles:
-  if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-    assert(g != NULL);
-    assert(&pi_next != NULL && &pj_next != NULL);
-    if (game_has_half_edge(g, i, j, d)) {
-      if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-        // dans le cas où notre case a une demi-arête dans la direction et la
-        // case en face en a une dans la direction opposée
-        return MATCH;
-        // 2 arête correspondent
-      } else {
-        // dans le cas où notre case a une demi-arête dans la direction et la
-        // case en face n’en a pas dans la direction opposée
-        return MISMATCH;
-        // 1 arête sans correspondance
-      }
-    } else {
-      if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-        // dans le cas où notre case n’a pas de demi-arête dans la direction
-        // mais la case en face en a une dans la direction opposée
-        return MISMATCH;
-        // 1 arête sans correspondance
-      } else {
-        // dans le cas où notre case n’a pas de demi-arête dans la direction et
-        // la case en face n’en a pas non plus dans la direction opposée
-        return NOEDGE;
-        // 0 arête
-      }
-    }
+
+  bool has_half_edge = game_has_half_edge(g, i, j, d);
+  bool adj_has_half_edge =
+      game_has_half_edge(g, adj_i, adj_j, (d + 2) % NB_DIRS);
+
+  if (has_half_edge && adj_has_half_edge) {
+    return MATCH;  // Les deux pièces ont des demi-arêtes correspondantes
+  } else if (has_half_edge || adj_has_half_edge) {
+    return MISMATCH;  // Une seule des pièces a une demi-arête
   } else {
-    if (game_has_half_edge(g, i, j, d)) {
-      // dans le cas où notre case a une demi-arête dans la direction mais qu’il
-      // n’y a pas de case en face
-      return MISMATCH;
-      // 1 arête sans correspondance
-    } else {
-      // dans le cas où notre case n’a de demi-arête dans la direction et qu’il
-      // n’y a pas de case en face
-      return NOEDGE;
-      // 0 arête
-    }
+    return NOEDGE;  // Aucune des pièces n'a de demi-arête
   }
 }
+
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid parameter!\n");
