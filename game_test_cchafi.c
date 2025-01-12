@@ -115,8 +115,12 @@ bool test_has_half_edge() {
   // directions)
   game_set_piece_shape(g, 1, 1, CROSS);
 
-  for (direction d = 0; d < NB_DIRS; d++) {
+  // Vérification dans toutes les directions (NORTH, EAST, SOUTH, WEST)
+  for (direction d = NORTH; d <= WEST; d++) {
     if (!game_has_half_edge(g, 1, 1, d)) {
+      fprintf(stderr,
+              "Error: CROSS piece does not have a half-edge in direction %d\n",
+              d);
       game_delete(g);
       return false;
     }
