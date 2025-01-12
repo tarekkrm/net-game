@@ -274,28 +274,36 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Erreur : Paramètres invalides dans game_has_half_edge.\n");
     return false;
   }
 
-  shape s = game_get_piece_shape(g, i, j);
-  direction o = game_get_piece_orientation(g, i, j);
+  // Récupérer la forme et l'orientation de la pièce
+  shape piece = g->shapes[i * g->nb_cols + j];
+  direction orientation = g->orientations[i * g->nb_cols + j];
 
-  switch (s) {
+  switch (piece) {
     case EMPTY:
       return false;
-    case ENDPOINT:
-      return (o == d);
-    case SEGMENT:
-      return (o == d || (o + 2) % 4 == d);
-    case CORNER:
-      return (o == d || (o + 1) % 4 == d);
-    case TEE:
-      return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d);
+
     case CROSS:
       return true;
+
+    case SEGMENT:
+      return (d == orientation || d == (orientation + 2) % NB_DIRS);
+
+    case ENDPOINT:
+      return (d == orientation);
+
+    case TEE:
+      return (d != (orientation + 2) % NB_DIRS);
+
+    case CORNER:
+      return (d == orientation || d == (orientation + 1) % NB_DIRS);
+
     default:
+      fprintf(stderr, "Erreur : Forme inconnue dans game_has_half_edge.\n");
       return false;
   }
 }
