@@ -274,36 +274,26 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Erreur : Paramètres invalides dans game_has_half_edge.\n");
+  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Invalid parameter!\n");
     return false;
   }
 
-  // Récupérer la forme et l'orientation de la pièce
-  shape piece = g->shapes[i * g->nb_cols + j];
-  direction orientation = g->orientations[i * g->nb_cols + j];
+  shape s = game_get_piece_shape(g, i, j);
+  direction o = game_get_piece_orientation(g, i, j);
 
-  switch (piece) {
+  switch (s) {
     case EMPTY:
       return false;
-
-    case CROSS:
-      return true;
-
-    case SEGMENT:
-      return (d == orientation || d == (orientation + 2) % NB_DIRS);
-
     case ENDPOINT:
-      return (d == orientation);
-
-    case TEE:
-      return (d != (orientation + 2) % NB_DIRS);
-
+      return (o == d);
+    case SEGMENT:
+      return (o == d || (o + 2) % 4 == d);
     case CORNER:
-      return (d == orientation || d == (orientation + 1) % NB_DIRS);
-
+      return (o == d || (o + 1) % 4 == d);
+    case TEE:
+      return (o == d || (o + 1) % 4 == d || (o + 3) % 4 == d);
     default:
-      fprintf(stderr, "Erreur : Forme inconnue dans game_has_half_edge.\n");
       return false;
   }
 }
@@ -353,41 +343,27 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-void explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
-  if (visited[i][j]) return;
+// fonction auxiliaire pour la fonction game_is_connected
+bool explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
+  if (visited[i][j]) {
+    return true;  // Already visited
+  }
+
   visited[i][j] = 1;
 
   for (direction d = 0; d < NB_DIRS; d++) {
     uint i_next, j_next;
-    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
-        game_check_edge(g, i, j, d) == MATCH) {
-      explore(g, visited, i_next, j_next);
+    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+      if (game_check_edge(g, i, j, d) == MATCH) {
+        explore(g, visited, i_next, j_next);
+      }
     }
   }
-}
-
-void explore_with_wrapping(cgame g, uint visited[][g->nb_cols], uint i,
-                           uint j) {
-  if (visited[i][j]) return;
-  visited[i][j] = 1;
-
-  // Définir les décalages pour les directions
-  int di[4] = {-1, 0, 1, 0};  // NORTH, EAST, SOUTH, WEST
-  int dj[4] = {0, 1, 0, -1};
-
-  for (direction d = 0; d < NB_DIRS; d++) {
-    int ni = (i + di[d] + g->nb_rows) % g->nb_rows;
-    int nj = (j + dj[d] + g->nb_cols) % g->nb_cols;
-
-    if (game_has_half_edge(g, i, j, d) &&
-        game_has_half_edge(g, ni, nj, (d + 2) % 4)) {
-      explore_with_wrapping(g, visited, ni, nj);
-    }
-  }
+  return true;
 }
 
 bool game_is_connected(cgame g) {
-  if (!g) {
+  if (g == NULL) {
     fprintf(stderr, "Invalid parameter in game_is_connected!\n");
     exit(EXIT_FAILURE);
   }
@@ -399,10 +375,9 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  // Trouver la première pièce non vide pour commencer l'exploration
+  // Find the first non-empty piece as the start point
   uint start_i = 0, start_j = 0;
   bool found_start = false;
-
   for (uint i = 0; i < g->nb_rows && !found_start; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
@@ -414,12 +389,12 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  if (!found_start) return true;  // Grille vide
+  if (!found_start) return true;  // No pieces, trivially connected.
 
-  // Lancer l'exploration
-  explore_with_wrapping(g, visited, start_i, start_j);
+  // Explore from the starting position
+  explore(g, visited, start_i, start_j);
 
-  // Vérifier si toutes les pièces non vides ont été visitées
+  // Check if all non-empty pieces were visited
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {

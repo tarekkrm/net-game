@@ -309,26 +309,42 @@ bool test_redo(void) {
     return false;
   }
 
-  game_play_move(g, 0, 0, 1);
-  game_play_move(g, 0, 1, 2);
+  game_play_move(g, 0, 0, 1);  // Rotation EAST
+  game_play_move(g, 0, 1, 2);  // Rotation SOUTH
+  printf("Avant undo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  printf("Avant undo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
 
-  game_undo(g);
-  if (game_get_piece_orientation(g, 0, 1) != NORTH) {
+  // Annuler les mouvements
+  game_undo(g);  // Annule le mouvement sur (0, 1)
+  game_undo(g);  // Annule le mouvement sur (0, 0)
+
+  // Vérifier les orientations après undo
+  if (game_get_piece_orientation(g, 0, 0) != NORTH ||
+      game_get_piece_orientation(g, 0, 1) != NORTH) {
     fprintf(stderr, "Test Redo: Orientation incorrecte après undo.\n");
     game_delete(g);
     return false;
   }
 
+  // Refaire les mouvements avec redo
   game_redo(g);
-  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
-    fprintf(stderr, "Test Redo: Orientation incorrecte après redo.\n");
+  printf("Après redo : orientation (0, 0) = %d\n",
+         game_get_piece_orientation(g, 0, 0));
+  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+    fprintf(stderr,
+            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
     game_delete(g);
     return false;
   }
 
-  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+  game_redo(g);  // Rejoue le mouvement sur (0, 1)
+  printf("Après redo : orientation (0, 1) = %d\n",
+         game_get_piece_orientation(g, 0, 1));
+  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
     fprintf(stderr,
-            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+            "Test Redo: Orientation incorrecte après redo pour (0, 1).\n");
     game_delete(g);
     return false;
   }
@@ -337,7 +353,6 @@ bool test_redo(void) {
   game_delete(g);
   return true;
 }
-
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
   fprintf(stderr, "Available tests:\n");
@@ -367,10 +382,10 @@ int main(int argc, char *argv[]) {
     ok = test_nb_cols();
   } else if (strcmp("is_wrapping", argv[1]) == 0) {
     ok = test_is_wrapping();
-  } else if (strcmp("undo", argv[1]) == 0) {
-    ok = test_undo();
   } else if (strcmp("redo", argv[1]) == 0) {
     ok = test_redo();
+  } else if (strcmp("undo", argv[1]) == 0) {
+    ok = test_undo();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
