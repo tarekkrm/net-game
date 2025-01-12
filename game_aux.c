@@ -388,6 +388,26 @@ void explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
   }
 }
 
+void explore_with_wrapping(cgame g, uint visited[][g->nb_cols], uint i,
+                           uint j) {
+  if (visited[i][j]) return;
+  visited[i][j] = 1;
+
+  // Définir les décalages pour les directions
+  int di[4] = {-1, 0, 1, 0};  // NORTH, EAST, SOUTH, WEST
+  int dj[4] = {0, 1, 0, -1};
+
+  for (direction d = 0; d < NB_DIRS; d++) {
+    int ni = (i + di[d] + g->nb_rows) % g->nb_rows;
+    int nj = (j + dj[d] + g->nb_cols) % g->nb_cols;
+
+    if (game_has_half_edge(g, i, j, d) &&
+        game_has_half_edge(g, ni, nj, (d + 2) % 4)) {
+      explore_with_wrapping(g, visited, ni, nj);
+    }
+  }
+}
+
 bool game_is_connected(cgame g) {
   if (!g) {
     fprintf(stderr, "Invalid parameter in game_is_connected!\n");
@@ -401,6 +421,7 @@ bool game_is_connected(cgame g) {
     }
   }
 
+  // Trouver la première pièce non vide pour commencer l'exploration
   uint start_i = 0, start_j = 0;
   bool found_start = false;
 
@@ -415,10 +436,12 @@ bool game_is_connected(cgame g) {
     }
   }
 
-  if (!found_start) return true;
+  if (!found_start) return true;  // Grille vide
 
-  explore(g, visited, start_i, start_j);
+  // Lancer l'exploration
+  explore_with_wrapping(g, visited, start_i, start_j);
 
+  // Vérifier si toutes les pièces non vides ont été visitées
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
