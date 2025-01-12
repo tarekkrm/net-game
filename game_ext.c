@@ -5,9 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "game.h"
-#include "game_aux.h"
 #include "game_struct.h"
+#include "queue.h"
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   if (nb_rows == 0 || nb_rows > 10 || nb_cols == 0 || nb_cols > 10) {
