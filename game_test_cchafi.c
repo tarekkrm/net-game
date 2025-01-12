@@ -13,7 +13,7 @@
 bool test_dummy() { return true; }
 
 bool test_get_piece_shape() {
-  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
+  game g = game_new_empty_ext(3, 3, false);
   if (!g) return false;
 
   for (uint i = 0; i < game_nb_rows(g); i++) {
@@ -23,6 +23,17 @@ bool test_get_piece_shape() {
         return false;
       }
     }
+  }
+
+  game_set_piece_shape(g, 0, 0, CROSS);
+  game_set_piece_shape(g, 1, 1, CROSS);
+  game_set_piece_shape(g, 2, 2, CROSS);
+
+  if (game_get_piece_shape(g, 0, 0) != CROSS ||
+      game_get_piece_shape(g, 1, 1) != CROSS ||
+      game_get_piece_shape(g, 2, 2) != CROSS) {
+    game_delete(g);
+    return false;
   }
 
   game_delete(g);
