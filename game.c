@@ -240,37 +240,42 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->orientations[i * g->nb_cols + j];
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (g == NULL || i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter in game_play_move!\n");
-    exit(EXIT_FAILURE);
+void game_play_move(game g, uint row, uint col, int rotations) {
+  if (!g || row >= g->nb_rows || col >= g->nb_cols) {
+    fprintf(stderr, "Erreur : Paramètres invalides pour game_play_move.\n");
+    return;
   }
 
   // Sauvegarder l'état actuel dans undo_stack
-  shape* current_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
-  direction* current_orientations =
+  shape* saved_shapes = malloc(g->nb_rows * g->nb_cols * sizeof(shape));
+  direction* saved_orientations =
       malloc(g->nb_rows * g->nb_cols * sizeof(direction));
-  if (!current_shapes || !current_orientations) {
-    fprintf(stderr, "Memory allocation error in game_play_move!\n");
-    exit(EXIT_FAILURE);
+
+  if (!saved_shapes || !saved_orientations) {
+    fprintf(stderr,
+            "Erreur : allocation mémoire échouée dans game_play_move.\n");
+    free(saved_shapes);
+    free(saved_orientations);
+    return;
   }
 
-  memcpy(current_shapes, g->shapes, g->nb_rows * g->nb_cols * sizeof(shape));
-  memcpy(current_orientations, g->orientations,
-         g->nb_rows * g->nb_cols * sizeof(direction));
-  queue_push_head(g->undo_stack, current_orientations);
-  queue_push_head(g->undo_stack, current_shapes);
+  for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
+    saved_shapes[i] = g->shapes[i];
+    saved_orientations[i] = g->orientations[i];
+  }
 
-  // Vider redo_stack
-  queue_clear(g->redo_stack);
+  queue_push_head(g->undo_stack, saved_shapes);
+  queue_push_head(g->undo_stack, saved_orientations);
 
-  // Calculer la nouvelle orientation
-  direction current_orientation = game_get_piece_orientation(g, i, j);
-  direction new_orientation = (current_orientation + nb_quarter_turns) % 4;
-  if (new_orientation < 0) new_orientation += 4;
+  // Appliquer les rotations
+  g->orientations[row * g->nb_cols + col] =
+      (g->orientations[row * g->nb_cols + col] + rotations) % NB_DIRS;
 
-  // Mettre à jour l'orientation
-  game_set_piece_orientation(g, i, j, new_orientation);
+  // Vider la redo_stack car un nouveau mouvement invalide les états redo
+  while (!queue_is_empty(g->redo_stack)) {
+    free(queue_pop_head(g->redo_stack));  // Libérer les orientations
+    free(queue_pop_head(g->redo_stack));  // Libérer les shapes
+  }
 }
 
 bool game_won(cgame g) {

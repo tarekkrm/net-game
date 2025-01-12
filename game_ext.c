@@ -147,7 +147,6 @@ void game_undo(game g) {
     current_orientations[i] = g->orientations[i];
   }
 
-  // Ajouter les états actuels dans redo_stack
   queue_push_head(g->redo_stack, current_shapes);
   queue_push_head(g->redo_stack, current_orientations);
 
@@ -162,7 +161,7 @@ void game_undo(game g) {
     return;
   }
 
-  // Copier les données récupérées dans le jeu
+  // Copier les données récupérées
   for (uint i = 0; i < g->nb_rows * g->nb_cols; i++) {
     g->shapes[i] = previous_shapes[i];
     g->orientations[i] = previous_orientations[i];

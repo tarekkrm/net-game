@@ -254,43 +254,46 @@ bool test_is_wrapping(void) {
 bool test_undo(void) {
   printf("Test Undo: Début du test.\n");
 
-  // Créer un jeu 3x3
   game g = game_new_empty_ext(3, 3, false);
   if (!g) {
-    fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
+    fprintf(stderr, "Test échoué : Impossible de créer le jeu.\n");
     return false;
   }
-  printf("Test Undo: Jeu 3x3 créé avec succès.\n");
 
   // Effectuer des mouvements
-  game_play_move(g, 0, 0, 1);  // Rotation de 90° (orientation EAST)
-  printf("Avant undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
-  game_play_move(g, 0, 1, 2);  // Rotation de 180° (orientation SOUTH)
-  printf("Avant undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
+  game_play_move(g, 0, 0, 1);  // Rotation vers EAST
+  game_play_move(g, 0, 1, 2);  // Rotation vers SOUTH
+
+  // Vérification après chaque mouvement
+  if (game_get_piece_orientation(g, 0, 0) != EAST) {
+    fprintf(stderr,
+            "Test échoué : Orientation incorrecte après mouvement 1.\n");
+    game_delete(g);
+    return false;
+  }
+
+  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
+    fprintf(stderr,
+            "Test échoué : Orientation incorrecte après mouvement 2.\n");
+    game_delete(g);
+    return false;
+  }
 
   // Annuler le dernier mouvement
   game_undo(g);
   if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-    fprintf(stderr,
-            "Test Undo: Orientation incorrecte après undo pour (0, 1).\n");
+    fprintf(stderr, "Test échoué : undo incorrect sur (0, 1).\n");
     game_delete(g);
     return false;
   }
-  printf("Après undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
 
   // Annuler le mouvement précédent
   game_undo(g);
   if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-    fprintf(stderr,
-            "Test Undo: Orientation incorrecte après undo pour (0, 0).\n");
+    fprintf(stderr, "Test échoué : undo incorrect sur (0, 0).\n");
     game_delete(g);
     return false;
   }
-  printf("Après undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
 
   printf("Test Undo: Succès.\n");
   game_delete(g);
