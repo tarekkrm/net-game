@@ -97,7 +97,7 @@ bool test_has_half_edge() {
   game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
   if (!g) return false;
 
-  // Placer une pièce avec demi-arête
+  // cas 1 : pièce de type ENDPOINT
   game_set_piece_shape(g, 0, 0, ENDPOINT);
   game_set_piece_orientation(g, 0, 0, EAST);
 
@@ -109,6 +109,17 @@ bool test_has_half_edge() {
   if (game_has_half_edge(g, 0, 0, NORTH)) {
     game_delete(g);
     return false;
+  }
+
+  // cas 2 : pièce de type CROSS (doit avoir une demi-arête dans toutes les
+  // directions)
+  game_set_piece_shape(g, 1, 1, CROSS);
+
+  for (direction d = 0; d < NB_DIRS; d++) {
+    if (!game_has_half_edge(g, 1, 1, d)) {
+      game_delete(g);
+      return false;
+    }
   }
 
   game_delete(g);
