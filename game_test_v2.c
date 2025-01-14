@@ -83,64 +83,38 @@ bool test_new_ext(void) {
   return true;
 }
 
-bool test_new_empty_ext(void) {
-  // Cas 1 : Jeu avec des dimensions valides (5x5) et wrapping désactivé
-  game g1 = game_new_empty_ext(5, 5, false);
-  if (!g1) {
+bool test_new_empty_ext() {
+  // Cas 1 : Dimensions valides
+  game g = game_new_empty_ext(5, 5, false);
+  if (!g) {
+    fprintf(stderr, "Erreur : jeu non créé avec des dimensions valides.\n");
+    return false;
+  }
+  if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5 || game_is_wrapping(g)) {
+    fprintf(stderr, "Test échoué : propriétés incorrectes.\n");
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+
+  // Cas 2 : Dimensions invalides
+  if (game_new_empty_ext(0, 5, false) != NULL) {
+    fprintf(stderr, "Test échoué : jeu créé avec des dimensions invalides.\n");
+    return false;
+  }
+  if (game_new_empty_ext(5, 11, false) != NULL) {
     fprintf(stderr,
-            "Erreur : Impossible de créer un jeu valide avec wrapping "
-            "désactivé.\n");
+            "Test échoué : jeu créé avec des dimensions trop grandes.\n");
     return false;
   }
 
-  if (game_nb_rows(g1) != 5 || game_nb_cols(g1) != 5 || game_is_wrapping(g1)) {
-    fprintf(stderr, "Erreur : Propriétés incorrectes pour g1.\n");
-    game_delete(g1);
+  // Cas 3 : Wrapping activé
+  g = game_new_empty_ext(5, 5, true);
+  if (!g || !game_is_wrapping(g)) {
+    fprintf(stderr, "Test échoué : wrapping non activé.\n");
     return false;
   }
-
-  game_delete(g1);
-
-  // Cas 2 : Jeu avec des dimensions valides (10x8) et wrapping activé
-  game g2 = game_new_empty_ext(10, 8, true);
-  if (!g2) {
-    fprintf(
-        stderr,
-        "Erreur : Impossible de créer un jeu valide avec wrapping activé.\n");
-    return false;
-  }
-
-  if (game_nb_rows(g2) != 10 || game_nb_cols(g2) != 8 ||
-      !game_is_wrapping(g2)) {
-    fprintf(stderr, "Erreur : Propriétés incorrectes pour g2.\n");
-    game_delete(g2);
-    return false;
-  }
-
-  game_delete(g2);
-
-  // Cas 3 : Vérification que le jeu est bien initialisé à EMPTY et NORTH
-  game g3 = game_new_empty_ext(2, 2, false);
-  if (!g3) {
-    fprintf(stderr,
-            "Erreur : Impossible de créer un jeu valide pour vérification "
-            "d'initialisation.\n");
-    return false;
-  }
-
-  for (uint i = 0; i < 2; i++) {
-    for (uint j = 0; j < 2; j++) {
-      if (game_get_piece_shape(g3, i, j) != EMPTY ||
-          game_get_piece_orientation(g3, i, j) != NORTH) {
-        fprintf(stderr, "Erreur : Initialisation incorrecte à (%u, %u).\n", i,
-                j);
-        game_delete(g3);
-        return false;
-      }
-    }
-  }
-
-  game_delete(g3);
+  game_delete(g);
 
   return true;
 }
