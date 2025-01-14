@@ -265,10 +265,21 @@ bool test_has_half_edge() {
 }
 
 bool test_print() {
-  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
+  game g = game_new_empty_ext(5, 5, false);
   if (!g) return false;
 
-  printf("Affichage du jeu :\n");
+  // Ajouter des pièces pour couvrir toutes les formes et orientations
+  game_set_piece_shape(g, 0, 0, EMPTY);
+  game_set_piece_shape(g, 0, 1, ENDPOINT);
+  game_set_piece_orientation(g, 0, 1, NORTH);
+  game_set_piece_shape(g, 0, 2, SEGMENT);
+  game_set_piece_orientation(g, 0, 2, EAST);
+  game_set_piece_shape(g, 0, 3, CORNER);
+  game_set_piece_orientation(g, 0, 3, SOUTH);
+  game_set_piece_shape(g, 0, 4, TEE);
+  game_set_piece_orientation(g, 0, 4, WEST);
+
+  // Appeler game_print pour exécuter le code
   game_print(g);
 
   game_delete(g);
@@ -315,19 +326,25 @@ bool test_default_solution() {
 }
 
 bool test_get_ajacent_square() {
-  game g = game_new_empty_ext(3, 3, true);  // Jeu 3x3 avec wrapping
-  if (!g) return false;
+  uint next_row, next_col;
 
-  uint i_next, j_next;
+  // Cas 1 : Jeu invalide
+  if (game_get_ajacent_square(NULL, 0, 0, NORTH, &next_row, &next_col)) {
+    fprintf(stderr, "Test échoué : NULL jeu accepté.\n");
+    return false;
+  }
 
-  if (!game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next) ||
-      i_next != 2 || j_next != 0) {
+  // Cas 2 : Indices hors limites
+  game g = game_new_empty_ext(5, 5, false);
+  if (game_get_ajacent_square(g, 6, 0, NORTH, &next_row, &next_col)) {
+    fprintf(stderr, "Test échoué : Indices hors limites acceptés.\n");
     game_delete(g);
     return false;
   }
 
-  if (!game_get_ajacent_square(g, 0, 0, WEST, &i_next, &j_next) ||
-      i_next != 0 || j_next != 2) {
+  // Cas 3 : Direction invalide
+  if (game_get_ajacent_square(g, 0, 0, 999, &next_row, &next_col)) {
+    fprintf(stderr, "Test échoué : Direction invalide acceptée.\n");
     game_delete(g);
     return false;
   }
