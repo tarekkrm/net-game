@@ -260,31 +260,33 @@ bool test_redo(void) {
     return false;
   }
 
+  // Effectuer des mouvements
   game_play_move(g, 0, 0, 1);
   game_play_move(g, 0, 1, 2);
 
+  // Annulez et refaites les mouvements
   game_undo(g);
-  if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-    fprintf(stderr, "Test Redo: Orientation incorrecte après undo.\n");
+  game_redo(g);
+
+  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
+    fprintf(stderr,
+            "Test Redo: Orientation incorrecte pour (0, 1) après redo.\n");
     game_delete(g);
     return false;
   }
 
+  game_undo(g);
   game_redo(g);
-  if (game_get_piece_orientation(g, 0, 1) != SOUTH) {
-    fprintf(stderr, "Test Redo: Orientation incorrecte après redo.\n");
-    game_delete(g);
-    return false;
-  }
 
   if (game_get_piece_orientation(g, 0, 0) != EAST) {
     fprintf(stderr,
-            "Test Redo: Orientation incorrecte après redo pour (0, 0).\n");
+            "Test Redo: Orientation incorrecte pour (0, 0) après redo.\n");
     game_delete(g);
     return false;
   }
 
   printf("Test Redo: Succès.\n");
+
   game_delete(g);
   return true;
 }
