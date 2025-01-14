@@ -131,14 +131,26 @@ bool test_has_half_edge() {
 }
 
 bool test_print() {
-  game g = game_new_empty_ext(3, 3, false);  // Jeu 3x3 sans wrapping
-  if (!g) return false;
+  game g = game_new_empty_ext(5, 5, false);
 
-  printf("Affichage du jeu :\n");
+  // Ajoutez des pièces pour couvrir toutes les formes et orientations
+  game_set_piece_shape(g, 0, 0, EMPTY);
+  game_set_piece_shape(g, 0, 1, ENDPOINT);
+  game_set_piece_orientation(g, 0, 1, NORTH);
+  game_set_piece_shape(g, 0, 2, SEGMENT);
+  game_set_piece_orientation(g, 0, 2, EAST);
+  game_set_piece_shape(g, 0, 3, CORNER);
+  game_set_piece_orientation(g, 0, 3, SOUTH);
+  game_set_piece_shape(g, 0, 4, TEE);
+  game_set_piece_orientation(g, 0, 4, WEST);
+
+  // Capture de l'affichage de game_print
+  printf("Vérifiez visuellement l'affichage ci-dessous:\n");
   game_print(g);
 
   game_delete(g);
-  return true;
+
+  return true;  // Si aucun crash ou comportement inattendu, le test réussit
 }
 
 bool test_game_default() {
