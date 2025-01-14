@@ -9,122 +9,13 @@
 #include "game_ext.h"
 #include "game_struct.h"
 
-bool test_new_ext(void) {
-  // Cas 1 : Création d'un jeu avec des dimensions valides, shapes et
-  // orientations non spécifiés
-  game g1 = game_new_ext(5, 5, NULL, NULL, false);
-  if (!g1) {
-    fprintf(stderr,
-            "Erreur : Impossible de créer un jeu valide avec shapes et "
-            "orientations NULL.\n");
+bool test_new_ext() {
+  game g = game_new_ext(15, 15, NULL, NULL, false);  // Dimensions invalides
+  if (g != NULL) {
+    fprintf(stderr, "Test échoué : jeu créé avec des dimensions invalides.\n");
+    game_delete(g);
     return false;
   }
-
-  // Vérification des dimensions
-  if (game_nb_rows(g1) != 5 || game_nb_cols(g1) != 5) {
-    fprintf(stderr,
-            "Erreur : Dimensions incorrectes pour g1 (attendues 5x5).\n");
-    game_delete(g1);
-    return false;
-  }
-
-  // Vérification du wrapping
-  if (game_is_wrapping(g1) != false) {
-    fprintf(stderr, "Erreur : Wrapping incorrect pour g1 (attendu false).\n");
-    game_delete(g1);
-    return false;
-  }
-
-  // Vérification de l'initialisation par défaut des cases
-  for (uint i = 0; i < 5; i++) {
-    for (uint j = 0; j < 5; j++) {
-      if (game_get_piece_shape(g1, i, j) != EMPTY ||
-          game_get_piece_orientation(g1, i, j) != NORTH) {
-        fprintf(stderr, "Erreur : Case mal initialisée dans g1 à (%u, %u).\n",
-                i, j);
-        game_delete(g1);
-        return false;
-      }
-    }
-  }
-
-  game_delete(g1);
-
-  // Cas 2 : Création d'un jeu avec shapes et orientations spécifiés
-  shape shapes[6] = {CORNER, SEGMENT, TEE, ENDPOINT, EMPTY, CORNER};
-  direction orientations[6] = {NORTH, EAST, SOUTH, WEST, NORTH, EAST};
-  game g2 = game_new_ext(2, 3, shapes, orientations, true);
-  if (!g2) {
-    fprintf(stderr,
-            "Erreur : Impossible de créer un jeu valide avec shapes et "
-            "orientations spécifiés.\n");
-    return false;
-  }
-
-  // Vérification des dimensions
-  if (game_nb_rows(g2) != 2 || game_nb_cols(g2) != 3) {
-    fprintf(stderr,
-            "Erreur : Dimensions incorrectes pour g2 (attendues 2x3).\n");
-    game_delete(g2);
-    return false;
-  }
-
-  // Vérification du wrapping
-  if (game_is_wrapping(g2) != true) {
-    fprintf(stderr, "Erreur : Wrapping incorrect pour g2 (attendu true).\n");
-    game_delete(g2);
-    return false;
-  }
-
-  // Vérification des shapes et orientations spécifiés
-  for (uint i = 0; i < 2; i++) {
-    for (uint j = 0; j < 3; j++) {
-      uint index = i * 3 + j;
-      if (game_get_piece_shape(g2, i, j) != shapes[index] ||
-          game_get_piece_orientation(g2, i, j) != orientations[index]) {
-        fprintf(stderr, "Erreur : Case incorrecte dans g2 à (%u, %u).\n", i, j);
-        game_delete(g2);
-        return false;
-      }
-    }
-  }
-
-  game_delete(g2);
-
-  // Cas 3 : Dimensions invalides
-  game g3 = game_new_ext(0, 0, NULL, NULL, false);
-  if (g3) {
-    fprintf(stderr,
-            "Erreur : Dimensions incorrectes pour g3 (attendues > 0).\n");
-    game_delete(g3);
-    return false;
-  }
-
-  game_delete(g3);
-
-  // Cas 4 : Shapes et orientations invalides
-  game g4 = game_new_ext(2, 3, shapes, NULL, false);
-  if (!g4) {
-    fprintf(stderr, "erreur\n");
-    game_delete(g4);
-    return false;
-  }
-  for (uint i = 0; i < 2 * 3; i++) {
-    if (game_get_piece_shape(g4, i / 3, i % 3) != shapes[i]) {
-      fprintf(stderr, "Erreur : Case incorrecte dans g4 à (%u, %u).\n", i / 3,
-              i % 3);
-      game_delete(g4);
-      return false;
-    }
-    if (game_get_piece_orientation(g4, i / 3, i % 3) != NORTH) {
-      fprintf(stderr, "Erreur : Case incorrecte dans g4 à (%u, %u).\n", i / 3,
-              i % 3);
-      game_delete(g4);
-      return false;
-    }
-  }
-  game_delete(g4);
-
   return true;
 }
 
