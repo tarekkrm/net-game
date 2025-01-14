@@ -46,6 +46,9 @@ add_test(test_cchafi_print ./game_test_cchafi print)
 add_test(test_cchafi_default_game ./game_test_cchafi game_default )
 add_test(test_cchafi_default_solution ./game_test_cchafi default_solution)
 add_test(test_cchafi_get_ajacent_square ./game_test_cchafi get_ajacent_square)
+add_test(test_cchafi_has_half_edge ./game_test_cchafi has_half_edge)
+
+
 
 add_test(test_v2_new_empty_ext ./game_test_v2 new_empty_ext)
 add_test(test_v2_new_ext ./game_test_v2 new_ext)
