@@ -7,17 +7,21 @@ enable_testing()
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 add_library(game STATIC game.c game_aux.c game_ext.c queue.c
 )
+add_library(queue queue.c)
+
 add_executable(game_text game_text.c)
 add_executable(game_test_tkrayem game_test_tkrayem.c)
 add_executable(game_test_rabdo game_test_rabdo.c)
 add_executable(game_test_cchafi game_test_cchafi.c)
 add_executable(game_test_v2 game_test_v2.c)
+add_executable(test_queue test_queue.c)
 
 target_link_libraries(game_test_cchafi game)
 target_link_libraries(game_test_tkrayem game)
 target_link_libraries(game_test_rabdo game)
 target_link_libraries(game_test_v2 game)
 target_link_libraries(game_text game)
+target_link_libraries(test_queue queue)
 
 add_test(test_tkrayem_dummy ./game_test_tkrayem dummy)
 add_test(test_rabdo_dummy ./game_test_rabdo dummy)
@@ -57,3 +61,14 @@ add_test(test_v2_undo ./game_test_v2 undo)
 add_test(test_v2_nb_rows ./game_test_v2 nb_rows)
 add_test(test_v2_nb_cols ./game_test_v2 nb_cols)
 add_test(test_v2_is_wrapping ./game_test_v2 is_wrapping)    
+
+
+
+add_test(test_queue_new_free ./test_queue new_free)
+add_test(test_queue_push_head ./test_queue push_head)
+add_test(test_queue_pop_head ./test_queue pop_head)
+add_test(test_queue_push_tail ./test_queue push_tail)
+add_test(test_queue_pop_tail ./test_queue pop_tail)
+add_test(test_queue_length ./test_queue length)
+add_test(test_queue_empty ./test_queue empty)
+add_test(test_queue_clear ./test_queue clear)
