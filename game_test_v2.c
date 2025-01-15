@@ -83,7 +83,9 @@ bool test_new_ext(void) {
   return true;
 }
 
-bool test_new_empty_ext() {
+bool test_new_empty_ext(void) {
+  printf("Test new_empty_ext: Début du test.\n");
+
   // Cas 1 : Dimensions valides
   game g = game_new_empty_ext(5, 5, false);
   if (!g) {
@@ -116,6 +118,7 @@ bool test_new_empty_ext() {
   }
   game_delete(g);
 
+  printf("Test new_empty_ext: Succès.\n");
   return true;
 }
 
