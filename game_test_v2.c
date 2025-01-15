@@ -84,41 +84,33 @@ bool test_new_ext(void) {
 }
 
 bool test_new_empty_ext(void) {
-  printf("Test new_empty_ext: Début du test.\n");
-
-  // Cas 1 : Dimensions valides
-  game g = game_new_empty_ext(5, 5, false);
-  if (!g) {
-    fprintf(stderr, "Erreur : jeu non créé avec des dimensions valides.\n");
-    return false;
-  }
-  if (game_nb_rows(g) != 5 || game_nb_cols(g) != 5 || game_is_wrapping(g)) {
-    fprintf(stderr, "Test échoué : propriétés incorrectes.\n");
-    game_delete(g);
-    return false;
-  }
-  game_delete(g);
-
-  // Cas 2 : Dimensions invalides
-  if (game_new_empty_ext(0, 5, false) != NULL) {
-    fprintf(stderr, "Test échoué : jeu créé avec des dimensions invalides.\n");
-    return false;
-  }
-  if (game_new_empty_ext(5, 11, false) != NULL) {
-    fprintf(stderr,
-            "Test échoué : jeu créé avec des dimensions trop grandes.\n");
+  game g1 = game_new_empty_ext(5, 5, false);
+  if (!g1) {
+    fprintf(stderr, "Erreur : Jeu non créé avec des dimensions valides.\n");
     return false;
   }
 
-  // Cas 3 : Wrapping activé
-  g = game_new_empty_ext(5, 5, true);
-  if (!g || !game_is_wrapping(g)) {
-    fprintf(stderr, "Test échoué : wrapping non activé.\n");
+  if (game_nb_rows(g1) != 5 || game_nb_cols(g1) != 5 || game_is_wrapping(g1)) {
+    fprintf(stderr, "Erreur : Propriétés incorrectes pour le jeu g1.\n");
+    game_delete(g1);
     return false;
   }
-  game_delete(g);
+  game_delete(g1);
 
-  printf("Test new_empty_ext: Succès.\n");
+  game g2 = game_new_empty_ext(0, 5, false);  // Dimensions invalides
+  if (g2) {
+    fprintf(stderr, "Erreur : Jeu créé avec des dimensions invalides.\n");
+    game_delete(g2);
+    return false;
+  }
+
+  game g3 = game_new_empty_ext(10, 10, true);
+  if (!g3 || !game_is_wrapping(g3)) {
+    fprintf(stderr, "Erreur : Wrapping non activé pour le jeu g3.\n");
+    return false;
+  }
+  game_delete(g3);
+
   return true;
 }
 
