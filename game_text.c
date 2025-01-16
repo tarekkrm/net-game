@@ -42,8 +42,20 @@ int main(void) {
         printf("> action: play move 'a' into square (%d,%d)\n", i, j);
         game_play_move(g, i, j, -1);
       }
+
+    } else if (c == 'z') {
+      printf("> action: undo the last move\n");
+      game_undo(g);
+
+    } else if (c == 'y') {
+      printf("> action: redo the last move\n");
+      game_redo(g);
+
+    } else {
+      printf("> Unknown command '%c'. Type 'h' for help.\n", c);
     }
   }
+
   if (game_won(g)) {
     game_print(g);
     printf("Congratulation :)\n");
