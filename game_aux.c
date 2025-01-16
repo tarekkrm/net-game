@@ -36,7 +36,7 @@ void game_print(cgame g) {
     for (uint col = 0; col < width; col++) {
       shape s = game_get_piece_shape(g, row, col);
       direction d = game_get_piece_orientation(g, row, col);
-      const char *c;
+      const char* c;
 
       // Correspondance des formes et orientations avec des caractères Unicode
       if (s == EMPTY) {
@@ -63,13 +63,13 @@ void game_print(cgame g) {
         }
       } else if (s == CORNER) {
         if (d == NORTH) {
-          c = "┘";  // Coin vers le bas à droite
+          c = "└";  // Coin vers le bas à droite
         } else if (d == SOUTH) {
-          c = "└";  // Coin vers le bas à gauche
+          c = "┐";  // Coin vers le bas à gauche
         } else if (d == EAST) {
-          c = "┐";  // Coin vers le haut à droite
+          c = "┌";  // Coin vers le haut à droite
         } else if (d == WEST) {
-          c = "┌";  // Coin vers le haut à gauche
+          c = "┘";  // Coin vers le haut à gauche
         } else {
           c = "?";
         }
@@ -103,7 +103,6 @@ void game_print(cgame g) {
   }
   printf("-\n");
 }
-
 
 game game_default(void) {
   game g = game_new_empty();
