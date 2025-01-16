@@ -5,14 +5,12 @@
 #include "game_aux.h"
 
 int main(void) {
-  game g = game_default();  // Initialiser le jeu par défaut
-
+  game g = game_default();
   while (!game_won(g)) {
-    game_print(g);  // Afficher le jeu
+    game_print(g);
     printf("> ? [h for help]\n");
-
     char c;
-    scanf(" %c", &c);  // Lire le caractère d'entrée de l'utilisateur
+    scanf(" %c", &c);
 
     if (c == 'h') {
       printf("> action: help\n");
@@ -25,38 +23,43 @@ int main(void) {
 
     } else if (c == 'r') {
       printf("> action: restart\n");
-      game_shuffle_orientation(g);  // Mélanger les orientations des pièces
+      game_shuffle_orientation(g);
 
     } else if (c == 'q') {
       printf("> action: quit\n");
       printf("What a shame, you gave up :-(\n");
-      game_delete(g);
       return EXIT_SUCCESS;
 
     } else if (c == 'c' || c == 'a') {
       int i, j;
-      if (scanf("%d %d", &i, &j) !=
-          2) {  // Vérifier que les coordonnées sont lues correctement
-        fprintf(stderr, "Invalid input format! Use: c <i> <j> or a <i> <j>\n");
-        continue;
-      }
+      scanf("%d %d", &i, &j);
 
       if (c == 'c') {
         printf("> action: play move 'c' into square (%d,%d)\n", i, j);
-        game_play_move(g, i, j, 1);  // Rotation horaire
+        game_play_move(g, i, j, 1);
 
       } else if (c == 'a') {
         printf("> action: play move 'a' into square (%d,%d)\n", i, j);
-        game_play_move(g, i, j, -1);  // Rotation antihoraire
+        game_play_move(g, i, j, -1);
       }
+
+    } else if (c == 'z') {
+      printf("> action: undo the last move\n");
+      game_undo(g);
+
+    } else if (c == 'y') {
+      printf("> action: redo the last move\n");
+      game_redo(g);
+
     } else {
-      printf("Unknown command '%c'. Type 'h' for help.\n", c);
+      printf("> Unknown command '%c'. Type 'h' for help.\n", c);
     }
   }
 
-  // Si le jeu est gagné
-  game_print(g);
-  printf("Congratulation :)\n");
+  if (game_won(g)) {
+    game_print(g);
+    printf("Congratulation :)\n");
+  }
   game_delete(g);
   return EXIT_SUCCESS;
 }
