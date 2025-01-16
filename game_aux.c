@@ -63,28 +63,30 @@ void game_print(cgame g) {
         }
       } else if (s == CORNER) {
         if (d == NORTH) {
-          c = 'L';  // Exemple: coin nord
+          c = '┘';  // Coin vers le bas à droite
         } else if (d == SOUTH) {
-          c = 'J';  // Exemple: coin sud
+          c = '└';  // Coin vers le bas à gauche
         } else if (d == EAST) {
-          c = 'r';  // Exemple: coin est
+          c = '┐';  // Coin vers le haut à droite
         } else if (d == WEST) {
-          c = 'l';  // Exemple: coin ouest
+          c = '┌';  // Coin vers le haut à gauche
         } else {
           c = '?';
         }
       } else if (s == TEE) {
         if (d == NORTH) {
-          c = 'T';  // Exemple: té vers le haut
+          c = '┴';  // Té vers le haut
         } else if (d == SOUTH) {
-          c = 'Y';  // Exemple: té vers le bas
+          c = '┬';  // Té vers le bas
         } else if (d == EAST) {
-          c = 'G';  // Exemple: té vers la droite
+          c = '├';  // Té vers la gauche
         } else if (d == WEST) {
-          c = 'F';  // Exemple: té vers la gauche
+          c = '┤';  // Té vers la droite
         } else {
           c = '?';
         }
+      } else if (s == CROSS) {
+        c = '┼';  // Croisement
       } else {
         c = '?';  // Cas par défaut pour des formes inconnues
       }
