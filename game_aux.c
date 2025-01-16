@@ -36,62 +36,62 @@ void game_print(cgame g) {
     for (uint col = 0; col < width; col++) {
       shape s = game_get_piece_shape(g, row, col);
       direction d = game_get_piece_orientation(g, row, col);
-      char c;
+      const char *c;
 
-      // Correspondance des formes et orientations avec des caractères ASCII
+      // Correspondance des formes et orientations avec des caractères Unicode
       if (s == EMPTY) {
-        c = '.';  // Case vide
+        c = ".";  // Case vide
       } else if (s == ENDPOINT) {
         if (d == NORTH) {
-          c = '^';
+          c = "^";
         } else if (d == SOUTH) {
-          c = 'v';
+          c = "v";
         } else if (d == EAST) {
-          c = '>';
+          c = ">";
         } else if (d == WEST) {
-          c = '<';
+          c = "<";
         } else {
-          c = '?';
+          c = "?";
         }
       } else if (s == SEGMENT) {
         if (d == NORTH || d == SOUTH) {
-          c = '|';
+          c = "|";
         } else if (d == EAST || d == WEST) {
-          c = '-';
+          c = "-";
         } else {
-          c = '?';
+          c = "?";
         }
       } else if (s == CORNER) {
         if (d == NORTH) {
-          c = '┘';  // Coin vers le bas à droite
+          c = "┘";  // Coin vers le bas à droite
         } else if (d == SOUTH) {
-          c = '└';  // Coin vers le bas à gauche
+          c = "└";  // Coin vers le bas à gauche
         } else if (d == EAST) {
-          c = '┐';  // Coin vers le haut à droite
+          c = "┐";  // Coin vers le haut à droite
         } else if (d == WEST) {
-          c = '┌';  // Coin vers le haut à gauche
+          c = "┌";  // Coin vers le haut à gauche
         } else {
-          c = '?';
+          c = "?";
         }
       } else if (s == TEE) {
         if (d == NORTH) {
-          c = '┴';  // Té vers le haut
+          c = "┴";  // Té vers le haut
         } else if (d == SOUTH) {
-          c = '┬';  // Té vers le bas
+          c = "┬";  // Té vers le bas
         } else if (d == EAST) {
-          c = '├';  // Té vers la gauche
+          c = "├";  // Té vers la gauche
         } else if (d == WEST) {
-          c = '┤';  // Té vers la droite
+          c = "┤";  // Té vers la droite
         } else {
-          c = '?';
+          c = "?";
         }
       } else if (s == CROSS) {
-        c = '┼';  // Croisement
+        c = "┼";  // Croisement
       } else {
-        c = '?';  // Cas par défaut pour des formes inconnues
+        c = "?";  // Cas par défaut pour des formes inconnues
       }
 
-      printf("%c ", c);  // Affiche la pièce
+      printf("%s ", c);  // Affiche la pièce
     }
     printf("|\n");
   }
@@ -103,6 +103,7 @@ void game_print(cgame g) {
   }
   printf("-\n");
 }
+
 
 game game_default(void) {
   game g = game_new_empty();
