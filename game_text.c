@@ -20,6 +20,8 @@ int main(void) {
           "- press 'a <i> <j>' to rotate piece anti-clockwise in square "
           "(i,j)\n");
       printf("- press 'r' to shuffle game\n");
+      printf("- press 'z' to undo the last move\n");
+      printf("- press 'y' to redo the last undone move\n");
       printf("- press 'q' to quit\n");
 
     } else if (c == 'r') {

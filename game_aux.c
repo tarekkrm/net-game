@@ -17,8 +17,8 @@ void game_print(cgame g) {
     exit(EXIT_FAILURE);
   }
 
-  uint height = g->nb_cols;
-  uint width = g->nb_rows;
+  uint height = g->nb_rows;
+  uint width = g->nb_cols;
 
   // Affichage des indices de colonnes
   printf("   ");
