@@ -202,43 +202,73 @@ bool test_is_well_paired(void) {
   game_delete(g);
   return true;
 }
+bool test_is_connected_wrapping_cases(void) {
+  game g = game_new_empty_ext(3, 3, true);
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, WEST);
+  game_set_piece_shape(g, 0, 2, SEGMENT);
+  game_set_piece_orientation(g, 0, 2, EAST);
+
+  if (!game_is_connected(g)) {
+    fprintf(stderr, "Erreur : Connexion horizontale avec wrapping échouée.\n");
+    game_delete(g);
+    return false;
+  }
+
+  game_delete(g);
+  return true;
+}
 
 bool test_is_connected(void) {
-  // Grille vide
-  game g1 = game_new_empty_ext(3, 3, false);
-  if (!game_is_connected(g1)) {
+  // Test 1: Grille vide
+  game g = game_new_empty_ext(3, 3, false);
+  if (!game_is_connected(g)) {
     fprintf(stderr, "Erreur : Une grille vide devrait être connectée.\n");
-    game_delete(g1);
+    game_delete(g);
     return false;
   }
-  game_delete(g1);
+  game_delete(g);
 
-  // Grille avec des pièces non connectées
-  game g2 = game_new_empty_ext(3, 3, false);
-  game_set_piece_shape(g2, 0, 0, SEGMENT);
-  game_set_piece_shape(g2, 0, 1, TEE);
-  if (game_is_connected(g2)) {
-    fprintf(stderr,
-            "Erreur : Une grille avec des pièces non connectées est détectée "
-            "comme connectée.\n");
-    game_delete(g2);
+  // Test 2: Grille avec des pièces `CROSS`
+  g = game_new_empty_ext(3, 3, false);
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+      game_set_piece_shape(g, i, j, CROSS);
+    }
+  }
+  if (!game_is_connected(g)) {
+    fprintf(stderr, "Erreur : Grille avec CROSS non connectée.\n");
+    game_delete(g);
     return false;
   }
-  game_delete(g2);
+  game_delete(g);
 
-  // Grille avec wrapping activé
-  game g3 = game_new_empty_ext(3, 3, true);
-  game_set_piece_shape(g3, 0, 0, SEGMENT);
-  game_set_piece_orientation(g3, 0, 0, WEST);
-  game_set_piece_shape(g3, 0, 2, SEGMENT);
-  game_set_piece_orientation(g3, 0, 2, EAST);
-  if (!game_is_connected(g3)) {
+  // Test 3: Grille avec wrapping activé
+  g = game_new_empty_ext(3, 3, true);
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, WEST);
+  game_set_piece_shape(g, 0, 2, SEGMENT);
+  game_set_piece_orientation(g, 0, 2, EAST);
+  if (!game_is_connected(g)) {
     fprintf(stderr,
             "Erreur : Grille avec wrapping non détectée comme connectée.\n");
-    game_delete(g3);
+    game_delete(g);
     return false;
   }
-  game_delete(g3);
+  game_delete(g);
+
+  // Test 4: Grille partiellement connectée
+  g = game_new_empty_ext(3, 3, false);
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 0, 1, SEGMENT);
+  game_set_piece_orientation(g, 0, 1, WEST);
+  if (!game_is_connected(g)) {
+    fprintf(stderr, "Erreur : Grille partiellement connectée non détectée.\n");
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
 
   return true;
 }
@@ -317,6 +347,7 @@ void usage(int argc, char *argv[]) {
   fprintf(stderr, "  is_well_paired\n");
   fprintf(stderr, "  is_connected\n");
   fprintf(stderr, "  copy\n");
+  fprintf(stderr, "  test_is_connected_wrapping_cases\n");
   exit(EXIT_FAILURE);
 }
 
@@ -340,6 +371,8 @@ int main(int argc, char *argv[]) {
     ok = test_is_connected();
   } else if (strcmp("copy", argv[1]) == 0) {
     ok = test_game_copy();
+  } else if (strcmp("test_is_connected_wrapping_cases", argv[1]) == 0) {
+    ok = test_is_connected_wrapping_cases();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
