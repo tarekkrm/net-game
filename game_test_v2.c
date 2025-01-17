@@ -229,37 +229,36 @@ bool test_undo(void) {
     fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
     return false;
   }
-  printf("Test Undo: Jeu 3x3 créé avec succès.\n");
 
   // Effectuer des mouvements
-  game_play_move(g, 0, 0, 1);  // Rotation de 90° (orientation EAST)
-  printf("Avant undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
-  game_play_move(g, 0, 1, 2);  // Rotation de 180° (orientation SOUTH)
-  printf("Avant undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
+  game_play_move(g, 0, 0, 1);  // EAST
+  game_play_move(g, 0, 1, 2);  // SOUTH
 
-  // Annuler le dernier mouvement
+  // Vérifier les orientations après les mouvements
+  if (game_get_piece_orientation(g, 0, 0) != EAST ||
+      game_get_piece_orientation(g, 0, 1) != SOUTH) {
+    fprintf(stderr,
+            "Test Undo: Orientation incorrecte après les mouvements.\n");
+    game_delete(g);
+    return false;
+  }
+
+  // Annuler les mouvements
   game_undo(g);
   if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-    fprintf(stderr,
-            "Test Undo: Orientation incorrecte après undo pour (0, 1).\n");
+    fprintf(stderr, "Test Undo: Orientation incorrecte après undo.\n");
     game_delete(g);
     return false;
   }
-  printf("Après undo : orientation (0, 1) = %d\n",
-         game_get_piece_orientation(g, 0, 1));
 
-  // Annuler le mouvement précédent
   game_undo(g);
   if (game_get_piece_orientation(g, 0, 0) != NORTH) {
-    fprintf(stderr,
-            "Test Undo: Orientation incorrecte après undo pour (0, 0).\n");
+    fprintf(
+        stderr,
+        "Test Undo: Orientation incorrecte après undo du premier mouvement.\n");
     game_delete(g);
     return false;
   }
-  printf("Après undo : orientation (0, 0) = %d\n",
-         game_get_piece_orientation(g, 0, 0));
 
   printf("Test Undo: Succès.\n");
   game_delete(g);
