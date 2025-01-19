@@ -157,8 +157,14 @@ void game_undo(game g) {
 
   if (!previous_shapes || !previous_orientations) {
     fprintf(stderr, "Erreur : état invalide dans undo_stack.\n");
-    free(previous_shapes);
-    free(previous_orientations);
+
+    // Libérer les mémoires inutilisées pour éviter les fuites
+    free(current_shapes);
+    free(current_orientations);
+
+    if (previous_shapes) free(previous_shapes);
+    if (previous_orientations) free(previous_orientations);
+
     return;
   }
 
@@ -168,7 +174,7 @@ void game_undo(game g) {
     g->orientations[i] = previous_orientations[i];
   }
 
-  // Libérer les anciens états
+  // Libérer les anciens états (de undo_stack)
   free(previous_shapes);
   free(previous_orientations);
 }
