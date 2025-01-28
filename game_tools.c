@@ -45,4 +45,29 @@ game game_load(char* filename) {
     
  }
 
-void game_save(cgame g, char* filename) {}
+
+
+
+void game_save(cgame g, char* filename) {
+    if (g == NULL || filename == NULL) {
+        fprintf(stderr, "Invalid parameter!\n");
+        exit(EXIT_FAILURE);
+    }
+    FILE* f = fopen(filename, ”w”);
+    if (f == NULL) {
+        fprintf(stderr, "File can't open!\n");
+        exit(EXIT_FAILURE);
+    }
+    uint nb_rows = game_nb_rows(g);
+    uint nb_cols = game_nb_cols(g);
+    fprintf(f, "%d %d %d\n", g->nb_rows, g->nb_cols, g->wrapping);
+    for( uint i = 0; i < nb_cols; i++) {
+        for (uint j = 0; j < nb_rows; i++) {
+                fprintf(f, "%c%c", g->);
+
+        }
+        fprintf(f, "\n");
+    }
+
+    closef(f);
+}
