@@ -221,46 +221,57 @@ bool test_is_wrapping(void) {
 }
 
 bool test_undo(void) {
-  printf("Test Undo: Début du test.\n");
+  printf("Début du test : test_game_undo_exact\n");
 
-  // Créer un jeu 3x3
+  // Créer un jeu vide 3x3 sans wrapping
   game g = game_new_empty_ext(3, 3, false);
   if (!g) {
-    fprintf(stderr, "Test Undo: Impossible de créer le jeu.\n");
+    fprintf(stderr, "Test échoué : impossible de créer le jeu.\n");
     return false;
   }
 
-  // Effectuer des mouvements
-  game_play_move(g, 0, 0, 1);  // EAST
-  game_play_move(g, 0, 1, 2);  // SOUTH
+  // Initialisation des pièces dans le jeu
+  game_set_piece_shape(g, 0, 0, SEGMENT);
+  game_set_piece_orientation(g, 0, 0, NORTH);
 
-  // Vérifier les orientations après les mouvements
-  if (game_get_piece_orientation(g, 0, 0) != EAST ||
-      game_get_piece_orientation(g, 0, 1) != SOUTH) {
-    fprintf(stderr,
-            "Test Undo: Orientation incorrecte après les mouvements.\n");
-    game_delete(g);
-    return false;
-  }
+  game_set_piece_shape(g, 1, 1, CORNER);
+  game_set_piece_orientation(g, 1, 1, SOUTH);
 
-  // Annuler les mouvements
+  // Sauvegarder l'état initial et effectuer des mouvements
+  game_play_move(g, 0, 0, 1);  // Rotation de (0,0) vers EAST
+  game_play_move(g, 1, 1, 2);  // Rotation de (1,1) vers NORTH
+
+  // Undo du dernier mouvement
   game_undo(g);
-  if (game_get_piece_orientation(g, 0, 1) != NORTH) {
-    fprintf(stderr, "Test Undo: Orientation incorrecte après undo.\n");
-    game_delete(g);
-    return false;
-  }
 
-  game_undo(g);
-  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+  // Vérification après undo
+  if (game_get_piece_orientation(g, 1, 1) != SOUTH) {
     fprintf(
         stderr,
-        "Test Undo: Orientation incorrecte après undo du premier mouvement.\n");
+        "Test échoué : undo n'a pas restauré l'état précédent pour (1,1).\n");
     game_delete(g);
     return false;
   }
 
-  printf("Test Undo: Succès.\n");
+  // Undo encore
+  game_undo(g);
+
+  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+    fprintf(stderr,
+            "Test échoué : undo n'a pas restauré l'état initial pour (0,0).\n");
+    game_delete(g);
+    return false;
+  }
+
+  // Vérifier qu'aucun undo supplémentaire n'est possible
+  game_undo(g);  // Cet appel ne doit rien changer
+  if (game_get_piece_orientation(g, 0, 0) != NORTH) {
+    fprintf(stderr, "Test échoué : undo vide a modifié l'état.\n");
+    game_delete(g);
+    return false;
+  }
+
+  printf("Test réussi : game_undo fonctionne correctement.\n");
   game_delete(g);
   return true;
 }

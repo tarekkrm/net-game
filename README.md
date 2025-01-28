@@ -141,7 +141,7 @@ int* copyArray(int size, int * array)
   return newarray;
 }
 ```
-##Autors 
+## Autors 
 Chafi Chihab 
 Rani Abdo 
 Tarek Krayem
