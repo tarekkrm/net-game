@@ -8,42 +8,87 @@
 #include "game_ext.h"
 #include "game_struct.h"
 
-game game_load(char* filename) {
-    if(filename == NULL){
-        return (EXIT_FAILURE);
+// Convertir un caractère en shape
+shape char_to_shape(char c) {
+    switch (c) {
+        case 'E': return EMPTY;
+        case 'N': return ENDPOINT;
+        case 'S': return SEGMENT;
+        case 'C': return CORNER;
+        case 'T': return TEE;
+        case 'X': return CROSS;
+        default:
+            fprintf(stderr, "Erreur : Shape invalide '%c' dans game_load()\n", c);
+            exit(EXIT_FAILURE);
     }
-    game g = game_new_empty();
-    if (g == NULL)
-    {
-        return (EXIT_FAILURE);
+}
+
+// Convertir un caractère en direction
+direction char_to_orientation(char c) {
+    switch (c) {
+        case 'N': return NORTH;
+        case 'E': return EAST;
+        case 'S': return SOUTH;
+        case 'W': return WEST;
+        default:
+            fprintf(stderr, "Erreur : Orientation invalide '%c' dans game_load()\n", c);
+            exit(EXIT_FAILURE);
     }
-    FILE* f = fopen("default.txt","r");
-    if (f == NULL)
-    {
-        return (EXIT_FAILURE);
+}
+
+// Fonction pour charger un jeu depuis un fichier
+game game_load(const char* filename) {
+    if (filename == NULL) {
+        fprintf(stderr, "Erreur : Nom de fichier invalide.\n");
+        exit(EXIT_FAILURE);
     }
-    
-    fscanf(f,"%u %u %d\n" , g->nb_rows,g->nb_cols,g->wrapping);
-    for (uint i = 0; i < g->nb_cols-1; i++)
-    {
-        for (uint j = 0; j < g->nb_rows ; j++)
-        {
-            char shape;
-            char orientation;
-            fcanf(f,"%c%c", shape ,orientation);
-            if (shape == 'E')
-            {
-                game_set_piece_shape(g,i,j,EMPTY);
+
+    FILE* f = fopen(filename, "r");
+    if (f == NULL) {
+        fprintf(stderr, "Erreur : Impossible d'ouvrir le fichier %s.\n", filename);
+        exit(EXIT_FAILURE);
+    }
+
+    uint nb_rows, nb_cols;
+    int wrapping;
+
+    // Lire les dimensions et le wrapping
+    if (fscanf(f, "%u %u %d\n", &nb_rows, &nb_cols, &wrapping) != 3) {
+        fprintf(stderr, "Erreur : Format de fichier invalide dans game_load().\n");
+        fclose(f);
+        exit(EXIT_FAILURE);
+    }
+
+    // Créer un nouveau jeu avec les dimensions lues
+    game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
+    if (g == NULL) {
+        fprintf(stderr, "Erreur : Impossible de créer le jeu.\n");
+        fclose(f);
+        exit(EXIT_FAILURE);
+    }
+
+    // Lire les pièces une par une
+    for (uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            char shape_char, orientation_char;
+
+            // Lire une paire de caractères
+            if (fscanf(f, " %c%c", &shape_char, &orientation_char) != 2) {
+                fprintf(stderr, "Erreur : Données manquantes ou corrompues dans le fichier.\n");
+                game_delete(g);
+                fclose(f);
+                exit(EXIT_FAILURE);
             }
-            
-            fcanf(f,"");
+
+            // Affecter les valeurs au jeu
+            game_set_piece_shape(g, i, j, char_to_shape(shape_char));
+            game_set_piece_orientation(g, i, j, char_to_orientation(orientation_char));
         }
-        fscanf(f,"\n");
-        
     }
-    
-    
- }
+
+    fclose(f);
+    return g;
+}
 
 char shape_to_char(shape s){
     switch (s) {
