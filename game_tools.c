@@ -45,29 +45,68 @@ game game_load(char* filename) {
     
  }
 
+char shape_to_char(shape s){
+    switch (s) {
+        case EMPTY:
+            return 'E';
+        case ENDPOINT:
+            return 'N';
+        case SEGMENT:
+            return 'S';
+        case CORNER:
+            return 'C';
+        case TEE:
+            return 'T';
+        case CROSS:
+            return 'X';
+        default:
+            exit(EXIT_FAILURE);
+    }
+ }
 
-
+char direction_to_char(direction d){ 
+    switch (d) {
+        case NORTH:
+            return 'N';
+        case EAST:
+            return 'E';
+        case SOUTH:
+            return 'S';
+        case WEST:
+            return 'W';
+        default:
+            exit(EXIT_FAILURE);
+    }
+}
 
 void game_save(cgame g, char* filename) {
     if (g == NULL || filename == NULL) {
         fprintf(stderr, "Invalid parameter!\n");
         exit(EXIT_FAILURE);
     }
-    FILE* f = fopen(filename, ”w”);
+
+    FILE* f = fopen(filename, "w");
     if (f == NULL) {
-        fprintf(stderr, "File can't open!\n");
+        fprintf(stderr, "File can't be opened!\n");
         exit(EXIT_FAILURE);
     }
+
+    // Get the number of rows and columns in the game grid
     uint nb_rows = game_nb_rows(g);
     uint nb_cols = game_nb_cols(g);
-    fprintf(f, "%d %d %d\n", g->nb_rows, g->nb_cols, g->wrapping);
-    for( uint i = 0; i < nb_cols; i++) {
-        for (uint j = 0; j < nb_rows; i++) {
-                fprintf(f, "%c%c", g->);
 
+    // Write the grid dimensions and wrapping mode to the file
+    fprintf(f, "%u %u %d\n", nb_rows, nb_cols, game_is_wrapping(g));
+
+    // Iterate through the grid and write the shape and orientation of each piece
+    for( uint i = 0; i < nb_rows; i++) {
+        for (uint j = 0; j < nb_cols; j++) {
+            shape s = game_get_piece_shape(g, i, j);
+            direction d = game_get_piece_orientation(g, i, j);
+            fprintf(f, "%c%c ", shape_to_char(s), direction_to_char(d)); // Print as characters
         }
         fprintf(f, "\n");
     }
 
-    closef(f);
+    fclose(f);
 }
