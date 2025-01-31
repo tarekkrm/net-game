@@ -4,9 +4,22 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_tools.h"
 
-int main(void) {
-  game g = game_default();
+int main(int argc, char *argv[]) {
+  game g;
+
+  if (argc == 2) {
+      g = game_load(argv[1]);
+      if (g == NULL) {
+          fprintf(stderr, "Unable to load game from file '%s'.\n", argv[1]);
+          return EXIT_FAILURE;
+      }
+      printf("Game loaded from file: %s\n", argv[1]);
+  } else {
+      g = game_default();
+  }
+  
   while (!game_won(g)) {
     game_print(g);
     printf("> ? [h for help]\n");
@@ -22,6 +35,7 @@ int main(void) {
       printf("- press 'r' to shuffle game\n");
       printf("- press 'z' to undo the last move\n");
       printf("- press 'y' to redo the last move\n");
+      printf("- press 's <filename>' to save the game state to <filename>\n");
       printf("- press 'q' to quit\n");
 
     } else if (c == 'r') {
@@ -54,6 +68,12 @@ int main(void) {
       printf("> action: redo the last move\n");
       game_redo(g);
 
+    } else if (c == 's') {
+      char filename[256];
+      scanf("%s", filename);
+      game_save(g, filename);
+      printf("> action: game saved to file '%s'\n", filename);
+
     } else {
       printf("> Unknown command '%c'. Type 'h' for help.\n", c);
     }
@@ -63,6 +83,7 @@ int main(void) {
     game_print(g);
     printf("Congratulation :)\n");
   }
+
   game_delete(g);
   return EXIT_SUCCESS;
 }
