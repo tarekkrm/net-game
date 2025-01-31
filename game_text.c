@@ -10,16 +10,16 @@ int main(int argc, char *argv[]) {
   game g;
 
   if (argc == 2) {
-      g = game_load(argv[1]);
-      if (g == NULL) {
-          fprintf(stderr, "Unable to load game from file '%s'.\n", argv[1]);
-          return EXIT_FAILURE;
-      }
-      printf("Game loaded from file: %s\n", argv[1]);
+    g = game_load(argv[1]);
+    if (g == NULL) {
+      fprintf(stderr, "Unable to load game from file '%s'.\n", argv[1]);
+      return EXIT_FAILURE;
+    }
+    printf("Game loaded from file: %s\n", argv[1]);
   } else {
-      g = game_default();
+    g = game_default();
   }
-  
+
   while (!game_won(g)) {
     game_print(g);
     printf("> ? [h for help]\n");
