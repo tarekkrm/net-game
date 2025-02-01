@@ -72,3 +72,8 @@ add_test(test_queue_pop_tail ./test_queue pop_tail)
 add_test(test_queue_length ./test_queue length)
 add_test(test_queue_empty ./test_queue empty)
 add_test(test_queue_clear ./test_queue clear)
+
+# Copier les fichiers de jeu dans le dossier de build
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/default.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/default.sol DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
