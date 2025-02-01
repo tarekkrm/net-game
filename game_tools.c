@@ -43,7 +43,7 @@ direction char_to_orientation(char c) {
     default:
       fprintf(stderr, "Erreur : Orientation invalide '%c' dans game_load()\n",
               c);
-      exit(EXIT_FAILURE);
+      return NORTH;
   }
 }
 
@@ -71,7 +71,7 @@ game game_load(char* filename) {
   }
 
   // Créer un nouveau jeu avec les dimensions lues
-  game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, wrapping);
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   if (g == NULL) {
     fprintf(stderr, "Erreur : Impossible de créer le jeu.\n");
     fclose(f);
@@ -103,6 +103,7 @@ game game_load(char* filename) {
   return g;
 }
 
+// Convert shape to character
 char shape_to_char(shape s) {
   switch (s) {
     case EMPTY:
@@ -118,10 +119,12 @@ char shape_to_char(shape s) {
     case CROSS:
       return 'X';
     default:
-      exit(EXIT_FAILURE);
+      fprintf(stderr, "Error: Unknown shape in shape_to_char().\n");
+      return '?';
   }
 }
 
+// Convert direction to character
 char direction_to_char(direction d) {
   switch (d) {
     case NORTH:
@@ -133,7 +136,8 @@ char direction_to_char(direction d) {
     case WEST:
       return 'W';
     default:
-      exit(EXIT_FAILURE);
+      fprintf(stderr, "Error: Unknown direction in direction_to_char().\n");
+      return '?';
   }
 }
 
@@ -154,15 +158,22 @@ void game_save(cgame g, char* filename) {
   uint nb_cols = game_nb_cols(g);
 
   // Write the grid dimensions and wrapping mode to the file
-  fprintf(f, "%u %u %d\n", nb_rows, nb_cols, game_is_wrapping(g));
+  if (fprintf(f, "%u %u %d\n", nb_rows, nb_cols, game_is_wrapping(g)) < 0) {
+    fprintf(stderr, "Error writing to file %s.\n", filename);
+    fclose(f);
+    return;
+  }
 
   // Iterate through the grid and write the shape and orientation of each piece
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
       shape s = game_get_piece_shape(g, i, j);
       direction d = game_get_piece_orientation(g, i, j);
-      fprintf(f, "%c%c ", shape_to_char(s),
-              direction_to_char(d));  // Print as characters
+      if (fprintf(f, "%c%c ", shape_to_char(s), direction_to_char(d)) < 0) {
+        fprintf(stderr, "Error writing game data to %s.\n", filename);
+        fclose(f);
+        return;
+      }  // Print as characters
     }
     fprintf(f, "\n");
   }
