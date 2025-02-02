@@ -48,7 +48,9 @@ int main(int argc, char *argv[]) {
     if (strcmp(command, "h") == 0) {
       printf("> action: help\n");
       printf("- press 'c <i> <j>' to rotate piece clockwise in square (i,j)\n");
-      printf("- press 'a <i> <j>' to rotate piece counterclockwise in square (i,j)\n");
+      printf(
+          "- press 'a <i> <j>' to rotate piece counterclockwise in square "
+          "(i,j)\n");
       printf("- press 'r' to shuffle game\n");
       printf("- press 'z' to undo the last move\n");
       printf("- press 'y' to redo the last move\n");
