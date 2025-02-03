@@ -7,6 +7,7 @@
 
 #include "game_aux.h"
 #include "game_struct.h"
+#include "queue.h"
 
 game game_new_empty(void) {
   // Allocation de la structure principale

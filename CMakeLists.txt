@@ -25,6 +25,8 @@ target_link_libraries(game_test_v2 game)
 target_link_libraries(game_text game)
 target_link_libraries(test_queue queue)
 target_link_libraries(game_test_tools game)  
+target_link_libraries(game queue)  
+
 
 
 add_test(test_tkrayem_dummy ./game_test_tkrayem dummy)
