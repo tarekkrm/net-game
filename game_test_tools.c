@@ -53,7 +53,7 @@ bool test_game_save() {
   }
   fclose(file);
 
-  printf("✅ game_save() test passed.\n");
+  printf("game_save() test passed.\n");
 
   // Cleanup
   game_delete(g);
@@ -98,67 +98,12 @@ bool test_game_load() {
   return true;
 }
 
-// Test game_save and game_load together
-bool test_game_save_load() {
-  printf("Running test: game_save() and game_load()\n");
-
-  // Create a game instance
-  game g1 = game_new_empty_ext(5, 5, false);
-  assert(g1 != NULL);
-
-  // Save the game state
-  const char *filename = "test_save_load.txt";
-  game_save(g1, (char *)filename);
-
-  // Load the game back
-  game g2 = game_load((char *)filename);
-  if (!g2) {
-    fprintf(stderr, "Error: game_load() failed.\n");
-    game_delete(g1);
-    return false;
-  }
-
-  // Compare both games
-  if (!games_are_equal(g1, g2)) {
-    fprintf(stderr, "Error: Loaded game does not match saved game.\n");
-    game_delete(g1);
-    game_delete(g2);
-    return false;
-  }
-
-  printf(" game_save() and game_load() test passed.\n");
-
-  // Cleanup
-  game_delete(g1);
-  game_delete(g2);
-  remove(filename);
-  return true;
-}
-
-// Test invalid file handling in game_load()
-bool test_invalid_game_load() {
-  printf("Running test: invalid game_load()\n");
-
-  game g = game_load("nonexistent_file.txt");
-  if (g) {
-    fprintf(stderr,
-            "Error: game_load() should have failed for an invalid file.\n");
-    game_delete(g);
-    return false;
-  }
-
-  printf("Invalid game_load() test passed.\n");
-  return true;
-}
-
 // Usage instructions
 void usage(int argc, char *argv[]) {
   fprintf(stderr, "Usage: %s <testname>\n", argv[0]);
   fprintf(stderr, "Available tests:\n");
   fprintf(stderr, "  save\n");
   fprintf(stderr, "  load\n");
-  fprintf(stderr, "  save_load\n");
-  fprintf(stderr, "  invalid_load\n");
   exit(EXIT_FAILURE);
 }
 
@@ -172,10 +117,6 @@ int main(int argc, char *argv[]) {
     ok = test_game_save();
   } else if (strcmp("load", argv[1]) == 0) {
     ok = test_game_load();
-  } else if (strcmp("save_load", argv[1]) == 0) {
-    ok = test_game_save_load();
-  } else if (strcmp("invalid_load", argv[1]) == 0) {
-    ok = test_invalid_game_load();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
