@@ -1,8 +1,10 @@
 #include "game_tools.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "add_edge.c"
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
@@ -179,26 +181,4 @@ void game_save(cgame g, char* filename) {
   }
 
   fclose(f);
-}
-
-static bool _add_edge(game g, uint i, uint j, direction d) {
-  assert(g);
-  assert(i < game_nb_rows(g));
-  assert(j < game_nb_cols(g));
-  assert(d < NB_DIRS);
-
-  uint nexti, nextj;
-  bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
-  if (!next) return false;
-
-  // check if the two half-edges are free
-  bool he = game_has_half_edge(g, i, j, d);
-  if (he) return false;
-  bool next_he = game_has_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
-  if (next_he) return false;
-
-  _add_half_edge(g, i, j, d);
-  _add_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
-
-  return true;
 }
