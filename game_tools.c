@@ -35,7 +35,7 @@ static uint _encode_shape(shape s, direction o) { return _code[s][o]; }
 /* ************************************************************************** */
 
 /** decode an integer code into a shape and an orientation */
-static bool _decode_shape(uint code, shape *s, direction *o) {
+static bool _decode_shape(uint code, shape* s, direction* o) {
   assert(code >= 0 && code < 16);
   assert(s);
   assert(o);
@@ -115,14 +115,6 @@ static bool _add_edge(game g, uint i, uint j, direction d) {
 }
 
 /* ************************************************************************** */
-
-
-
-
-
-
-
-
 
 // Convertir un caractère en shape
 shape char_to_shape(char c) {
