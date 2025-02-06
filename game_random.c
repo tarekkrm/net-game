@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include "game_aux.h"
 #include <time.h>
 #include "game.h"
 #include "game_tools.h"
@@ -32,8 +33,9 @@ int main(int argc, char *argv[]) {
         game_shuffle_orientation(g);
     }
 
+    printf("nb_rows=%u nb_cols=%u wrapping=%d\nnb_empty=%u nb_extra=%u shuffle=%d\n", nb_rows, nb_cols, wrapping, nb_empty, nb_extra, shuffle);
     game_print(g);
-
+ 
     if (argc == 8) {
         game_save(g, argv[7]);
         printf("Jeu enregistré dans %s\n", argv[7]);
