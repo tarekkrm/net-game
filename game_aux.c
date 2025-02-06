@@ -40,7 +40,7 @@ void game_print(cgame g) {
 
       // Correspondance des formes et orientations avec des caractères Unicode
       if (s == EMPTY) {
-        c = ".";  // Case vide
+        c = " ";  // Case vide
       } else if (s == ENDPOINT) {
         if (d == NORTH) {
           c = "^";
