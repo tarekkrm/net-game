@@ -298,7 +298,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     return NULL;
   }
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
-  if (g = NULL) {
+  if (g == NULL) {
     fprintf(stderr, "impossible to create the game.\n");
     return NULL;
   }
@@ -311,7 +311,6 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   game_set_piece_shape(g, i, j + 1, SEGMENT);
   game_set_piece_orientation(g, i, j + 1, WEST);
 
-  uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
   uint pieces_count = 2;  // Nous avons déjà placé 2 pièces
   while (pieces_count < (nb_rows * nb_cols - nb_empty)) {
     // Sélectionner une pièce existante au hasard
@@ -322,7 +321,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
       continue;  // Ignorer les cases vides
 
     // Sélectionner une direction aléatoire
-    uint d = rand() % NB_DIRS;
+    uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
     uint next_x, next_y;
     if (game_get_ajacent_square(g, x, y, d, &next_x, &next_y) &&
         game_get_piece_shape(g, next_x, next_y) == EMPTY) {
