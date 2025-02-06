@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -287,4 +288,47 @@ void game_save(cgame g, char* filename) {
   }
 
   fclose(f);
+}
+
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
+                 uint nb_extra) {
+  if (nb_cols * nb_rows < 2 || nb_empty > (nb_cols * nb_rows - 2) ||
+      nb_extra > nb_empty) {
+    fprintf(stderr, "invalid arguments!\n");
+    return NULL;
+  }
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  if (g = NULL) {
+    fprintf(stderr, "impossible to create the game.\n");
+    return NULL;
+  }
+  srand(time(NULL));
+
+  uint i = (((double)rand() * nb_rows) / RAND_MAX);
+  uint j = (((double)rand() * nb_cols) / RAND_MAX);
+  game_set_piece_shape(g, i, j, SEGMENT);
+  game_set_piece_orientation(g, i, j, EAST);
+  game_set_piece_shape(g, i, j + 1, SEGMENT);
+  game_set_piece_orientation(g, i, j + 1, WEST);
+
+  uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
+  uint pieces_count = 2;  // Nous avons déjà placé 2 pièces
+  while (pieces_count < (nb_rows * nb_cols - nb_empty)) {
+    // Sélectionner une pièce existante au hasard
+    uint x = rand() % nb_rows;
+    uint y = rand() % nb_cols;
+
+    if (game_get_piece_shape(g, x, y) == EMPTY)
+      continue;  // Ignorer les cases vides
+
+    // Sélectionner une direction aléatoire
+    uint d = rand() % NB_DIRS;
+    uint next_x, next_y;
+    if (game_get_ajacent_square(g, x, y, d, &next_x, &next_y) &&
+        game_get_piece_shape(g, next_x, next_y) == EMPTY) {
+      _add_edge(g, x, y, d);
+      pieces_count++;
+    }
+  }
+  return g;
 }

@@ -15,8 +15,8 @@ add_executable(game_test_rabdo game_test_rabdo.c)
 add_executable(game_test_cchafi game_test_cchafi.c)
 add_executable(game_test_v2 game_test_v2.c)
 add_executable(test_queue test_queue.c)
-
-add_executable(game_test_tools game_test_tools.c game_tools.c game.c game_ext.c game_aux.c)
+add_executable(game_test_tools game_test_tools.c)
+add_executable(game_random game_tools.c )
 
 target_link_libraries(game_test_cchafi game)
 target_link_libraries(game_test_tkrayem game)
@@ -25,7 +25,8 @@ target_link_libraries(game_test_v2 game)
 target_link_libraries(game_text game)
 target_link_libraries(test_queue queue)
 target_link_libraries(game_test_tools game)  
-target_link_libraries(game queue)  
+target_link_libraries(game queue)
+target_link_libraries(game_random game)  
 
 
 
