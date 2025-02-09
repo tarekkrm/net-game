@@ -302,7 +302,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
     return NULL;
   }
 
-  srand(time(NULL));
+  // srand(time(NULL));
 
   // Total number of non-empty pieces to create
   uint total_pieces = nb_rows * nb_cols - nb_empty;
