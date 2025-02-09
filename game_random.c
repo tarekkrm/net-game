@@ -34,9 +34,9 @@ int main(int argc, char *argv[]) {
   }
 
   // Shuffle if needed
-  if (shuffle) {
+  // if (shuffle) {
     game_shuffle_orientation(g);
-  }
+  //}
 
   printf(
       "nb_rows=%u nb_cols=%u wrapping=%d\nnb_empty=%u nb_extra=%u shuffle=%d\n",
