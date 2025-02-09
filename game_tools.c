@@ -292,42 +292,111 @@ void game_save(cgame g, char* filename) {
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
-  if (nb_cols * nb_rows < 2 || nb_empty > (nb_cols * nb_rows - 2) ||
-      nb_extra > nb_empty) {
-    fprintf(stderr, "invalid arguments!\n");
+  if (nb_rows * nb_cols < 2 || nb_empty > (nb_rows * nb_cols - 2)) {
+    fprintf(stderr, "Invalid arguments!\n");
     return NULL;
   }
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   if (g == NULL) {
-    fprintf(stderr, "impossible to create the game.\n");
+    fprintf(stderr, "Impossible to create the game.\n");
     return NULL;
   }
+
   srand(time(NULL));
 
-  uint i = (((double)rand() * nb_rows) / RAND_MAX);
-  uint j = (((double)rand() * nb_cols) / RAND_MAX);
-  game_set_piece_shape(g, i, j, SEGMENT);
-  game_set_piece_orientation(g, i, j, EAST);
-  game_set_piece_shape(g, i, j + 1, SEGMENT);
-  game_set_piece_orientation(g, i, j + 1, WEST);
+  // Total number of non-empty pieces to create
+  uint total_pieces = nb_rows * nb_cols - nb_empty;
 
-  uint pieces_count = 2;  // Nous avons déjà placé 2 pièces
-  while (pieces_count < (nb_rows * nb_cols - nb_empty)) {
-    // Sélectionner une pièce existante au hasard
-    uint x = rand() % nb_rows;
-    uint y = rand() % nb_cols;
+  // Place the initial two connected pieces (as endpoints)
+  uint start_i, start_j, d;
+  uint adj_i, adj_j;
+  do {
+    start_i = rand() % nb_rows;
+    start_j = rand() % nb_cols;
+    d = rand() % NB_DIRS;
+  } while (!game_get_ajacent_square(g, start_i, start_j, d, &adj_i, &adj_j));
+  // Instead of SEGMENT, use ENDPOINT so that the two-piece solution is as
+  // described (> < or v ^).
+  game_set_piece_shape(g, start_i, start_j, ENDPOINT);
+  game_set_piece_orientation(g, start_i, start_j, d);
+  game_set_piece_shape(g, adj_i, adj_j, ENDPOINT);
+  game_set_piece_orientation(g, adj_i, adj_j, OPPOSITE_DIR(d));
 
-    if (game_get_piece_shape(g, x, y) == EMPTY)
-      continue;  // Ignorer les cases vides
+  uint pieces_count = 2;  // Two pieces are already placed
 
-    // Sélectionner une direction aléatoire
-    uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
-    uint next_x, next_y;
-    if (game_get_ajacent_square(g, x, y, d, &next_x, &next_y) &&
-        game_get_piece_shape(g, next_x, next_y) == EMPTY) {
-      _add_edge(g, x, y, d);
+  while (pieces_count < total_pieces) {
+    // Build a list of candidate moves.
+    // A candidate is any cell (i,j) that is non-empty and has at least one
+    // adjacent empty cell. We store the candidate’s row, column, and the
+    // direction toward the empty neighbor in parallel arrays.
+    uint candidate_i[4 * nb_rows * nb_cols];
+    uint candidate_j[4 * nb_rows * nb_cols];
+    uint candidate_d[4 * nb_rows * nb_cols];
+    uint nb_candidates = 0;
+
+    for (uint i = 0; i < nb_rows; i++) {
+      for (uint j = 0; j < nb_cols; j++) {
+        if (game_get_piece_shape(g, i, j) != EMPTY) {  // any non-empty cell
+          for (uint dir = 0; dir < NB_DIRS; dir++) {
+            uint ni, nj;
+            if (game_get_ajacent_square(g, i, j, dir, &ni, &nj)) {
+              if (game_get_piece_shape(g, ni, nj) ==
+                  EMPTY) {  // adjacent empty cell found
+                candidate_i[nb_candidates] = i;
+                candidate_j[nb_candidates] = j;
+                candidate_d[nb_candidates] = dir;
+                nb_candidates++;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (nb_candidates == 0) {
+      fprintf(stderr,
+              "No candidate found to add a new piece. This should not happen "
+              "in a well-formed game.\n");
+      break;
+    }
+
+    uint idx = rand() % nb_candidates;
+    if (_add_edge(g, candidate_i[idx], candidate_j[idx], candidate_d[idx])) {
       pieces_count++;
     }
   }
+
+  // Add extra edges if requested
+  for (uint extra = 0; extra < nb_extra; extra++) {
+    uint candidate_i[4 * nb_rows * nb_cols];
+    uint candidate_j[4 * nb_rows * nb_cols];
+    uint candidate_d[4 * nb_rows * nb_cols];
+    uint nb_candidates = 0;
+    // Here we search for candidate edges between two adjacent non-empty cells
+    // that are not already connected.
+    for (uint i = 0; i < nb_rows; i++) {
+      for (uint j = 0; j < nb_cols; j++) {
+        if (game_get_piece_shape(g, i, j) != EMPTY) {
+          for (uint dir = 0; dir < NB_DIRS; dir++) {
+            uint ni, nj;
+            if (game_get_ajacent_square(g, i, j, dir, &ni, &nj)) {
+              if (game_get_piece_shape(g, ni, nj) != EMPTY &&
+                  !game_has_half_edge(g, i, j, dir) &&
+                  !game_has_half_edge(g, ni, nj, OPPOSITE_DIR(dir))) {
+                candidate_i[nb_candidates] = i;
+                candidate_j[nb_candidates] = j;
+                candidate_d[nb_candidates] = dir;
+                nb_candidates++;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (nb_candidates == 0) break;
+    uint idx = rand() % nb_candidates;
+    _add_edge(g, candidate_i[idx], candidate_j[idx], candidate_d[idx]);
+  }
+
   return g;
 }
