@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
 
   // Shuffle if needed
   // if (shuffle) {
-    game_shuffle_orientation(g);
+  game_shuffle_orientation(g);
   //}
 
   printf(
