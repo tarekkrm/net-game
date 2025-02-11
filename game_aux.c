@@ -385,88 +385,81 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
-void explore(cgame g, uint visited[g->nb_rows][g->nb_cols], uint i, uint j) {
-  if (visited[i][j]) return;
-  visited[i][j] = 1;
+/* ************************************************************************** */
 
-  for (direction d = 0; d < NB_DIRS; d++) {
-    uint i_next, j_next;
-    if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
-        game_check_edge(g, i, j, d) == MATCH) {
-      if (i_next < g->nb_rows && j_next < g->nb_cols) {
-        explore(g, visited, i_next, j_next);
-      }
-    }
-  }
-}
-
-void explore_with_wrapping(cgame g, uint visited[][g->nb_cols], uint i,
-                           uint j) {
-  if (!g->wrapping) {
-    fprintf(stderr,
-            "Erreur : explore_with_wrapping appelé sur un jeu non-wrapping.\n");
-    return;
-  }
-
-  if (visited[i][j]) return;
-  visited[i][j] = 1;
-
-  int di[4] = {-1, 0, 1, 0};  // NORTH, EAST, SOUTH, WEST
-  int dj[4] = {0, 1, 0, -1};
-
-  for (direction d = 0; d < NB_DIRS; d++) {
-    int ni = (i + di[d] + g->nb_rows) % g->nb_rows;
-    int nj = (j + dj[d] + g->nb_cols) % g->nb_cols;
-
-    if (game_has_half_edge(g, i, j, d) &&
-        game_has_half_edge(g, ni, nj, (d + 2) % NB_DIRS)) {
-      explore_with_wrapping(g, visited, ni, nj);
-    }
-  }
-}
+/* square colors used in BFS algorithm */
+typedef enum {
+  WHITE, /* square not yet visited  */
+  GRAY,  /* square partially visited */
+  BLACK, /* square fully visited (included all its neighbors) */
+} bfscolor;
 
 bool game_is_connected(cgame g) {
-  if (!g) {
-    fprintf(stderr, "Invalid parameter in game_is_connected!\n");
-    exit(EXIT_FAILURE);
-  }
+  /* In this algorithm, we assume all pieces are well paired (no edge mismatch).
+   */
 
-  uint visited[g->nb_rows][g->nb_cols];
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      visited[i][j] = 0;
+  assert(g);
+  uint nb_cols = g->nb_cols;
+  uint nb_rows = g->nb_rows;
+
+  // check precondition, but it should be already checked by the caller!
+  if (!game_is_well_paired(g)) return false;
+
+  /* initialize visited array */
+  bfscolor visited[nb_rows][nb_cols];
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      shape s = game_get_piece_shape(g, i, j);
+      visited[i][j] = WHITE;
+      if (s == EMPTY) visited[i][j] = BLACK;
     }
-  }
 
-  uint start_i = 0, start_j = 0;
-  bool found_start = false;
-
-  for (uint i = 0; i < g->nb_rows && !found_start; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        start_i = i;
-        start_j = j;
-        found_start = true;
-        break;
+  /* lookup for a first square to start BFS */
+  bool start_found = false;
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      if (visited[i][j] == WHITE && !start_found) {
+        visited[i][j] = GRAY;
+        start_found = true;
       }
     }
-  }
 
-  if (!found_start) return true;  // Grille vide
+  /* BFS Algorithm */
+  bool new_visited = false;
+  do {
+    new_visited = false;
+    for (uint i = 0; i < nb_rows; i++)
+      for (uint j = 0; j < nb_cols; j++)
+        /* if the square (i,j) has been already visited, then we mark all its
+         * connected neighbors as visited...  */
+        if (visited[i][j] == GRAY) {
+          for (direction d = 0; d < NB_DIRS; d++) {
+            if (!game_has_half_edge(g, i, j, d)) continue;
+            uint nexti, nextj;
+            bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
+            assert(next); /* Always true if the game is well paired! */
+            edge_status es = game_check_edge(g, i, j, d);
+            assert(es == MATCH); /* Always true... */
 
-  if (g->wrapping) {
-    explore_with_wrapping(g, visited, start_i, start_j);
-  } else {
-    explore(g, visited, start_i, start_j);
-  }
+            if (visited[nexti][nextj] == WHITE) {
+              visited[nexti][nextj] = GRAY;
+              new_visited = true;
+            }
+          }
+          /* now, we will not come back to this square... */
+          visited[i][j] = BLACK;
+        }
+  } while (new_visited == true);
 
-  for (uint i = 0; i < g->nb_rows; i++) {
-    for (uint j = 0; j < g->nb_cols; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY && !visited[i][j]) {
+  // check all squares have been visited
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      if (visited[i][j] != BLACK) {
         return false;
       }
     }
-  }
 
   return true;
 }
+
+/* ************************************************************************** */
