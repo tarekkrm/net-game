@@ -83,34 +83,65 @@ bool test_new_ext(void) {
   return true;
 }
 
-bool test_new_empty_ext(void) {
-  game g1 = game_new_empty_ext(5, 5, false);
-  if (!g1) {
-    fprintf(stderr, "Erreur : Jeu non créé avec des dimensions valides.\n");
+bool test_new_empty_ext() {
+  game g;
+
+  /* Test 1: Création d'un jeu valide */
+  g = game_new_empty_ext(3, 3, false);
+  if (!g) {
+    fprintf(stderr,
+            "Test échoué : game_new_empty_ext(3,3,false) retourne NULL.\n");
+    return false;
+  }
+  assert(game_nb_rows(g) == 3);
+  assert(game_nb_cols(g) == 3);
+  assert(!game_is_wrapping(g));  // Vérifier que le wrapping est désactivé
+  game_delete(g);
+
+  /* Test 2: Création avec wrapping activé */
+  g = game_new_empty_ext(4, 4, true);
+  if (!g) {
+    fprintf(stderr,
+            "Test échoué : game_new_empty_ext(4,4,true) retourne NULL.\n");
+    return false;
+  }
+  assert(game_nb_rows(g) == 4);
+  assert(game_nb_cols(g) == 4);
+  assert(game_is_wrapping(g));  // Vérifier que le wrapping est activé
+  game_delete(g);
+
+  /* Test 3: Création avec 0 lignes → doit échouer */
+  g = game_new_empty_ext(0, 3, false);
+  if (g) {
+    fprintf(stderr,
+            "Test échoué : game_new_empty_ext(0,3,false) devrait retourner "
+            "NULL.\n");
+    game_delete(g);
     return false;
   }
 
-  if (game_nb_rows(g1) != 5 || game_nb_cols(g1) != 5 || game_is_wrapping(g1)) {
-    fprintf(stderr, "Erreur : Propriétés incorrectes pour le jeu g1.\n");
-    game_delete(g1);
-    return false;
-  }
-  game_delete(g1);
-
-  game g2 = game_new_empty_ext(0, 5, false);  // Dimensions invalides
-  if (g2) {
-    fprintf(stderr, "Erreur : Jeu créé avec des dimensions invalides.\n");
-    game_delete(g2);
+  /* Test 4: Création avec 0 colonnes → doit échouer */
+  g = game_new_empty_ext(3, 0, false);
+  if (g) {
+    fprintf(stderr,
+            "Test échoué : game_new_empty_ext(3,0,false) devrait retourner "
+            "NULL.\n");
+    game_delete(g);
     return false;
   }
 
-  game g3 = game_new_empty_ext(10, 10, true);
-  if (!g3 || !game_is_wrapping(g3)) {
-    fprintf(stderr, "Erreur : Wrapping non activé pour le jeu g3.\n");
+  /* Test 5: Vérification de l'allocation mémoire des stacks undo/redo */
+  g = game_new_empty_ext(5, 5, false);
+  if (!g || !g->undo_stack || !g->redo_stack) {
+    fprintf(stderr,
+            "Test échoué : Les stacks undo/redo ne sont pas initialisées "
+            "correctement.\n");
+    game_delete(g);
     return false;
   }
-  game_delete(g3);
+  game_delete(g);
 
+  printf("Tous les tests de game_new_empty_ext() réussis.\n");
   return true;
 }
 
