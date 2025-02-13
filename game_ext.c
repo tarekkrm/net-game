@@ -10,63 +10,43 @@
 #include "game_struct.h"
 
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
-  if (nb_rows == 0 || nb_rows > 10 || nb_cols == 0 || nb_cols > 10) {
-    fprintf(stderr, "Invalid dimensions!\n");
+  if (nb_rows == 0 || nb_cols == 0) {
+    fprintf(stderr, "Error: Invalid grid size in game_new_empty_ext().\n");
     return NULL;
   }
 
-  game g = malloc(sizeof(struct game_s));  // Allouer la structure
-  if (g == NULL) {
-    fprintf(stderr, "Not enough memory\n");
-    exit(EXIT_FAILURE);
-  }
-  // Allouer et initialiser les shapes
-  g->shapes = malloc(nb_rows * nb_cols * sizeof(shape));
-  if (g->shapes == NULL) {
-    fprintf(stderr, "Not enough memory for shapes\n");
-    free(g);
-    exit(EXIT_FAILURE);
-  }
-  for (uint i = 0; i < nb_rows * nb_cols; i++) {
-    g->shapes[i] = EMPTY;
+  game g = malloc(sizeof(struct game_s));
+  if (!g) {
+    fprintf(stderr, "Memory allocation failed in game_new_empty_ext().\n");
+    return NULL;
   }
 
-  // Allouer et initialiser les orientations
-  g->orientations = malloc(nb_rows * nb_cols * sizeof(direction));
-  if (g->orientations == NULL) {
-    fprintf(stderr, "Not enough memory for orientations\n");
-    free(g->shapes);
+  g->shapes = calloc(nb_rows * nb_cols, sizeof(shape));
+  g->orientations = calloc(nb_rows * nb_cols, sizeof(direction));
+  if (!g->shapes || !g->orientations) {
+    fprintf(stderr, "Memory allocation failed for shapes/orientations.\n");
     free(g);
-    exit(EXIT_FAILURE);
+    return NULL;
   }
+
   for (uint i = 0; i < nb_rows * nb_cols; i++) {
+    g->shapes[i] = EMPTY;
     g->orientations[i] = NORTH;
   }
 
-  // Initialiser les piles undo/redo
-  g->undo_stack = queue_new();
-  if (g->undo_stack == NULL) {
-    fprintf(stderr, "Not enough memory for undo_stack\n");
-    free(g->shapes);
-    free(g->orientations);
-    free(g);
-    exit(EXIT_FAILURE);
-  }
-
-  g->redo_stack = queue_new();
-  if (g->redo_stack == NULL) {
-    fprintf(stderr, "Not enough memory for redo_stack\n");
-    queue_free(g->undo_stack);
-    free(g->shapes);
-    free(g->orientations);
-    free(g);
-    exit(EXIT_FAILURE);
-  }
-
-  // Initialiser les dimensions et le wrapping
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->wrapping = wrapping;
+  g->undo_stack = queue_new();
+  g->redo_stack = queue_new();
+
+  if (!g->undo_stack || !g->redo_stack) {
+    fprintf(stderr, "Error: Failed to initialize undo/redo stacks.\n");
+    free(g->shapes);
+    free(g->orientations);
+    free(g);
+    return NULL;
+  }
 
   return g;
 }
