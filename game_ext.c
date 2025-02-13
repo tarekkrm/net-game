@@ -25,6 +25,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->orientations = calloc(nb_rows * nb_cols, sizeof(direction));
   if (!g->shapes || !g->orientations) {
     fprintf(stderr, "Memory allocation failed for shapes/orientations.\n");
+    free(g->shapes);
+    free(g->orientations);
     free(g);
     return NULL;
   }
@@ -44,10 +46,14 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     fprintf(stderr, "Error: Failed to initialize undo/redo stacks.\n");
     free(g->shapes);
     free(g->orientations);
+    if (g->undo_stack) queue_free(g->undo_stack);
+    if (g->redo_stack) queue_free(g->redo_stack);
     free(g);
     return NULL;
   }
 
+  printf(" game_new_empty_ext() initialisé avec %d x %d cases.\n", nb_rows,
+         nb_cols);
   return g;
 }
 
