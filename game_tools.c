@@ -400,3 +400,21 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
+
+
+uint game_nb_solutions(cgame g){
+  if(g==NULL){
+    fprintf(stderr,"Invalid game!\n");
+    exit(EXIT_FAILURE);
+  }
+  uint cpt;
+  for (uint i = 0; i < nb_rows; i++) {
+      for (uint j = 0; j < nb_cols; j++) {
+        
+    }
+  }
+}
+bool game_solve(game g){
+  return true;
+}
+
