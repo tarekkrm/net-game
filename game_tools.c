@@ -401,20 +401,20 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-
-uint game_nb_solutions(cgame g){
-  if(g==NULL){
-    fprintf(stderr,"Invalid game!\n");
-    exit(EXIT_FAILURE);
-  }
-  uint cpt;
-  for (uint i = 0; i < nb_rows; i++) {
-      for (uint j = 0; j < nb_cols; j++) {
-        
+void game_solve_rec(game g, int pos, unsigned long *count, bool find_one) {
+    if (pos == game_nb_cols(g) * game_nb_rows(g)) {
+        if (game_is_won(g)) {
+            (*count)++;
+            if (find_one) {
+                game_print(g);
+                exit(EXIT_SUCCESS);
+            }
+        }
+        return;
     }
-  }
-}
-bool game_solve(game g){
-  return true;
-}
 
+    for (int i = 0; i < game_nb_directions(g, pos); i++) {
+        game_set_piece_current_dir(g, pos, i);
+        solve_game_rec(g, pos + 1, count, find_one);
+    }
+}
