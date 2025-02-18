@@ -403,7 +403,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
 void game_solve_rec(game g, int pos, unsigned long *count, bool find_one) {
     if (pos == game_nb_cols(g) * game_nb_rows(g)) {
-        if (game_is_won(g)) {
+        if (game_won(g)) {
             (*count)++;
             if (find_one) {
                 game_print(g);
@@ -412,9 +412,11 @@ void game_solve_rec(game g, int pos, unsigned long *count, bool find_one) {
         }
         return;
     }
+    shape s = game_get_piece_shape(g, pos / game_nb_cols(g), pos % game_nb_cols(g));
+    int max_orientations = (s == SEGMENT || s == CROSS) ? 2 : 4;
 
-    for (int i = 0; i < game_nb_directions(g, pos); i++) {
-        game_set_piece_current_dir(g, pos, i);
-        solve_game_rec(g, pos + 1, count, find_one);
+    for (int i = 0; i < max_orientations; i++) {
+        game_set_piece_orientation(g, pos / game_nb_cols(g), pos % game_nb_cols(g), i);
+        game_solve_rec(g, pos + 1, count, find_one);
     }
 }
