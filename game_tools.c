@@ -401,22 +401,46 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-void game_solve_rec(game g, int pos, unsigned long *count, bool find_one) {
-    if (pos == game_nb_cols(g) * game_nb_rows(g)) {
-        if (game_won(g)) {
-            (*count)++;
-            if (find_one) {
-                game_print(g);
-                exit(EXIT_SUCCESS);
-            }
-        }
-        return;
+static void game_solve_recursive(game g, uint pos, uint* nb_sol, bool find_one,
+                                 bool* solved) {
+  if (pos == game_nb_rows(g) * game_nb_cols(g)) {
+    if (game_won(g)) {
+      (*nb_sol)++;
+      if (find_one) {
+        *solved = true;
+      }
     }
-    shape s = game_get_piece_shape(g, pos / game_nb_cols(g), pos % game_nb_cols(g));
-    int max_orientations = (s == SEGMENT || s == CROSS) ? 2 : 4;
+    return;
+  }
 
-    for (int i = 0; i < max_orientations; i++) {
-        game_set_piece_orientation(g, pos / game_nb_cols(g), pos % game_nb_cols(g), i);
-        game_solve_rec(g, pos + 1, count, find_one);
+  uint row = pos / game_nb_cols(g);
+  uint col = pos % game_nb_cols(g);
+  shape s = game_get_piece_shape(g, row, col);
+
+  if (s == EMPTY) {
+    game_solve_recursive(g, pos + 1, nb_sol, find_one, solved);
+  } else {
+    uint max_ori = (s == SEGMENT || s == CROSS) ? 2 : 4;
+    for (uint ori = 0; ori < max_ori; ori++) {
+      game_set_piece_orientation(g, row, col, ori);
+      game_solve_recursive(g, pos + 1, nb_sol, find_one, solved);
+      if (find_one && *solved) return;
     }
+  }
+}
+
+bool game_solve(game g) {
+  uint nb_sol = 0;
+  bool solved = false;
+  game_solve_recursive(g, 0, &nb_sol, true, &solved);
+  return solved;
+}
+
+uint game_nb_solutions(cgame g) {
+  game copy = game_copy(g);
+  uint nb_sol = 0;
+  bool solved = false;
+  game_solve_recursive(copy, 0, &nb_sol, false, &solved);
+  game_delete(copy);
+  return nb_sol;
 }

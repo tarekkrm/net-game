@@ -8,7 +8,6 @@
 #include "game_tools.h"
 
 // Compare two games to check if they are identical
-// return true if both games are identical, false otherwise
 bool games_are_equal(cgame g1, cgame g2) {
   if (!g1 || !g2) return false;
 
@@ -34,17 +33,12 @@ bool games_are_equal(cgame g1, cgame g2) {
 bool test_game_save() {
   printf("Running test: game_save()\n");
 
-  // Create a game
   game g = game_new_empty_ext(5, 5, false);
-  assert(g != NULL);
+  assert(g);
 
-  // Define the test file
   const char *filename = "test_game_save.txt";
-
-  // Save the game state
   game_save(g, (char *)filename);
 
-  // Check if the file was successfully created
   FILE *file = fopen(filename, "r");
   if (!file) {
     fprintf(stderr, "Error: game_save() failed to create the file.\n");
@@ -52,12 +46,10 @@ bool test_game_save() {
     return false;
   }
   fclose(file);
+  remove(filename);
+  game_delete(g);
 
   printf("game_save() test passed.\n");
-
-  // Cleanup
-  game_delete(g);
-  remove(filename);
   return true;
 }
 
@@ -65,36 +57,25 @@ bool test_game_save() {
 bool test_game_load() {
   printf("Running test: game_load()\n");
 
-  // Create a sample game
   game g1 = game_new_empty_ext(5, 5, false);
-  assert(g1 != NULL);
+  assert(g1);
 
-  // Save the game
   const char *filename = "test_game_load.txt";
   game_save(g1, (char *)filename);
 
-  // Load the game back
   game g2 = game_load((char *)filename);
-  if (!g2) {
-    fprintf(stderr, "Error: game_load() failed.\n");
-    game_delete(g1);
-    return false;
-  }
-
-  // Compare both games
-  if (!games_are_equal(g1, g2)) {
-    fprintf(stderr, "Error: Loaded game does not match the saved one.\n");
+  if (!g2 || !games_are_equal(g1, g2)) {
+    fprintf(stderr, "Error: Loaded game does not match saved game.\n");
     game_delete(g1);
     game_delete(g2);
     return false;
   }
 
-  printf(" game_load() test passed.\n");
-
-  // Cleanup
+  remove(filename);
   game_delete(g1);
   game_delete(g2);
-  remove(filename);
+
+  printf("game_load() test passed.\n");
   return true;
 }
 
