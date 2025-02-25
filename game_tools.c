@@ -401,46 +401,104 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static void game_solve_recursive(game g, uint pos, uint* nb_sol, bool find_one,
-                                 bool* solved) {
-  if (pos == game_nb_rows(g) * game_nb_cols(g)) {
-    if (game_won(g)) {
-      (*nb_sol)++;
-      if (find_one) {
-        *solved = true;
-      }
+static bool is_locally_valid(game g, uint i, uint j, int current_pos) {
+    for (direction d = NORTH; d <= WEST; d++) {
+        uint next_i, next_j;
+        if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
+            int neighbor_pos = next_i * game_nb_cols(g) + next_j;
+            if (neighbor_pos < current_pos) {  // Vérifie seulement les cases déjà placées
+                if (game_check_edge(g, i, j, d) == MISMATCH) {
+                    return false;  // Conflit avec un voisin déjà placé
+                }
+            }
+        } else if (game_has_half_edge(g, i, j, d)) {
+            // Ne pas rejeter si le voisin n’est pas encore placé
+            continue;
+        }
     }
-    return;
-  }
+    return true;
+}
 
-  uint row = pos / game_nb_cols(g);
-  uint col = pos % game_nb_cols(g);
-  shape s = game_get_piece_shape(g, row, col);
+static bool solve_recursive(game g, int pos, bool find_one, uint* count) {
+    uint nb_rows = game_nb_rows(g);
+    uint nb_cols = game_nb_cols(g);
 
-  if (s == EMPTY) {
-    game_solve_recursive(g, pos + 1, nb_sol, find_one, solved);
-  } else {
-    uint max_ori = (s == SEGMENT || s == CROSS) ? 2 : 4;
-    for (uint ori = 0; ori < max_ori; ori++) {
-      game_set_piece_orientation(g, row, col, ori);
-      game_solve_recursive(g, pos + 1, nb_sol, find_one, solved);
-      if (find_one && *solved) return;
+    if (pos == nb_rows * nb_cols) {
+        if (game_won(g)) {
+            game_print(g);  // Pour debug
+            printf("Solution trouvée !\n");
+            if (find_one) return true;
+            (*count)++;
+        }
+        return false;
     }
-  }
+
+    uint i = pos / nb_cols;
+    uint j = pos % nb_cols;
+    shape s = game_get_piece_shape(g, i, j);
+
+    if (s == EMPTY) {
+        game_set_piece_orientation(g, i, j, NORTH);
+        return solve_recursive(g, pos + 1, find_one, count);
+    } else if (s == CROSS) {
+        game_set_piece_orientation(g, i, j, NORTH);
+        if (is_locally_valid(g, i, j, pos)) {
+            return solve_recursive(g, pos + 1, find_one, count);
+        }
+        return false;
+    } else if (s == SEGMENT) {
+        bool found = false;
+        direction dirs[2] = {NORTH, EAST};
+        for (int k = 0; k < 2; k++) {
+            game_set_piece_orientation(g, i, j, dirs[k]);
+            if (is_locally_valid(g, i, j, pos) && solve_recursive(g, pos + 1, find_one, count)) {
+                if (find_one) return true;
+                found = true;
+            }
+        }
+        return found;
+    } else {  // ENDPOINT, CORNER, TEE
+        bool found = false;
+        for (direction d = NORTH; d <= WEST; d++) {
+            game_set_piece_orientation(g, i, j, d);
+            if (is_locally_valid(g, i, j, pos) && solve_recursive(g, pos + 1, find_one, count)) {
+                if (find_one) return true;
+                found = true;
+            }
+        }
+        return found;
+    }
 }
 
 bool game_solve(game g) {
-  uint nb_sol = 0;
-  bool solved = false;
-  game_solve_recursive(g, 0, &nb_sol, true, &solved);
-  return solved;
+    game g_copy = game_copy(g);
+    printf("Grille initiale :\n");
+    game_print(g_copy);  // Vérifie la grille chargée
+    uint count = 0;
+    bool found = solve_recursive(g_copy, 0, true, &count);
+    if (found) {
+        for (uint i = 0; i < game_nb_rows(g); i++) {
+            for (uint j = 0; j < game_nb_cols(g); j++) {
+                game_set_piece_orientation(g, i, j, game_get_piece_orientation(g_copy, i, j));
+            }
+        }
+    }
+    game_delete(g_copy);
+    return found;
 }
 
 uint game_nb_solutions(cgame g) {
-  game copy = game_copy(g);
-  uint nb_sol = 0;
-  bool solved = false;
-  game_solve_recursive(copy, 0, &nb_sol, false, &solved);
-  game_delete(copy);
-  return nb_sol;
+    if (g == NULL) {
+        return 0;  // Cas d'erreur
+    }
+
+    game g_copy = game_copy(g);  // Travaille sur une copie pour ne pas modifier l'original
+    if (g_copy == NULL) {
+        return 0;  // Échec de la copie
+    }
+
+    uint count = 0;
+    solve_recursive(g_copy, 0, false, &count);  // find_one = false pour compter toutes les solutions
+    game_delete(g_copy);
+    return count;
 }
