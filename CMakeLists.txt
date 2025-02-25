@@ -81,7 +81,7 @@ add_test(test_queue_clear ./test_queue clear)
 add_test(test_tools_game_load ./game_test_tools load)
 add_test(test_tools_game_save ./game_test_tools save)
 add_test(test_tools_game_solve ./game_test_tools solve)
-
+add_test(test_tools_game_nb_solutions ./game_test_tools nb_solutions)
 
 # Copier les fichiers de jeu dans le dossier de build
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/default.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
