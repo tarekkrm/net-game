@@ -80,6 +80,7 @@ add_test(test_queue_clear ./test_queue clear)
 
 add_test(test_tools_game_load ./game_test_tools load)
 add_test(test_tools_game_save ./game_test_tools save)
+add_test(test_tools_game_solve ./game_test_tools solve)
 
 
 # Copier les fichiers de jeu dans le dossier de build

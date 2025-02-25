@@ -78,6 +78,20 @@ bool test_game_load() {
   printf("game_load() test passed.\n");
   return true;
 }
+// Test de game_solve
+bool test_game_solve() {
+  printf("Running test: game_solve()\n");
+
+  game g = game_load("game11.txt");
+  assert(g != NULL);
+
+  bool solved = game_solve(g);
+  assert(solved);  // On s'attend à ce que la solution existe
+
+  printf("game_solve() test passed.\n");
+  game_delete(g);
+  return true;
+}
 
 // Usage instructions
 void usage(int argc, char *argv[]) {
@@ -85,6 +99,7 @@ void usage(int argc, char *argv[]) {
   fprintf(stderr, "Available tests:\n");
   fprintf(stderr, "  save\n");
   fprintf(stderr, "  load\n");
+  fprintf(stderr, "  solve\n");
   exit(EXIT_FAILURE);
 }
 
@@ -98,6 +113,8 @@ int main(int argc, char *argv[]) {
     ok = test_game_save();
   } else if (strcmp("load", argv[1]) == 0) {
     ok = test_game_load();
+  } else if (strcmp("solve", argv[1]) == 0) {
+    ok = test_game_solve();
   } else {
     fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
