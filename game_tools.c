@@ -401,7 +401,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-static bool is_locally_valid(game g, uint i, uint j, int current_pos) {
+bool is_locally_valid(game g, uint i, uint j, int current_pos) {
     for (direction d = NORTH; d <= WEST; d++) {
         uint next_i, next_j;
         if (game_get_ajacent_square(g, i, j, d, &next_i, &next_j)) {
@@ -419,7 +419,7 @@ static bool is_locally_valid(game g, uint i, uint j, int current_pos) {
     return true;
 }
 
-static bool solve_recursive(game g, int pos, bool find_one, uint* count) {
+bool solve_recursive(game g, int pos, bool find_one, uint* count) {
     uint nb_rows = game_nb_rows(g);
     uint nb_cols = game_nb_cols(g);
 
