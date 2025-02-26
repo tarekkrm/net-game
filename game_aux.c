@@ -13,14 +13,13 @@
 
 void game_print(cgame g) {
   if (g == NULL) {
-    printf("Invalid parameter!\n");
+    fprintf(stderr, "Error: Invalid parameter in game_print.\n");
     exit(EXIT_FAILURE);
   }
 
   uint height = g->nb_rows;
   uint width = g->nb_cols;
 
-  // Affichage des indices de colonnes
   printf("   ");
   for (uint col = 0; col < width; col++) {
     printf("%d ", col);
@@ -32,71 +31,42 @@ void game_print(cgame g) {
   printf("-\n");
 
   for (uint row = 0; row < height; row++) {
-    printf("%d |", row);  // Affichage des indices de lignes
+    printf("%d |", row);
     for (uint col = 0; col < width; col++) {
       shape s = game_get_piece_shape(g, row, col);
       direction d = game_get_piece_orientation(g, row, col);
-      const char* c;
 
-      // Correspondance des formes et orientations avec des caractères Unicode
-      if (s == EMPTY) {
-        c = " ";  // Case vide
-      } else if (s == ENDPOINT) {
-        if (d == NORTH) {
-          c = "^";
-        } else if (d == SOUTH) {
-          c = "v";
-        } else if (d == EAST) {
-          c = ">";
-        } else if (d == WEST) {
-          c = "<";
-        } else {
-          c = "?";
-        }
-      } else if (s == SEGMENT) {
-        if (d == NORTH || d == SOUTH) {
-          c = "|";
-        } else if (d == EAST || d == WEST) {
-          c = "-";
-        } else {
-          c = "?";
-        }
-      } else if (s == CORNER) {
-        if (d == NORTH) {
-          c = "└";  // Coin vers le bas à droite
-        } else if (d == SOUTH) {
-          c = "┐";  // Coin vers le bas à gauche
-        } else if (d == EAST) {
-          c = "┌";  // Coin vers le haut à droite
-        } else if (d == WEST) {
-          c = "┘";  // Coin vers le haut à gauche
-        } else {
-          c = "?";
-        }
-      } else if (s == TEE) {
-        if (d == NORTH) {
-          c = "┴";  // Té vers le haut
-        } else if (d == SOUTH) {
-          c = "┬";  // Té vers le bas
-        } else if (d == EAST) {
-          c = "├";  // Té vers la gauche
-        } else if (d == WEST) {
-          c = "┤";  // Té vers la droite
-        } else {
-          c = "?";
-        }
-      } else if (s == CROSS) {
-        c = "┼";  // Croisement
-      } else {
-        c = "?";  // Cas par défaut pour des formes inconnues
+      // Utilisation de switch pour une meilleure lisibilité
+      const char* c = "?";
+      switch (s) {
+        case EMPTY:
+          c = " ";
+          break;
+        case ENDPOINT:
+          c = (d == NORTH) ? "^" : (d == SOUTH) ? "v" : (d == EAST) ? ">" : "<";
+          break;
+        case SEGMENT:
+          c = (d == NORTH || d == SOUTH) ? "|" : "-";
+          break;
+        case CORNER:
+          c = (d == NORTH) ? "└" : (d == SOUTH) ? "┐" : (d == EAST) ? "┌" : "┘";
+          break;
+        case TEE:
+          c = (d == NORTH) ? "┴" : (d == SOUTH) ? "┬" : (d == EAST) ? "├" : "┤";
+          break;
+        case CROSS:
+          c = "┼";
+          break;
+        default:
+          fprintf(stderr, "Warning: Unknown shape in game_print.\n");
+          break;
       }
 
-      printf("%s ", c);  // Affiche la pièce
+      printf("%s ", c);
     }
     printf("|\n");
   }
 
-  // Affichage de la ligne inférieure
   printf("   ");
   for (uint col = 0; col < width; col++) {
     printf("--");
@@ -238,9 +208,8 @@ game game_default_solution(void) {  // chihab
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint* pi_next, uint* pj_next) {
-  if (g == NULL || pi_next == NULL || pj_next == NULL || i >= g->nb_rows ||
-      j >= g->nb_cols) {
-    fprintf(stderr, "Invalid parameter!\n");
+  if (!g || !pi_next || !pj_next || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Error: Invalid parameter in game_get_ajacent_square.\n");
     return false;
   }
 
@@ -261,18 +230,11 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
       *pj_next = (g->wrapping && j == 0) ? g->nb_cols - 1 : j - 1;
       break;
     default:
-      fprintf(stderr, "Invalid direction!\n");
+      fprintf(stderr, "Error: Invalid direction in game_get_ajacent_square.\n");
       return false;
   }
 
-  if (!g->wrapping) {
-    // on vérifie que les indices restent dans les limites
-    if (*pi_next >= g->nb_rows || *pj_next >= g->nb_cols) {
-      return false;
-    }
-  }
-
-  return true;
+  return (g->wrapping || (*pi_next < g->nb_rows && *pj_next < g->nb_cols));
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
@@ -311,77 +273,36 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (g == NULL) {
-    fprintf(stderr, " g must be a valid pointer toward a game structure.\n ");
-    exit(EXIT_FAILURE);
+  if (!g || i >= g->nb_rows || j >= g->nb_cols) {
+    fprintf(stderr, "Error: Invalid parameter in game_check_edge.\n");
+    return NOEDGE;
   }
-  if (i >= g->nb_rows || j >= g->nb_cols) {
-    fprintf(stderr, " i and j must be within the size of the game.\n ");
-    exit(EXIT_FAILURE);
-  }
-  uint pi_next;
-  uint pj_next;
-  // parcourons toutes les configurations possibles:
+
+  uint pi_next, pj_next;
   if (game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-    assert(g != NULL);
-    assert(&pi_next != NULL && &pj_next != NULL);
-    if (game_has_half_edge(g, i, j, d)) {
-      if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-        // dans le cas où notre case a une demi-arête dans la direction et la
-        // case en face en a une dans la direction opposée
-        return MATCH;
-        // 2 arête correspondent
-      } else {
-        // dans le cas où notre case a une demi-arête dans la direction et la
-        // case en face n’en a pas dans la direction opposée
-        return MISMATCH;
-        // 1 arête sans correspondance
-      }
-    } else {
-      if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS)) {
-        // dans le cas où notre case n’a pas de demi-arête dans la direction
-        // mais la case en face en a une dans la direction opposée
-        return MISMATCH;
-        // 1 arête sans correspondance
-      } else {
-        // dans le cas où notre case n’a pas de demi-arête dans la direction et
-        // la case en face n’en a pas non plus dans la direction opposée
-        return NOEDGE;
-        // 0 arête
-      }
-    }
-  } else {
-    if (game_has_half_edge(g, i, j, d)) {
-      // dans le cas où notre case a une demi-arête dans la direction mais qu’il
-      // n’y a pas de case en face
-      return MISMATCH;
-      // 1 arête sans correspondance
-    } else {
-      // dans le cas où notre case n’a de demi-arête dans la direction et qu’il
-      // n’y a pas de case en face
-      return NOEDGE;
-      // 0 arête
-    }
+    bool has_edge = game_has_half_edge(g, i, j, d);
+    bool has_next_edge =
+        game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS);
+    return (has_edge && has_next_edge)   ? MATCH
+           : (has_edge || has_next_edge) ? MISMATCH
+                                         : NOEDGE;
   }
+
+  return game_has_half_edge(g, i, j, d) ? MISMATCH : NOEDGE;
 }
 bool game_is_well_paired(cgame g) {
-  if (g == NULL) {
-    fprintf(stderr, "Invalid parameter!\n");
-    exit(EXIT_FAILURE);
+  if (!g) {
+    fprintf(stderr, "Error: Invalid parameter in game_is_well_paired.\n");
+    return false;
   }
 
-  // Parcourir chaque pièce de la grille
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
-      // Vérifier les demi-arêtes dans les 4 directions
       for (direction d = 0; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) {
-          return false;  // Demi-arête manquante dans cette direction
-        }
+        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
       }
     }
   }
-
   return true;
 }
 
