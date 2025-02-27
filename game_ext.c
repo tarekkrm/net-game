@@ -51,9 +51,6 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     free(g);
     return NULL;
   }
-
-  printf(" game_new_empty_ext() initialisé avec %d x %d cases.\n", nb_rows,
-         nb_cols);
   return g;
 }
 

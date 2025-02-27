@@ -31,7 +31,10 @@ int main(int argc, char *argv[]) {
     printf("> ? [h for help]\n");
 
     char c;
-    scanf(" %c", &c);
+    if (scanf(" %c", &c) != 1) {
+      fprintf(stderr, "Error: Failed to read input.\n");
+      continue;  // Skip this iteration and prompt again
+    }
 
     if (c == 'h') {
       printf("> Action: help\n");
