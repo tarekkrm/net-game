@@ -84,8 +84,8 @@ bool test_game_solve() {
 
   game g = game_load("game11.txt");
   assert(g != NULL);
-
-  bool solved = game_solve(g);
+  bool solved = false;
+  solved = game_solve(g);
   assert(solved);  // On s'attend à ce que la solution existe
 
   printf("game_solve() test passed.\n");

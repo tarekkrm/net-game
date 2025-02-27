@@ -358,9 +358,17 @@ bool game_is_connected(cgame g) {
             if (!game_has_half_edge(g, i, j, d)) continue;
             uint nexti, nextj;
             bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
-            assert(next); /* Always true if the game is well paired! */
+            if (!next) {
+              fprintf(stderr,
+                      "Error: game_get_ajacent_square returned false.\n");
+              exit(EXIT_FAILURE);
+            }
+
             edge_status es = game_check_edge(g, i, j, d);
-            assert(es == MATCH); /* Always true... */
+            if (es != MATCH) {
+              fprintf(stderr, "Error: Edge mismatch detected.\n");
+              exit(EXIT_FAILURE);
+            }
 
             if (visited[nexti][nextj] == WHITE) {
               visited[nexti][nextj] = GRAY;

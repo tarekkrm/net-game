@@ -65,10 +65,14 @@ static void _add_half_edge(game g, uint i, uint j, direction d) {
   uint mask = 0b1000 >> d;     // mask with half-edge in the direction d
   assert((code & mask) == 0);  // check there is no half-edge in the direction d
   uint newcode = code | mask;  // add the half-edge in the direction d
-  shape news;
-  direction newo;
+  shape news = EMPTY;          // Initialisation par défaut
+  direction newo = NORTH;
   bool ok = _decode_shape(newcode, &news, &newo);
-  assert(ok);
+  if (!ok) {
+    fprintf(stderr, "Erreur: _decode_shape a échoué dans _add_half_edge.\n");
+    exit(EXIT_FAILURE);
+  }
+  // Maintenant, on est sûr que news et newo ont une valeur correcte
   game_set_piece_shape(g, i, j, news);
   game_set_piece_orientation(g, i, j, newo);
 }
