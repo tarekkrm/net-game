@@ -430,8 +430,9 @@ bool solve_recursive(game g, int pos, bool find_one, uint* count) {
 
   if (pos == nb_rows * nb_cols) {
     if (game_won(g)) {
-      game_print(g);
-      printf("Solution trouvée !\n");
+      if (find_one) {
+        printf("Solution found :\n");
+      }
       (*count)++;       // Incrémente le nombre de solutions trouvées
       return find_one;  // Si find_one est vrai, arrête immédiatement
     }
@@ -466,7 +467,7 @@ bool solve_recursive(game g, int pos, bool find_one, uint* count) {
 
 bool game_solve(game g) {
   game g_copy = game_copy(g);
-  printf("Grille initiale :\n");
+  printf("Initial grid :\n");
   game_print(g_copy);  // Vérifie la grille chargée
   uint count = 0;
   bool found = solve_recursive(g_copy, 0, true, &count);
