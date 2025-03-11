@@ -1,6 +1,7 @@
 // SDL2 Demo by aurelien.esnard@u-bordeaux.fr
 
 #include "model.h"
+
 #include <SDL.h>
 #include <SDL_image.h>  // required to load transparent texture from PNG
 #include <SDL_ttf.h>    // required to use TTF fonts
@@ -11,7 +12,14 @@
 /* **************************************************************** */
 
 struct Env_t {
-  /* PUT YOUR VARIABLES HERE */
+  SDL_Texture *background;
+  SDL_Texture *grill;
+  SDL_Texture *EMPTY;
+  SDL_Texture *ENDPOINT;
+  SDL_Texture *SEGMENT;
+  SDL_Texture *CORNER;
+  SDL_Texture *TEE;
+  SDL_Texture *CROSS;
 };
 
 /* **************************************************************** */
@@ -26,7 +34,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren, Env *env) { /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
+void render(SDL_Window *win, SDL_Renderer *ren,
+            Env *env) { /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
 }
 
 /* **************************************************************** */
