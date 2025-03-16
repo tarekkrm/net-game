@@ -430,11 +430,8 @@ bool solve_recursive(game g, int pos, bool find_one, uint* count) {
 
   if (pos == nb_rows * nb_cols) {
     if (game_won(g)) {
-      if (find_one) {
-        printf("Solution found :\n");
-      }
-      (*count)++;       // Incrémente le nombre de solutions trouvées
-      return find_one;  // Si find_one est vrai, arrête immédiatement
+      (*count)++;
+      return find_one;
     }
     return false;
   }
@@ -446,23 +443,38 @@ bool solve_recursive(game g, int pos, bool find_one, uint* count) {
   if (s == EMPTY) {
     game_set_piece_orientation(g, i, j, NORTH);
     return solve_recursive(g, pos + 1, find_one, count);
-  }
-
-  bool found = false;
-
-  for (direction d = NORTH; d <= WEST; d++) {
-    game_set_piece_orientation(g, i, j, d);
-
+  } else if (s == CROSS) {
+    game_set_piece_orientation(g, i, j, NORTH);  // Fix orientation
     if (is_locally_valid(g, i, j, pos)) {
-      if (solve_recursive(g, pos + 1, find_one, count)) {
-        found = true;
-        if (find_one)
-          return true;  // Si on veut une seule solution, on stoppe ici
+      return solve_recursive(g, pos + 1, find_one, count);
+    }
+    return false;
+  } else if (s == SEGMENT) {
+    bool found = false;
+    direction dirs[2] = {NORTH, EAST};  // Test only two directions
+    for (int k = 0; k < 2; k++) {
+      game_set_piece_orientation(g, i, j, dirs[k]);
+      if (is_locally_valid(g, i, j, pos)) {
+        if (solve_recursive(g, pos + 1, find_one, count)) {
+          found = true;
+          if (find_one) return true;
+        }
       }
     }
+    return found;
+  } else {
+    bool found = false;
+    for (direction d = NORTH; d <= WEST; d++) {
+      game_set_piece_orientation(g, i, j, d);
+      if (is_locally_valid(g, i, j, pos)) {
+        if (solve_recursive(g, pos + 1, find_one, count)) {
+          found = true;
+          if (find_one) return true;
+        }
+      }
+    }
+    return found;
   }
-
-  return found;
 }
 
 bool game_solve(game g) {
