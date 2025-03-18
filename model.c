@@ -41,11 +41,23 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
+  // SDL_Rect rect;
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
-
+  SDL_SetWindowResizable(win, SDL_TRUE);
   /* render background texture */
-  SDL_RenderCopy(ren, env->background, NULL, NULL); /* stretch it */
+  SDL_RenderCopy(ren, env->background, NULL, NULL);         /* stretch it */
+  SDL_SetRenderDrawColor(ren, 255, 0, 0, SDL_ALPHA_OPAQUE); /* red */
+  int x1 = w / 8;
+  int y1 = h / 4;
+  int x2 = 510;
+  int y2 = h / 4;
+
+  for (int i = 0; i < 5; i++) {
+    SDL_RenderDrawLine(ren, x1, y1, x2, y2);
+    y1 += 100;
+    y2 += 100;
+  }
 }
 
 /* **************************************************************** */
