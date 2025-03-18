@@ -11,6 +11,8 @@
 
 /* **************************************************************** */
 
+#define BACKGROUND "res/background.png"
+
 struct Env_t {
   SDL_Texture *background;
   SDL_Texture *grill;
@@ -27,15 +29,23 @@ struct Env_t {
 Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   Env *env = malloc(sizeof(struct Env_t));
 
-  /* PUT YOUR CODE HERE TO INIT TEXTURES, ... */
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+  env->background = IMG_LoadTexture(ren, BACKGROUND);
+  if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
   return env;
 }
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren,
-            Env *env) { /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
+void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
+  /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+
+  /* render background texture */
+  SDL_RenderCopy(ren, env->background, NULL, NULL); /* stretch it */
 }
 
 /* **************************************************************** */
@@ -45,8 +55,6 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     return true;
   }
 
-  /* PUT YOUR CODE HERE TO PROCESS EVENTS */
-
   return false;
 }
 
@@ -54,6 +62,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* PUT YOUR CODE HERE TO CLEAN MEMORY */
+  SDL_DestroyTexture(env->background);
 
   free(env);
 }

@@ -2,12 +2,21 @@ link_directories(${CMAKE_SOURCE_DIR})
 cmake_minimum_required(VERSION 3.3)
 project(game_text C)
 include(CTest)
+include(sdl2.cmake)
+message(STATUS "SDL2 include dir: ${SDL2_ALL_INC}")
+message(STATUS "SDL2 all libraries: ${SDL2_ALL_LIBS}")
+
 enable_testing()
 
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 
 add_library(game STATIC game.c game_aux.c game_ext.c queue.c game_tools.c)
 add_library(queue queue.c)
+
+
+
+include_directories(${SDL2_ALL_INC})
+
 
 add_executable(game_text game_text.c)
 add_executable(game_test_tkrayem game_test_tkrayem.c)
@@ -18,6 +27,7 @@ add_executable(test_queue test_queue.c)
 add_executable(game_test_tools game_test_tools.c)
 add_executable(game_random game_random.c)
 add_executable(game_solve game_solve.c)
+add_executable(model main.c model.c)
 
 
 target_link_libraries(game_test_cchafi game)
@@ -30,6 +40,8 @@ target_link_libraries(game_test_tools game)
 target_link_libraries(game queue)
 target_link_libraries(game_random game)
 target_link_libraries(game_solve game) 
+target_link_libraries(model ${SDL2_ALL_LIBS} m)
+
 
 
 
@@ -89,5 +101,5 @@ file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/default.sol DESTINATION ${CMAKE_CURRENT_BI
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/game11.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/game11.sol1 DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/game11.sol2 DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-# file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
