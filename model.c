@@ -104,6 +104,52 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     return true;
   }
 
+  int *values = (int *)env->background;
+  int grid_x = values[0];
+  int grid_y = values[1];
+  int grid_size = values[2];
+  int cell_size = values[3];
+  int selected_x = values[4] % 5;
+  int selected_y = values[4] / 5;
+
+  /* Gestion du clic souris */
+  if (e->type == SDL_MOUSEBUTTONDOWN) {
+    SDL_Point mouse;
+    SDL_GetMouseState(&mouse.x, &mouse.y);
+
+    if (mouse.x >= grid_x && mouse.x < grid_x + grid_size &&
+        mouse.y >= grid_y && mouse.y < grid_y + grid_size) {
+      int cell_x = (mouse.x - grid_x) / cell_size;
+      int cell_y = (mouse.y - grid_y) / cell_size;
+
+      values[4] = cell_x + cell_y * 5;  // Stockage dans `Env_t`
+    }
+  }
+
+  /* Gestion des touches du clavier */
+  if (e->type == SDL_KEYDOWN) {
+    switch (e->key.keysym.sym) {
+      case SDLK_LEFT:
+        if (selected_x > 0) values[4]--;
+        break;
+      case SDLK_RIGHT:
+        if (selected_x < 4) values[4]++;
+        break;
+      case SDLK_UP:
+        if (selected_y > 0) values[4] -= 5;
+        break;
+      case SDLK_DOWN:
+        if (selected_y < 4) values[4] += 5;
+        break;
+      case SDLK_RETURN:
+      case SDLK_SPACE:
+        printf("Action sur la case (%d, %d)\n", values[4] % 5, values[4] / 5);
+        break;
+      case SDLK_ESCAPE:
+        return true;
+    }
+  }
+
   return false;
 }
 
