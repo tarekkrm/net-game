@@ -62,44 +62,39 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 /* **************************************************************** */
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* Récupérer la taille actuelle de la fenêtre */
-  int w, h;
-  SDL_GetWindowSize(win, &w, &h);
+  int *values = (int *)env->background;
 
-  /* Effacer l'écran */
-  SDL_SetRenderDrawColor(ren, 255, 255, 255, SDL_ALPHA_OPAQUE);  // Fond blanc
-  SDL_RenderClear(ren);
+  int grid_x = values[0];
+  int grid_y = values[1];
+  int grid_size = values[2];
+  int cell_size = values[3];
+  int selected_x = values[4] % 5;
+  int selected_y = values[4] / 5;
 
-  /* Afficher l'image de fond si nécessaire */
+  /* Dessiner le fond */
   SDL_RenderCopy(ren, env->background, NULL, NULL);
 
-  /* Définir les dimensions de la grille */
-  int rows = 5, cols = 5;
-  int grid_size = (w < h) ? w * 0.8 : h * 0.8;  // Taille max de la grille (80%
-                                                // de la plus petite dimension)
-  int cell_size = grid_size / rows;             // Chaque cellule est un carré
-
-  /* Calculer la position pour centrer la grille */
-  int grid_x = (w - grid_size) / 2;
-  int grid_y = (h - grid_size) / 2;
-
-  /* Définir la couleur de la grille */
-  SDL_SetRenderDrawColor(ren, 50, 50, 50, SDL_ALPHA_OPAQUE);  // Gris foncé
+  /* Couleur de la grille */
+  SDL_SetRenderDrawColor(ren, 255, 255, 255, SDL_ALPHA_OPAQUE);
 
   /* Dessiner les lignes horizontales */
-  for (int i = 0; i <= rows; i++) {
-    int y = grid_y + i * cell_size;
-    SDL_RenderDrawLine(ren, grid_x, y, grid_x + grid_size, y);
+  for (int i = 0; i <= 5; i++) {
+    SDL_RenderDrawLine(ren, grid_x, grid_y + i * cell_size, grid_x + grid_size,
+                       grid_y + i * cell_size);
   }
 
   /* Dessiner les lignes verticales */
-  for (int j = 0; j <= cols; j++) {
-    int x = grid_x + j * cell_size;
-    SDL_RenderDrawLine(ren, x, grid_y, x, grid_y + grid_size);
+  for (int j = 0; j <= 5; j++) {
+    SDL_RenderDrawLine(ren, grid_x + j * cell_size, grid_y,
+                       grid_x + j * cell_size, grid_y + grid_size);
   }
 
-  /* Mettre à jour l'affichage */
-  SDL_RenderPresent(ren);
+  /* Mettre en surbrillance la case sélectionnée */
+  SDL_Rect highlight = {grid_x + selected_x * cell_size,
+                        grid_y + selected_y * cell_size, cell_size, cell_size};
+
+  SDL_SetRenderDrawColor(ren, 255, 0, 0, 128);  // Rouge transparent
+  SDL_RenderFillRect(ren, &highlight);
 }
 
 /* **************************************************************** */
