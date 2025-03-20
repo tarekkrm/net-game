@@ -31,8 +31,30 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
+
+  /* Chargement du fond */
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+
+  /* Définition des dimensions de la grille */
+  int grid_size =
+      (w < h) ? w * 0.8 : h * 0.8;  // 80% de la plus petite dimension
+  int cell_size = grid_size / 5;    // 5x5 cases
+
+  /* Centrage de la grille */
+  int grid_x = (w - grid_size) / 2;
+  int grid_y = (h - grid_size) / 2;
+
+  /* Stockage des valeurs dans `Env_t` via `malloc` */
+  int *values = malloc(5 * sizeof(int));
+  values[0] = grid_x;
+  values[1] = grid_y;
+  values[2] = grid_size;
+  values[3] = cell_size;
+  values[4] = 2;  // Case sélectionnée par défaut (x = 2, y = 2)
+
+  env->background = (SDL_Texture *)
+      values;  // On stocke les valeurs dans `Env_t` sous forme de pointeur
 
   return env;
 }
