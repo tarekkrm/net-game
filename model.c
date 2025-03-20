@@ -40,24 +40,44 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 /* **************************************************************** */
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
-  // SDL_Rect rect;
+  /* Récupérer la taille actuelle de la fenêtre */
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
-  SDL_SetWindowResizable(win, SDL_TRUE);
-  /* render background texture */
-  SDL_RenderCopy(ren, env->background, NULL, NULL);         /* stretch it */
-  SDL_SetRenderDrawColor(ren, 255, 0, 0, SDL_ALPHA_OPAQUE); /* red */
-  int x1 = w / 8;
-  int y1 = h / 4;
-  int x2 = 510;
-  int y2 = h / 4;
 
-  for (int i = 0; i < 5; i++) {
-    SDL_RenderDrawLine(ren, x1, y1, x2, y2);
-    y1 += 100;
-    y2 += 100;
+  /* Effacer l'écran */
+  SDL_SetRenderDrawColor(ren, 255, 255, 255, SDL_ALPHA_OPAQUE);  // Fond blanc
+  SDL_RenderClear(ren);
+
+  /* Afficher l'image de fond si nécessaire */
+  SDL_RenderCopy(ren, env->background, NULL, NULL);
+
+  /* Définir les dimensions de la grille */
+  int rows = 5, cols = 5;
+  int grid_size = (w < h) ? w * 0.8 : h * 0.8;  // Taille max de la grille (80%
+                                                // de la plus petite dimension)
+  int cell_size = grid_size / rows;             // Chaque cellule est un carré
+
+  /* Calculer la position pour centrer la grille */
+  int grid_x = (w - grid_size) / 2;
+  int grid_y = (h - grid_size) / 2;
+
+  /* Définir la couleur de la grille */
+  SDL_SetRenderDrawColor(ren, 50, 50, 50, SDL_ALPHA_OPAQUE);  // Gris foncé
+
+  /* Dessiner les lignes horizontales */
+  for (int i = 0; i <= rows; i++) {
+    int y = grid_y + i * cell_size;
+    SDL_RenderDrawLine(ren, grid_x, y, grid_x + grid_size, y);
   }
+
+  /* Dessiner les lignes verticales */
+  for (int j = 0; j <= cols; j++) {
+    int x = grid_x + j * cell_size;
+    SDL_RenderDrawLine(ren, x, grid_y, x, grid_y + grid_size);
+  }
+
+  /* Mettre à jour l'affichage */
+  SDL_RenderPresent(ren);
 }
 
 /* **************************************************************** */
