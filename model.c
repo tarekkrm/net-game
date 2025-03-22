@@ -156,9 +156,13 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 /* **************************************************************** */
 
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* PUT YOUR CODE HERE TO CLEAN MEMORY */
   SDL_DestroyTexture(env->background);
-
+  SDL_DestroyTexture(env->EMPTY);
+  SDL_DestroyTexture(env->ENDPOINT);
+  SDL_DestroyTexture(env->SEGMENT);
+  SDL_DestroyTexture(env->CORNER);
+  SDL_DestroyTexture(env->TEE);
+  SDL_DestroyTexture(env->CROSS);
   free(env);
 }
 
