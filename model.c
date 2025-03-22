@@ -12,6 +12,12 @@
 /* **************************************************************** */
 
 #define BACKGROUND "res/background.png"
+#define EMPTY "res/empty.png"
+#define ENDPOINT "res/endpoint.png"
+#define SEGMENT "res/segment.png"
+#define CORNER "res/corner.png"
+#define TEE "res/tee.png"
+#define CROSS "res/cross.png"
 
 struct Env_t {
   SDL_Texture *background;
@@ -32,9 +38,27 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
 
-  /* Chargement du fond */
-  env->background = IMG_LoadTexture(ren, BACKGROUND);
-  if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+/* Chargement des textures */
+env->background = IMG_LoadTexture(ren, BACKGROUND);
+if (!env->background) ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+
+env->EMPTY = IMG_LoadTexture(ren, EMPTY);
+if (!env->EMPTY) ERROR("IMG_LoadTexture: %s\n", EMPTY);
+
+env->ENDPOINT = IMG_LoadTexture(ren, ENDPOINT);
+if (!env->ENDPOINT) ERROR("IMG_LoadTexture: %s\n", ENDPOINT);
+
+env->SEGMENT = IMG_LoadTexture(ren, SEGMENT);
+if (!env->SEGMENT) ERROR("IMG_LoadTexture: %s\n", SEGMENT);
+
+env->CORNER = IMG_LoadTexture(ren, CORNER);
+if (!env->CORNER) ERROR("IMG_LoadTexture: %s\n", CORNER);
+
+env->TEE = IMG_LoadTexture(ren, TEE);
+if (!env->TEE) ERROR("IMG_LoadTexture: %s\n", TEE);
+
+env->CROSS = IMG_LoadTexture(ren, CROSS);
+if (!env->CROSS) ERROR("IMG_LoadTexture: %s\n", CROSS);
 
   /* Définition des dimensions de la grille */
   int grid_size =
