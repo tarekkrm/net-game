@@ -22,6 +22,7 @@
 #define PATH_CORNER "res/corner.png"
 #define PATH_TEE "res/tee.png"
 #define PATH_CROSS "res/cross.png"
+#define PATH_FONT "res/game_over.ttf"
 
 struct Env_t {
   SDL_Texture *background;
@@ -31,6 +32,7 @@ struct Env_t {
   SDL_Texture *CORNER;
   SDL_Texture *TEE;
   SDL_Texture *CROSS;
+  TTF_Font *font;
   game game;               // Instance du jeu
   SDL_Texture **textures;  // Tableau de textures
   int win_w, win_h;        // Dimensions de la fenêtre
@@ -75,6 +77,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->CORNER = IMG_LoadTexture(ren, PATH_CORNER);
   env->TEE = IMG_LoadTexture(ren, PATH_TEE);
   env->CROSS = IMG_LoadTexture(ren, PATH_CROSS);
+  env->font = TTF_OpenFont(PATH_FONT, 50);
 
   if (!env->ENDPOINT)
     fprintf(stderr, "Erreur chargement ENDPOINT: %s\n", SDL_GetError());
@@ -85,7 +88,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   if (!env->TEE) fprintf(stderr, "Erreur chargement TEE: %s\n", SDL_GetError());
   if (!env->CROSS)
     fprintf(stderr, "Erreur chargement CROSS: %s\n", SDL_GetError());
-
+  if (!env->font) {
+    fprintf(stderr, "Erreur chargement de la police: %s\n", TTF_GetError());
+    ERROR("Erreur chargement de la police");
+  }
   if (!env->ENDPOINT || !env->SEGMENT || !env->CORNER || !env->TEE ||
       !env->CROSS) {
     ERROR("Erreur chargement des textures SDL");
@@ -117,12 +123,15 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   // Obtenir dimensions actuelles de la fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
 
+  // On définit que la zone de la grille occupe 2/3 de la hauteur totale
+  int grid_area = (4 * env->win_h) / 5;
+
   int cols = game_nb_cols(env->game);
   int rows = game_nb_rows(env->game);
 
   // Taille max possible pour une cellule, en gardant la grille entière visible
   int max_cell_w = env->win_w / cols;
-  int max_cell_h = env->win_h / rows;
+  int max_cell_h = grid_area / rows;
 
   // On choisit la taille carrée la plus petite pour éviter le débordement
   int cell_size = (max_cell_w < max_cell_h) ? max_cell_w : max_cell_h;
@@ -136,7 +145,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   // Calcul du centrage
   env->grid_x = (env->win_w - grid_width) / 2;
-  env->grid_y = (env->win_h - grid_height) / 2;
+  env->grid_y = (grid_area - grid_height) / 2;
 
   (void)win;  // On ignore win si on ne l'utilise pas directement
 
@@ -160,7 +169,28 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       SDL_Rect dst = {env->grid_x + j * env->cell_w,
                       env->grid_y + i * env->cell_h, env->cell_w, env->cell_h};
 
-      if (tex) SDL_RenderCopy(ren, tex, NULL, &dst);
+      // Récupérer l'orientation
+      direction orient = game_get_piece_orientation(env->game, i, j);
+      float angle = 0;
+      switch (orient) {
+        case NORTH:
+          angle = 0;
+          break;
+        case EAST:
+          angle = 90;
+          break;
+        case SOUTH:
+          angle = 180;
+          break;
+        case WEST:
+          angle = 270;
+          break;
+        default:
+          angle = 0;
+          break;
+      }
+      if (tex)
+        SDL_RenderCopyEx(ren, tex, NULL, &dst, angle, NULL, SDL_FLIP_NONE);
     }
   }
 
@@ -182,6 +212,62 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     SDL_RenderFillRect(ren, &line);
   }
 
+  // Dessin de la zone de boutons dans le tiers inférieur
+  int button_area_y = grid_area;  // Début de la zone des boutons
+  int button_area_height = env->win_h - grid_area;
+  int num_buttons = 4;
+  int button_width = env->win_w / num_buttons;
+
+  SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+
+  // Fond de la zone des boutons
+  SDL_SetRenderDrawColor(ren, 200, 200, 200, 128);  // gris
+  SDL_Rect button_area_rect = {0, button_area_y, env->win_w,
+                               button_area_height};
+  SDL_RenderFillRect(ren, &button_area_rect);
+
+  SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+
+  const char *button_labels[] = {"Restart", "Undo", "Redo", "Solve"};
+
+  // Dessin de chaque bouton avec texte centré
+  for (int i = 0; i < num_buttons; ++i) {
+    // Calculer le rectangle du bouton avec une marge relative (10% de la taille
+    // du bouton)
+    int margin_x = (int)(button_width * 0.1);
+    int margin_y = (int)(button_area_height * 0.1);
+    SDL_Rect btn_rect = {i * button_width + margin_x, button_area_y + margin_y,
+                         button_width - 2 * margin_x,
+                         button_area_height - 2 * margin_y};
+
+    // Remplir le bouton avec une couleur neutre (par exemple gris moyen)
+    SDL_SetRenderDrawColor(ren, 80, 80, 80, 255);
+    SDL_RenderFillRect(ren, &btn_rect);
+
+    // Dessiner la bordure du bouton en blanc
+    SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
+    SDL_RenderDrawRect(ren, &btn_rect);
+
+    // Rendu du texte du bouton
+    SDL_Color textColor = {255, 255, 255, 255};  // texte blanc
+    SDL_Surface *textSurface =
+        TTF_RenderText_Blended(env->font, button_labels[i], textColor);
+    if (textSurface) {
+      SDL_Texture *textTexture = SDL_CreateTextureFromSurface(ren, textSurface);
+      if (textTexture) {
+        // Centrer le texte dans le bouton
+        int textW, textH;
+        SDL_QueryTexture(textTexture, NULL, NULL, &textW, &textH);
+        SDL_Rect textRect = {btn_rect.x + (btn_rect.w - textW) / 2,
+                             btn_rect.y + (btn_rect.h - textH) / 2, textW,
+                             textH};
+        SDL_RenderCopy(ren, textTexture, NULL, &textRect);
+        SDL_DestroyTexture(textTexture);
+      }
+      SDL_FreeSurface(textSurface);
+    }
+  }
+
   SDL_RenderPresent(ren);
 }
 
@@ -198,6 +284,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   int cols = game_nb_cols(env->game);
   int rows = game_nb_rows(env->game);
 
+  int grid_area = (4 * env->win_h) / 5;
+
   static int selected_x = 0;
   static int selected_y = 0;
 
@@ -206,12 +294,55 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     SDL_Point mouse;
     SDL_GetMouseState(&mouse.x, &mouse.y);
 
-    if (mouse.x >= env->grid_x && mouse.x < env->grid_x + cols * env->cell_w &&
-        mouse.y >= env->grid_y && mouse.y < env->grid_y + rows * env->cell_h) {
-      selected_x = (mouse.x - env->grid_x) / env->cell_w;
-      selected_y = (mouse.y - env->grid_y) / env->cell_h;
+    // Si le clic est dans la zone des boutons (tiers inférieur)
+    if (mouse.y >= grid_area) {
+      int num_buttons = 4;
+      int button_width = env->win_w / num_buttons;
+      int btn_index = mouse.x / button_width;
+      switch (btn_index) {
+        case 0:
+          printf("Bouton Restart cliqué\n");
+          game_delete(env->game);
+          env->game = game_default();
+          break;
+        case 1:
+          printf("Bouton Undo cliqué\n");
+          game_undo(env->game);
+          break;
+        case 2:
+          printf("Bouton Redo cliqué\n");
+          game_redo(env->game);
+          break;
+        case 3:
+          printf("Bouton Solve cliqué\n");
+          game_solve(env->game);
+          break;
+        default:
+          break;
+      }
+    }
+    // Sinon, si le clic est dans la zone de la grille
+    else if (mouse.x >= env->grid_x &&
+             mouse.x < env->grid_x + cols * env->cell_w &&
+             mouse.y >= env->grid_y &&
+             mouse.y < env->grid_y + rows * env->cell_h) {
+      int cell_x = (mouse.x - env->grid_x) / env->cell_w;
+      int cell_y = (mouse.y - env->grid_y) / env->cell_h;
 
-      printf("Clic sur la case (%d, %d)\n", selected_x, selected_y);
+      selected_x = cell_x;
+      selected_y = cell_y;
+
+      if (e->button.button == SDL_BUTTON_LEFT) {
+        // Rotation horaire
+        printf("Clic sur la case (%d, %d) - rotation clockwise\n", selected_x,
+               selected_y);
+        game_play_move(env->game, cell_y, cell_x, 1);
+      } else if (e->button.button == SDL_BUTTON_RIGHT) {
+        // Rotation antihoraire
+        printf("Clic sur la case (%d, %d) - rotation counterclockwise\n",
+               selected_x, selected_y);
+        game_play_move(env->game, cell_y, cell_x, -1);
+      }
     }
   }
 
@@ -251,6 +382,7 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_DestroyTexture(env->CORNER);
   SDL_DestroyTexture(env->TEE);
   SDL_DestroyTexture(env->CROSS);
+  TTF_CloseFont(env->font);
   game_delete(env->game);
   free(env);
 }
