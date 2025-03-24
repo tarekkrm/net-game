@@ -40,7 +40,7 @@ target_link_libraries(game_test_tools game)
 target_link_libraries(game queue)
 target_link_libraries(game_random game)
 target_link_libraries(game_solve game) 
-target_link_libraries(model ${SDL2_ALL_LIBS} m)
+target_link_libraries(model game ${SDL2_ALL_LIBS} m)
 
 
 
