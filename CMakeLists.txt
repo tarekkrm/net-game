@@ -27,7 +27,7 @@ add_executable(test_queue test_queue.c)
 add_executable(game_test_tools game_test_tools.c)
 add_executable(game_random game_random.c)
 add_executable(game_solve game_solve.c)
-add_executable(model main.c model.c)
+add_executable(game_sdl main.c game_sdl.c)
 
 
 target_link_libraries(game_test_cchafi game)
@@ -40,7 +40,7 @@ target_link_libraries(game_test_tools game)
 target_link_libraries(game queue)
 target_link_libraries(game_random game)
 target_link_libraries(game_solve game) 
-target_link_libraries(model game ${SDL2_ALL_LIBS} m)
+target_link_libraries(game_sdl game ${SDL2_ALL_LIBS} m)
 
 
 
