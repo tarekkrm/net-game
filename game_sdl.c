@@ -39,6 +39,8 @@ struct Env_t {
   int win_w, win_h;    // Dimensions de la fenêtre
   int cell_w, cell_h;  // Dimensions d'une cellule
   int grid_x, grid_y;  // position d'origine de la grille (en pixels)
+  bool show_no_solution; // true si la dernière résolution a échoué
+
 };
 
 /* **************************************************************** */
@@ -54,6 +56,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
     env->game = game_default();
   }
   env->to_restart = game_copy(env->game);
+  env->show_no_solution = false;
 
   // Dimensions fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
@@ -312,6 +315,25 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       }
     }
   }
+if (env->show_no_solution) {
+    SDL_Color color = {255, 255, 0, 255};  // texte jaune
+    SDL_Surface *surf = TTF_RenderText_Blended(env->font2, "THIS GAME DOES NOT HAVE A SOLUTION!", color);
+    if (!surf) {
+      fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
+    } else {
+      SDL_Texture *text_tex = SDL_CreateTextureFromSurface(ren, surf);
+      SDL_FreeSurface(surf);
+      if (!text_tex) {
+        fprintf(stderr, "Erreur création texture texte: %s\n", SDL_GetError());
+      } else {
+        int text_w, text_h;
+        SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
+        SDL_Rect dst = {(env->win_w - text_w) / 2, (env->win_h - text_h) / 2, text_w, text_h};
+        SDL_RenderCopy(ren, text_tex, NULL, &dst);
+        SDL_DestroyTexture(text_tex);
+      }
+    }
+}
   SDL_RenderPresent(ren);
 }
 
@@ -364,6 +386,12 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         case 4:
           printf("Bouton Solve cliqué\n");
           game_solve(env->game);
+          if (!game_solve(env->game)) {
+              // Si le jeu n'a pas de solution, activer l'affichage du message
+              env->show_no_solution = true;
+          } else {
+              env->show_no_solution = false;
+          }
           break;
         default:
           break;
