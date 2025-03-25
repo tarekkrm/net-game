@@ -22,7 +22,7 @@
 #define PATH_CORNER "res/corner.png"
 #define PATH_TEE "res/tee.png"
 #define PATH_CROSS "res/cross.png"
-#define PATH_FONT "res/game_over.ttf"
+#define PATH_FONT "res/gameplay.ttf"
 
 struct Env_t {
   SDL_Texture *background;
@@ -32,7 +32,8 @@ struct Env_t {
   SDL_Texture *CORNER;
   SDL_Texture *TEE;
   SDL_Texture *CROSS;
-  TTF_Font *font;
+  TTF_Font *font1;
+  TTF_Font *font2;
   game game;  // Instance du jeu
   game to_restart;
   int win_w, win_h;    // Dimensions de la fenêtre
@@ -79,7 +80,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->CORNER = IMG_LoadTexture(ren, PATH_CORNER);
   env->TEE = IMG_LoadTexture(ren, PATH_TEE);
   env->CROSS = IMG_LoadTexture(ren, PATH_CROSS);
-  env->font = TTF_OpenFont(PATH_FONT, 60);
+  env->font1 = TTF_OpenFont(PATH_FONT, 20);
+  env->font2 = TTF_OpenFont(PATH_FONT, 60);
 
   if (!env->ENDPOINT)
     fprintf(stderr, "Erreur chargement ENDPOINT: %s\n", SDL_GetError());
@@ -90,13 +92,18 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   if (!env->TEE) fprintf(stderr, "Erreur chargement TEE: %s\n", SDL_GetError());
   if (!env->CROSS)
     fprintf(stderr, "Erreur chargement CROSS: %s\n", SDL_GetError());
-  if (!env->font) {
+
+  if (!env->font1) 
     fprintf(stderr, "Erreur chargement de la police: %s\n", TTF_GetError());
-    ERROR("Erreur chargement de la police");
-  }
+  if (!env->font2) 
+    fprintf(stderr, "Erreur chargement de la grande police: %s\n", TTF_GetError());
+
   if (!env->ENDPOINT || !env->SEGMENT || !env->CORNER || !env->TEE ||
       !env->CROSS) {
     ERROR("Erreur chargement des textures SDL");
+  }
+  if (!env->font1 || !env->font2) {
+    ERROR("Erreur chargement des polices");
   }
 
   return env;
@@ -217,7 +224,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   // Dessin de la zone de boutons dans le tiers inférieur
   int button_area_y = grid_area;  // Début de la zone des boutons
   int button_area_height = env->win_h - grid_area;
-  int num_buttons = 4;
+  int num_buttons = 5;
   int button_width = env->win_w / num_buttons;
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
@@ -230,7 +237,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 
-  const char *button_labels[] = {"RESTART", "UNDO", "REDO", "SOLVE"};
+  const char *button_labels[] = {"RESTART", "UNDO", "REDO","SHUFFLE", "SOLVE"};
 
   // Dessin de chaque bouton avec texte centré
   for (int i = 0; i < num_buttons; ++i) {
@@ -253,7 +260,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     // Rendu du texte du bouton
     SDL_Color textColor = {255, 255, 255, 255};  // texte blanc
     SDL_Surface *textSurface =
-        TTF_RenderText_Blended(env->font, button_labels[i], textColor);
+        TTF_RenderText_Blended(env->font1, button_labels[i], textColor);
     if (textSurface) {
       SDL_Texture *textTexture = SDL_CreateTextureFromSurface(ren, textSurface);
       if (textTexture) {
@@ -276,7 +283,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
     // Créer une surface de texte avec SDL_ttf
     SDL_Surface *surf =
-        TTF_RenderText_Blended(env->font, "Congratulations!", color);
+        TTF_RenderText_Blended(env->font2, "Congratulations!", color);
     if (!surf) {
       fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
     } else {
@@ -333,7 +340,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
     // Si le clic est dans la zone des boutons (tiers inférieur)
     if (mouse.y >= grid_area) {
-      int num_buttons = 4;
+      int num_buttons = 5;
       int button_width = env->win_w / num_buttons;
       int btn_index = mouse.x / button_width;
       switch (btn_index) {
@@ -351,6 +358,10 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
           game_redo(env->game);
           break;
         case 3:
+          printf("Bouton Shuffle cliqué\n");
+          game_shuffle_orientation(env->game);
+          break;
+        case 4:
           printf("Bouton Solve cliqué\n");
           game_solve(env->game);
           break;
@@ -419,7 +430,8 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_DestroyTexture(env->CORNER);
   SDL_DestroyTexture(env->TEE);
   SDL_DestroyTexture(env->CROSS);
-  TTF_CloseFont(env->font);
+  TTF_CloseFont(env->font1);
+  TTF_CloseFont(env->font2);
   game_delete(env->game);
   free(env);
 }
