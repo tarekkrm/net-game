@@ -77,7 +77,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->CORNER = IMG_LoadTexture(ren, PATH_CORNER);
   env->TEE = IMG_LoadTexture(ren, PATH_TEE);
   env->CROSS = IMG_LoadTexture(ren, PATH_CROSS);
-  env->font = TTF_OpenFont(PATH_FONT, 50);
+  env->font = TTF_OpenFont(PATH_FONT, 60);
 
   if (!env->ENDPOINT)
     fprintf(stderr, "Erreur chargement ENDPOINT: %s\n", SDL_GetError());
@@ -228,7 +228,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 
-  const char *button_labels[] = {"Restart", "Undo", "Redo", "Solve"};
+  const char *button_labels[] = {"RESTART", "UNDO", "REDO", "SOLVE"};
 
   // Dessin de chaque bouton avec texte centré
   for (int i = 0; i < num_buttons; ++i) {
@@ -268,6 +268,42 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     }
   }
 
+  if (game_won(env->game)) {
+    // Couleur du texte (jaune)
+    SDL_Color color = {255, 255, 0, 255};
+
+    // Créer une surface de texte avec SDL_ttf
+    SDL_Surface* surf = TTF_RenderText_Blended(env->font, "Congratulations!", color);
+    if (!surf) {
+        fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
+    } else {
+        // Créer une texture à partir de la surface
+        SDL_Texture* text_tex = SDL_CreateTextureFromSurface(ren, surf);
+        SDL_FreeSurface(surf); // on peut libérer la surface après création de la texture
+
+        if (!text_tex) {
+            fprintf(stderr, "Erreur création texture texte: %s\n", SDL_GetError());
+        } else {
+            // Récupérer la taille du texte
+            int text_w, text_h;
+            SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
+
+            // Calculer la position pour le centrer
+            SDL_Rect dst = {
+                (env->win_w - text_w) / 2, // centré en x
+                (env->win_h - text_h) / 2, // centré en y
+                text_w,
+                text_h
+            };
+
+            // Dessiner la texture du texte
+            SDL_RenderCopy(ren, text_tex, NULL, &dst);
+
+            // Nettoyer la texture
+            SDL_DestroyTexture(text_tex);
+        }
+    }
+}
   SDL_RenderPresent(ren);
 }
 
