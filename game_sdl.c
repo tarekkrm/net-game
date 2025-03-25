@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 // SDL2 Demo by aurelien.esnard@u-bordeaux.fr
 
 #include "game_sdl.h"
@@ -466,7 +465,6 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 }
 
 /* **************************************************************** */
-=======
 // SDL2 Demo by aurelien.esnard@u-bordeaux.fr
 
 #include "game_sdl.h"
@@ -906,4 +904,3 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 }
 
 /* **************************************************************** */
->>>>>>> Stashed changes
