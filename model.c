@@ -33,11 +33,11 @@ struct Env_t {
   SDL_Texture *TEE;
   SDL_Texture *CROSS;
   TTF_Font *font;
-  game game;               // Instance du jeu
-  SDL_Texture **textures;  // Tableau de textures
-  int win_w, win_h;        // Dimensions de la fenêtre
-  int cell_w, cell_h;      // Dimensions d'une cellule
-  int grid_x, grid_y;      // position d'origine de la grille (en pixels)
+  game game;  // Instance du jeu
+  game to_restart;
+  int win_w, win_h;    // Dimensions de la fenêtre
+  int cell_w, cell_h;  // Dimensions d'une cellule
+  int grid_x, grid_y;  // position d'origine de la grille (en pixels)
 };
 
 /* **************************************************************** */
@@ -47,10 +47,12 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   if (!env) ERROR("Erreur allocation mémoire pour Env");
 
   // Charger la grille du jeu
-  if (argc > 1)
+  if (argc > 1) {
     env->game = game_load(argv[1]);
-  else
+  } else {
     env->game = game_default();
+  }
+  env->to_restart = game_copy(env->game);
 
   // Dimensions fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
@@ -273,37 +275,36 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     SDL_Color color = {255, 255, 0, 255};
 
     // Créer une surface de texte avec SDL_ttf
-    SDL_Surface* surf = TTF_RenderText_Blended(env->font, "Congratulations!", color);
+    SDL_Surface *surf =
+        TTF_RenderText_Blended(env->font, "Congratulations!", color);
     if (!surf) {
-        fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
+      fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
     } else {
-        // Créer une texture à partir de la surface
-        SDL_Texture* text_tex = SDL_CreateTextureFromSurface(ren, surf);
-        SDL_FreeSurface(surf); // on peut libérer la surface après création de la texture
+      // Créer une texture à partir de la surface
+      SDL_Texture *text_tex = SDL_CreateTextureFromSurface(ren, surf);
+      SDL_FreeSurface(
+          surf);  // on peut libérer la surface après création de la texture
 
-        if (!text_tex) {
-            fprintf(stderr, "Erreur création texture texte: %s\n", SDL_GetError());
-        } else {
-            // Récupérer la taille du texte
-            int text_w, text_h;
-            SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
+      if (!text_tex) {
+        fprintf(stderr, "Erreur création texture texte: %s\n", SDL_GetError());
+      } else {
+        // Récupérer la taille du texte
+        int text_w, text_h;
+        SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
 
-            // Calculer la position pour le centrer
-            SDL_Rect dst = {
-                (env->win_w - text_w) / 2, // centré en x
-                (env->win_h - text_h) / 2, // centré en y
-                text_w,
-                text_h
-            };
+        // Calculer la position pour le centrer
+        SDL_Rect dst = {(env->win_w - text_w) / 2,  // centré en x
+                        (env->win_h - text_h) / 2,  // centré en y
+                        text_w, text_h};
 
-            // Dessiner la texture du texte
-            SDL_RenderCopy(ren, text_tex, NULL, &dst);
+        // Dessiner la texture du texte
+        SDL_RenderCopy(ren, text_tex, NULL, &dst);
 
-            // Nettoyer la texture
-            SDL_DestroyTexture(text_tex);
-        }
+        // Nettoyer la texture
+        SDL_DestroyTexture(text_tex);
+      }
     }
-}
+  }
   SDL_RenderPresent(ren);
 }
 
@@ -339,7 +340,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         case 0:
           printf("Bouton Restart cliqué\n");
           game_delete(env->game);
-          env->game = game_default();
+          env->game = game_copy(env->to_restart);
           break;
         case 1:
           printf("Bouton Undo cliqué\n");
