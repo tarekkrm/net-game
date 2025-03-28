@@ -238,7 +238,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   // Dessin de la zone de boutons dans le tiers inférieur
   int button_area_y = grid_area;  // Début de la zone des boutons
   int button_area_height = env->win_h - grid_area;
-  int num_buttons = 5;
+  int num_buttons = 6;
   int button_width = env->win_w / num_buttons;
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
@@ -251,7 +251,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 
-  const char *button_labels[] = {"RESTART", "UNDO", "REDO","SHUFFLE", "SOLVE"};
+  const char *button_labels[] = {"RESTART", "UNDO", "REDO","SHUFFLE", "SOLVE", "RANDOM"};
 
   // Dessin de chaque bouton avec texte centré
   for (int i = 0; i < num_buttons; ++i) {
@@ -374,7 +374,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
     // Si le clic est dans la zone des boutons (tiers inférieur)
     if (mouse.y >= grid_area) {
-      int num_buttons = 5;
+      int num_buttons = 6;
       int button_width = env->win_w / num_buttons;
       int btn_index = mouse.x / button_width;
       switch (btn_index) {
@@ -405,6 +405,16 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
               env->show_no_solution = false;
           }
           break;
+        case 5:  
+          printf("Bouton RANDOM cliqué\n");
+          {
+              uint r = game_nb_rows(env->game);
+              uint c = game_nb_cols(env->game);
+              game_delete(env->game);
+              env->game = game_random(r, c, false, 0, 0);
+              game_shuffle_orientation(env->game);
+          }
+            break;
         default:
           break;
       }
