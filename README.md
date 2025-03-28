@@ -33,7 +33,6 @@ Indeed, by rotating the pieces, it is possible to correctly match the half-edges
 
 When all the half-edges are correctly matched, the game is said to be *well-paired* and forms a *graph* (a set of vertices connected by edges).
 
-
 To win the game, the rule specifies that all the edges must be connected together (in a single component), which is more formally called a *connected graph*. Furthermore, the original rules specify that the game must not contain any loops, meaning that the underlying graph must be *acyclic*.
 
 **Update**: In the version of the game we are considering this year, we modify two points of the original rule.
@@ -107,6 +106,31 @@ not limited to the following:
 * `game_sdl`: a program to play our game in graphic mode (based on the SDL
   library).
 
+## Interface Graphique (SDL2)
+
+Nous avons également implémenté une interface graphique avec SDL2 via le programme `game_sdl`. Cette interface propose :
+
+- Un affichage dynamique de la grille, centrée dans la fenêtre.
+- Une grille redimensionnable : l'interface s’adapte automatiquement à la taille de la fenêtre.
+- Une interaction intuitive à la souris et au clavier :
+  - Clic gauche : rotation horaire d'une pièce
+  - Clic droit : rotation antihoraire
+  - Flèches directionnelles : navigation dans la grille
+  - ESPACE / ENTRÉE : jouer un coup
+  - ESC : quitter
+- Des boutons en bas de l’écran accessibles à la souris pour :
+  - `RESTART` : redémarrer la partie
+  - `UNDO` / `REDO` : annuler/rejouer un coup
+  - `SHUFFLE` : mélanger les orientations
+  - `SOLVE` : résoudre automatiquement la grille
+
+Des messages s’affichent également à l’écran pour signaler si la grille est résolue (*Congratulations!*) ou si aucune solution n’existe pour l’instance (*This game does not have a solution!*).
+
+Les ressources utilisées (images, polices, fichiers de grille) sont stockées dans le dossier `res/` et sont copiées automatiquement dans le dossier de build via la commande suivante dans le `CMakeLists.txt` :
+```cmake
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+```
+
 ## Error Policy
 
 There are many different ways to deal with program errors... Concerning the
@@ -141,13 +165,13 @@ int* copyArray(int size, int * array)
   return newarray;
 }
 ```
+
 ## Autors 
-Chafi Chihab 
-Rani Abdo 
+Chafi Chihab  
+Rani Abdo  
 Tarek Krayem
+
 ## References
 
 * <https://en.wikipedia.org/wiki/net>
 * <https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html>
-
----
