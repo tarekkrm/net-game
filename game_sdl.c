@@ -36,11 +36,10 @@ struct Env_t {
   TTF_Font *font2;
   game game;  // Instance du jeu
   game to_restart;
-  int win_w, win_h;    // Dimensions de la fenêtre
-  int cell_w, cell_h;  // Dimensions d'une cellule
-  int grid_x, grid_y;  // position d'origine de la grille (en pixels)
-  bool show_no_solution; // true si la dernière résolution a échoué
-
+  int win_w, win_h;       // Dimensions de la fenêtre
+  int cell_w, cell_h;     // Dimensions d'une cellule
+  int grid_x, grid_y;     // position d'origine de la grille (en pixels)
+  bool show_no_solution;  // true si la dernière résolution a échoué
 };
 
 /* **************************************************************** */
@@ -96,10 +95,11 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   if (!env->CROSS)
     fprintf(stderr, "Erreur chargement CROSS: %s\n", SDL_GetError());
 
-  if (!env->font1) 
+  if (!env->font1)
     fprintf(stderr, "Erreur chargement de la police: %s\n", TTF_GetError());
-  if (!env->font2) 
-    fprintf(stderr, "Erreur chargement de la grande police: %s\n", TTF_GetError());
+  if (!env->font2)
+    fprintf(stderr, "Erreur chargement de la grande police: %s\n",
+            TTF_GetError());
 
   if (!env->ENDPOINT || !env->SEGMENT || !env->CORNER || !env->TEE ||
       !env->CROSS) {
@@ -135,16 +135,16 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   // Obtenir dimensions actuelles de la fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
 
-    //Mettre à jour les polices en fonction de la hauteur de la fenêtre
-    int newSize1 = env->win_h / 45;  //pour les boutons
-    int newSize2 = env->win_h / 15;  // pour les messages importants
-    if (env->font1) TTF_CloseFont(env->font1);
-    if (env->font2) TTF_CloseFont(env->font2);
-    env->font1 = TTF_OpenFont(PATH_FONT, newSize1);
-    env->font2 = TTF_OpenFont(PATH_FONT, newSize2);
-    if (!env->font1 || !env->font2) {
-      fprintf(stderr, "Erreur rechargement des polices: %s\n", TTF_GetError());
-    }
+  // Mettre à jour les polices en fonction de la hauteur de la fenêtre
+  int newSize1 = env->win_h / 45;  // pour les boutons
+  int newSize2 = env->win_h / 15;  // pour les messages importants
+  if (env->font1) TTF_CloseFont(env->font1);
+  if (env->font2) TTF_CloseFont(env->font2);
+  env->font1 = TTF_OpenFont(PATH_FONT, newSize1);
+  env->font2 = TTF_OpenFont(PATH_FONT, newSize2);
+  if (!env->font1 || !env->font2) {
+    fprintf(stderr, "Erreur rechargement des polices: %s\n", TTF_GetError());
+  }
 
   // On définit que la zone de la grille occupe 2/3 de la hauteur totale
   int grid_area = (4 * env->win_h) / 5;
@@ -314,9 +314,9 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
         SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
 
         // Calculer la position pour le centrer
-        SDL_Rect dst = { env->grid_x + (grid_width - text_w) / 2,
-                         env->grid_y + (grid_height - text_h) / 2,
-                         text_w, text_h };
+        SDL_Rect dst = {env->grid_x + (grid_width - text_w) / 2,
+                        env->grid_y + (grid_height - text_h) / 2, text_w,
+                        text_h};
 
         // Dessiner la texture du texte
         SDL_RenderCopy(ren, text_tex, NULL, &dst);
@@ -326,9 +326,10 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       }
     }
   }
-if (env->show_no_solution) {
+  if (env->show_no_solution) {
     SDL_Color color = {255, 255, 0, 255};  // texte jaune
-    SDL_Surface *surf = TTF_RenderText_Blended(env->font2, "THIS GAME DOES NOT HAVE A SOLUTION!", color);
+    SDL_Surface *surf = TTF_RenderText_Blended(
+        env->font2, "THIS GAME DOES NOT HAVE A SOLUTION!", color);
     if (!surf) {
       fprintf(stderr, "Erreur création surface texte: %s\n", TTF_GetError());
     } else {
@@ -339,13 +340,14 @@ if (env->show_no_solution) {
       } else {
         int text_w, text_h;
         SDL_QueryTexture(text_tex, NULL, NULL, &text_w, &text_h);
-        SDL_Rect dst = { env->grid_x + (grid_width - text_w) / 2,
-                         env->grid_y + (grid_height - text_h) / 2,
-                         text_w, text_h };        SDL_RenderCopy(ren, text_tex, NULL, &dst);
+        SDL_Rect dst = {env->grid_x + (grid_width - text_w) / 2,
+                        env->grid_y + (grid_height - text_h) / 2, text_w,
+                        text_h};
+        SDL_RenderCopy(ren, text_tex, NULL, &dst);
         SDL_DestroyTexture(text_tex);
       }
     }
-}
+  }
   SDL_RenderPresent(ren);
 }
 
@@ -399,10 +401,10 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
           printf("Bouton Solve cliqué\n");
           game_solve(env->game);
           if (!game_solve(env->game)) {
-              // Si le jeu n'a pas de solution, activer l'affichage du message
-              env->show_no_solution = true;
+            // Si le jeu n'a pas de solution, activer l'affichage du message
+            env->show_no_solution = true;
           } else {
-              env->show_no_solution = false;
+            env->show_no_solution = false;
           }
           break;
         case 5:  
