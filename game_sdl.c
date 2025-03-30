@@ -47,7 +47,6 @@ struct Env_t {
   Uint32 save_message_start_time;
   int selected_x;
   int selected_y;
-
 };
 
 /* **************************************************************** */
@@ -65,11 +64,9 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->to_restart = game_copy(env->game);
   env->show_no_solution = false;
   env->show_save_msg = false;
-  env->save_message_start_time = SDL_GetTicks(); // en millisecondes
+  env->save_message_start_time = SDL_GetTicks();  // en millisecondes
   env->selected_x = 0;
   env->selected_y = 0;
-
-
 
   // Dimensions fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
@@ -314,34 +311,32 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     SDL_DestroyTexture(tex);
 
     if (env->show_save_msg) {
-  Uint32 current_time = SDL_GetTicks();
-  if (current_time - env->save_message_start_time > 15000) {
-    // 15 secondes passées
-    env->show_save_msg = false;
-  } else {
-    SDL_Color msg_color = {255, 255, 0, 255};
-    SDL_Surface *msg_surf = TTF_RenderText_Blended(env->font1, "To save your game press Ctrl + S", msg_color);
-    if (msg_surf) {
-      SDL_Texture *msg_tex = SDL_CreateTextureFromSurface(ren, msg_surf);
-      int mw, mh;
-      SDL_QueryTexture(msg_tex, NULL, NULL, &mw, &mh);
-      SDL_Rect dst = {20, cy + radius + 10, mw, mh};  // Affiché sous le bouton
-      SDL_RenderCopy(ren, msg_tex, NULL, &dst);
-      SDL_FreeSurface(msg_surf);
-      SDL_DestroyTexture(msg_tex);
+      Uint32 current_time = SDL_GetTicks();
+      if (current_time - env->save_message_start_time > 15000) {
+        // 15 secondes passées
+        env->show_save_msg = false;
+      } else {
+        SDL_Color msg_color = {255, 255, 0, 255};
+        SDL_Surface *msg_surf = TTF_RenderText_Blended(
+            env->font1, "To save your game press Ctrl + S", msg_color);
+        if (msg_surf) {
+          SDL_Texture *msg_tex = SDL_CreateTextureFromSurface(ren, msg_surf);
+          int mw, mh;
+          SDL_QueryTexture(msg_tex, NULL, NULL, &mw, &mh);
+          SDL_Rect dst = {20, cy + radius + 10, mw,
+                          mh};  // Affiché sous le bouton
+          SDL_RenderCopy(ren, msg_tex, NULL, &dst);
+          SDL_FreeSurface(msg_surf);
+          SDL_DestroyTexture(msg_tex);
+        }
+      }
     }
-  }
-}
 
-SDL_SetRenderDrawColor(ren, 255, 0, 0, 255);  // rouge
-SDL_Rect highlight = {
-    env->grid_x + env->selected_x * env->cell_w,
-    env->grid_y + env->selected_y * env->cell_h,
-    env->cell_w,
-    env->cell_h
-};
-SDL_RenderDrawRect(ren, &highlight);
-
+    SDL_SetRenderDrawColor(ren, 255, 0, 0, 255);  // rouge
+    SDL_Rect highlight = {env->grid_x + env->selected_x * env->cell_w,
+                          env->grid_y + env->selected_y * env->cell_h,
+                          env->cell_w, env->cell_h};
+    SDL_RenderDrawRect(ren, &highlight);
 
     // Dessiner la bordure du bouton en blanc
     SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
@@ -442,8 +437,6 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
   int grid_area = (4 * env->win_h) / 5;
 
-  
-
   /* Gestion du clic souris */
   if (e->type == SDL_MOUSEBUTTONDOWN) {
     SDL_Point mouse;
@@ -509,8 +502,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
       if (e->button.button == SDL_BUTTON_LEFT) {
         // Rotation horaire
-        printf("Clic sur la case (%d, %d) - rotation clockwise\n", env->selected_x,
-               env->selected_y);
+        printf("Clic sur la case (%d, %d) - rotation clockwise\n",
+               env->selected_x, env->selected_y);
         game_play_move(env->game, cell_y, cell_x, 1);
       } else if (e->button.button == SDL_BUTTON_RIGHT) {
         // Rotation antihoraire
@@ -534,12 +527,14 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         if (env->selected_y > 0) env->selected_y--;
         break;
       case SDLK_DOWN:
-        if (env->selected_y< rows - 1) env->selected_y++;
+        if (env->selected_y < rows - 1) env->selected_y++;
         break;
       case SDLK_RETURN:
       case SDLK_SPACE:
-        printf("Action sur la case (%d, %d)\n", env->selected_x, env->selected_y);
-        game_play_move(env->game, env->selected_y, env->selected_x, 1);  // clockwise rotation
+        printf("Action sur la case (%d, %d)\n", env->selected_x,
+               env->selected_y);
+        game_play_move(env->game, env->selected_y, env->selected_x,
+                       1);  // clockwise rotation
         break;
       case SDLK_ESCAPE:
         return true;
