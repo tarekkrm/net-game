@@ -40,6 +40,14 @@ struct Env_t {
   int cell_w, cell_h;     // Dimensions d'une cellule
   int grid_x, grid_y;     // position d'origine de la grille (en pixels)
   bool show_no_solution;  // true si la dernière résolution a échoué
+  int save_btn_x;
+  int save_btn_y;
+  int save_btn_r;
+  bool show_save_msg;
+  Uint32 save_message_start_time;
+  int selected_x;
+  int selected_y;
+
 };
 
 /* **************************************************************** */
@@ -56,6 +64,12 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   }
   env->to_restart = game_copy(env->game);
   env->show_no_solution = false;
+  env->show_save_msg = false;
+  env->save_message_start_time = SDL_GetTicks(); // en millisecondes
+  env->selected_x = 0;
+  env->selected_y = 0;
+
+
 
   // Dimensions fenêtre
   SDL_GetWindowSize(win, &env->win_w, &env->win_h);
@@ -251,7 +265,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 
-  const char *button_labels[] = {"RESTART", "UNDO", "REDO","SHUFFLE", "SOLVE", "RANDOM"};
+  const char *button_labels[] = {"RESTART", "UNDO",  "REDO",
+                                 "SHUFFLE", "SOLVE", "RANDOM"};
 
   // Dessin de chaque bouton avec texte centré
   for (int i = 0; i < num_buttons; ++i) {
@@ -266,6 +281,67 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     // Remplir le bouton avec une couleur neutre (par exemple gris moyen)
     SDL_SetRenderDrawColor(ren, 80, 80, 80, 255);
     SDL_RenderFillRect(ren, &btn_rect);
+
+    // Bouton rond "?" en bas à droite
+    int radius = env->win_h / 20;  // Taille proportionnelle à la fenêtre
+    int cx = radius + 10;          // Marge de 10px à gauche
+    int cy = radius + 10;          // Marge de 10px en haut
+
+    // Sauvegarde les coordonnées pour plus tard (si besoin)
+    env->save_btn_x = cx;
+    env->save_btn_y = cy;
+    env->save_btn_r = radius;
+
+    // Cercle noir (fond)
+    SDL_SetRenderDrawColor(ren, 30, 30, 30, 255);
+    for (int dy = -radius; dy <= radius; dy++) {
+      for (int dx = -radius; dx <= radius; dx++) {
+        if (dx * dx + dy * dy <= radius * radius) {
+          SDL_RenderDrawPoint(ren, cx + dx, cy + dy);
+        }
+      }
+    }
+
+    // Texte "?" au centre
+    SDL_Color white = {255, 255, 255, 255};
+    SDL_Surface *surf = TTF_RenderText_Blended(env->font2, "?", white);
+    SDL_Texture *tex = SDL_CreateTextureFromSurface(ren, surf);
+    int text_w, text_h;
+    SDL_QueryTexture(tex, NULL, NULL, &text_w, &text_h);
+    SDL_Rect dst = {cx - text_w / 2, cy - text_h / 2, text_w, text_h};
+    SDL_RenderCopy(ren, tex, NULL, &dst);
+    SDL_FreeSurface(surf);
+    SDL_DestroyTexture(tex);
+
+    if (env->show_save_msg) {
+  Uint32 current_time = SDL_GetTicks();
+  if (current_time - env->save_message_start_time > 15000) {
+    // 15 secondes passées
+    env->show_save_msg = false;
+  } else {
+    SDL_Color msg_color = {255, 255, 0, 255};
+    SDL_Surface *msg_surf = TTF_RenderText_Blended(env->font1, "To save your game press Ctrl + S", msg_color);
+    if (msg_surf) {
+      SDL_Texture *msg_tex = SDL_CreateTextureFromSurface(ren, msg_surf);
+      int mw, mh;
+      SDL_QueryTexture(msg_tex, NULL, NULL, &mw, &mh);
+      SDL_Rect dst = {20, cy + radius + 10, mw, mh};  // Affiché sous le bouton
+      SDL_RenderCopy(ren, msg_tex, NULL, &dst);
+      SDL_FreeSurface(msg_surf);
+      SDL_DestroyTexture(msg_tex);
+    }
+  }
+}
+
+SDL_SetRenderDrawColor(ren, 255, 0, 0, 255);  // rouge
+SDL_Rect highlight = {
+    env->grid_x + env->selected_x * env->cell_w,
+    env->grid_y + env->selected_y * env->cell_h,
+    env->cell_w,
+    env->cell_h
+};
+SDL_RenderDrawRect(ren, &highlight);
+
 
     // Dessiner la bordure du bouton en blanc
     SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
@@ -366,8 +442,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
   int grid_area = (4 * env->win_h) / 5;
 
-  static int selected_x = 0;
-  static int selected_y = 0;
+  
 
   /* Gestion du clic souris */
   if (e->type == SDL_MOUSEBUTTONDOWN) {
@@ -407,16 +482,16 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
             env->show_no_solution = false;
           }
           break;
-        case 5:  
+        case 5:
           printf("Bouton RANDOM cliqué\n");
           {
-              uint r = game_nb_rows(env->game);
-              uint c = game_nb_cols(env->game);
-              game_delete(env->game);
-              env->game = game_random(r, c, false, 0, 0);
-              game_shuffle_orientation(env->game);
+            uint r = game_nb_rows(env->game);
+            uint c = game_nb_cols(env->game);
+            game_delete(env->game);
+            env->game = game_random(r, c, false, 0, 0);
+            game_shuffle_orientation(env->game);
           }
-            break;
+          break;
         default:
           break;
       }
@@ -429,18 +504,18 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       int cell_x = (mouse.x - env->grid_x) / env->cell_w;
       int cell_y = (mouse.y - env->grid_y) / env->cell_h;
 
-      selected_x = cell_x;
-      selected_y = cell_y;
+      env->selected_x = cell_x;
+      env->selected_y = cell_y;
 
       if (e->button.button == SDL_BUTTON_LEFT) {
         // Rotation horaire
-        printf("Clic sur la case (%d, %d) - rotation clockwise\n", selected_x,
-               selected_y);
+        printf("Clic sur la case (%d, %d) - rotation clockwise\n", env->selected_x,
+               env->selected_y);
         game_play_move(env->game, cell_y, cell_x, 1);
       } else if (e->button.button == SDL_BUTTON_RIGHT) {
         // Rotation antihoraire
         printf("Clic sur la case (%d, %d) - rotation counterclockwise\n",
-               selected_x, selected_y);
+               env->selected_x, env->selected_y);
         game_play_move(env->game, cell_y, cell_x, -1);
       }
     }
@@ -450,24 +525,42 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_KEYDOWN) {
     switch (e->key.keysym.sym) {
       case SDLK_LEFT:
-        if (selected_x > 0) selected_x--;
+        if (env->selected_x > 0) env->selected_x--;
         break;
       case SDLK_RIGHT:
-        if (selected_x < cols - 1) selected_x++;
+        if (env->selected_x < cols - 1) env->selected_x++;
         break;
       case SDLK_UP:
-        if (selected_y > 0) selected_y--;
+        if (env->selected_y > 0) env->selected_y--;
         break;
       case SDLK_DOWN:
-        if (selected_y < rows - 1) selected_y++;
+        if (env->selected_y< rows - 1) env->selected_y++;
         break;
       case SDLK_RETURN:
       case SDLK_SPACE:
-        printf("Action sur la case (%d, %d)\n", selected_x, selected_y);
+        printf("Action sur la case (%d, %d)\n", env->selected_x, env->selected_y);
+        game_play_move(env->game, env->selected_y, env->selected_x, 1);  // clockwise rotation
         break;
       case SDLK_ESCAPE:
         return true;
     }
+  }
+
+  // Gestion clic sur le bouton "?"
+  if (e->type == SDL_MOUSEBUTTONDOWN) {
+    int mx, my;
+    SDL_GetMouseState(&mx, &my);
+    int dx = mx - env->save_btn_x;
+    int dy = my - env->save_btn_y;
+    if (dx * dx + dy * dy <= env->save_btn_r * env->save_btn_r) {
+      // On a cliqué dans le cercle
+      env->show_save_msg = !env->show_save_msg;  // toggle
+    }
+  }
+
+  if ((e->key.keysym.sym == SDLK_s) && (SDL_GetModState() & KMOD_CTRL)) {
+    printf("Sauvegarde du jeu demandée\n");
+    game_save(env->game, "saved_game.txt");
   }
 
   return false;

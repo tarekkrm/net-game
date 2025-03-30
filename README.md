@@ -106,29 +106,34 @@ not limited to the following:
 * `game_sdl`: a program to play our game in graphic mode (based on the SDL
   library).
 
-## Interface Graphique (SDL2)
+## Graphical Interface (SDL2)
 
-Nous avons également implémenté une interface graphique avec SDL2 via le programme `game_sdl`. Cette interface propose :
+We have also implemented a graphical interface using SDL2 through the program `game_sdl`. This interface offers:
 
-- Un affichage dynamique de la grille, centrée dans la fenêtre.
-- Une grille redimensionnable : l'interface s’adapte automatiquement à la taille de la fenêtre.
-- Une interaction intuitive à la souris et au clavier :
-  - Clic gauche : rotation horaire d'une pièce
-  - Clic droit : rotation antihoraire
-  - Flèches directionnelles : navigation dans la grille
-  - ESPACE / ENTRÉE : jouer un coup
-  - ESC : quitter
-- Des boutons en bas de l’écran accessibles à la souris pour :
-  - `RESTART` : redémarrer la partie
-  - `UNDO` / `REDO` : annuler/rejouer un coup
-  - `SHUFFLE` : mélanger les orientations
-  - `SOLVE` : résoudre automatiquement la grille
+- A dynamic display of the game grid, centered in the window.
+- A resizable grid: the interface automatically adapts to the window size.
+- Intuitive interaction using mouse and keyboard:
+  - Left click: rotate a piece clockwise  
+  - Right click: rotate a piece counterclockwise  
+  - Arrow keys: move the selection within the grid  
+  - SPACE / ENTER: play a move  
+  - ESC: quit the game
 
-Des messages s’affichent également à l’écran pour signaler si la grille est résolue (*Congratulations!*) ou si aucune solution n’existe pour l’instance (*This game does not have a solution!*).
+- Interactive buttons at the bottom of the screen accessible with the mouse:
+  - `RESTART`: restart the game
+  - `UNDO` / `REDO`: undo/redo the last move
+  - `SHUFFLE`: shuffle the orientations of the pieces
+  - `SOLVE`: automatically solve the puzzle
+  - `RANDOM`: generate a new random game
+  - `SAVE`: a small circular button in the top-left corner, which displays a message when clicked: *"To save your game, press Ctrl + S"*
 
-Les ressources utilisées (images, polices, fichiers de grille) sont stockées dans le dossier `res/` et sont copiées automatiquement dans le dossier de build via la commande suivante dans le `CMakeLists.txt` :
+Messages also appear on screen to indicate:
+- If the puzzle is solved (*Congratulations!*)
+- If no solution exists for the current grid (*This game does not have a solution!*)
+
+The resources used (images, fonts, game files) are stored in the `res/` directory and are automatically copied into the build folder using the following command in `CMakeLists.txt`:
 ```cmake
-file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+file(COPY res DESTINATION ${CMAKE_CURRENT_BINARY_DIR}))
 ```
 
 ## Error Policy
