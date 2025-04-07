@@ -3,33 +3,39 @@
 
 <head>
     <meta charset="utf-8">
-</head>
-
+    <title>NET</title>
+    <link rel="stylesheet" type="text/css" href="gamestyle.css"></head>
 <body>
 
-    <!-- ********************* html ********************* -->
+    <!-- ********************* header area ********************* -->
 
-    <h1>Demo Game Web</h1>
+    <header>
+      <h1>NET</h1>
+      <p>
+        Le jeu démarre automatiquement avec une grille par défaut.<br>
+        Utilisez les clics gauche/droit pour faire pivoter les pièces.<br>
+        Boutons disponibles : restart, undo, redo, solve, random (paramétrable).
+      </p>
+    </header>
 
-    <p>This demo shows you the basics to call our game routines using a
-    JavaScript module based on Wasm technology... Here, the default game is
-    created at startup and then it is printed as text within a <em>pre</em>
-    element.</p>
+    <!-- ********************* main area ********************* -->
 
-    <hr>
+    <main>
+      <section class="game">
+        <canvas id="gamecanvas" width="500" height="500" style="border:1px solid black;"></canvas>
+      </section>
+    </main>
 
-    <!-- ********************* script ********************* -->
-    <canvas id="gamecanvas" width="500" height="500" style="border:1px solid black;"></canvas>
-
-    <script src="game.js"></script>
-    <script src="demo.js"> </script>
-    <div style="margin-top: 20px;">
+    <!-- ********************* footer area ********************* -->
+    
+    <footer>
+      <nav class="controls">
         <button onclick="onRestart()">RESTART</button>
         <button onclick="onUndo()">UNDO</button>
         <button onclick="onRedo()">REDO</button>
         <button onclick="onSolve()">SOLVE</button>
-    </div>
-    <div style="margin-bottom: 10px;">
+      </nav>
+    <section class="inputs">
         <label>Rows: <input type="number" id="input-rows" value="5" min="1"></label>
         <label>Cols: <input type="number" id="input-cols" value="5" min="1"></label>
         <label>Empty: <input type="number" id="input-empty" value="0" min="0"></label>
@@ -42,7 +48,11 @@
           </select>
         </label>
         <button onclick="onRandom()">Random Game</button>
-      </div>
-</body>
+      </section>
+    </footer>
 
+      <script src="game.js"></script>
+      <script src="demo.js"> </script>
+
+</body>
 </html>

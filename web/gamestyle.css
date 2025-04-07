@@ -1,0 +1,54 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  
+  body{
+    display: flex;
+    flex-direction: column;
+  }
+  
+  header {
+    text-align: center;
+    padding: 5px;
+    background-color: #f9f9f9;
+  }
+
+  header h1 {
+    font-size: 2.5em;
+    margin-bottom: 0.2em;
+  }
+
+  header p {
+    margin: 10px 0;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+  }
+  
+  footer {
+    text-align: center;
+    padding: 10px;
+    background-color: #f1f1f1;
+  }
+ 
+  .controls, .inputs {
+    padding: 3px 6px; /* to add space inside the text field*/
+    box-sizing: border-box;
+    margin: 5px 0; /*to add space between differnet elements*/
+  }
+
+  footer input, footer select {
+    width: 50px;
+    height: 20px;
+    padding: 3px;
+    margin: 3px;
+    box-sizing: border-box;
+  }
+  
+  
