@@ -62,7 +62,7 @@ function drawGame(g) {
     var cellSize = gamecanvas.width / cols;
 
     ctx.clearRect(0, 0, gamecanvas.width, gamecanvas.height);
-    ctx.font = "20px monospace";
+    ctx.font = "20px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -81,6 +81,16 @@ function drawGame(g) {
             ctx.fillText(symbol, j * cellSize + cellSize / 2, i * cellSize + cellSize / 2);
         }
     }
+    
+    if (Module._won(g)) {
+        ctx.save();
+        ctx.fillStyle = "green";
+        ctx.font = "bold 38px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Congratulations!", gamecanvas.width / 2, gamecanvas.height / 2);
+        ctx.restore();
+    }
 }
 
 /* ******************** register events ******************** */
@@ -88,7 +98,8 @@ function drawGame(g) {
 gamecanvas.addEventListener("click", canvasLeftClick);
 gamecanvas.addEventListener("contextmenu", canvasRightClick);
 
-/********************** buttonns *************************** */
+/********************** buttons *************************** */
+
 function onRestart() {
     if (!currentGame) return;
     console.log("RESTART");
@@ -128,7 +139,6 @@ function onRandom() {
     Module._shuffle(currentGame);
     drawGame(currentGame);
 }
-
 
 /* ******************** event callbacks ******************** */
 
