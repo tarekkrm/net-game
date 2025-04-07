@@ -88,6 +88,48 @@ function drawGame(g) {
 gamecanvas.addEventListener("click", canvasLeftClick);
 gamecanvas.addEventListener("contextmenu", canvasRightClick);
 
+/********************** buttonns *************************** */
+function onRestart() {
+    if (!currentGame) return;
+    console.log("RESTART");
+    Module._delete(currentGame);
+    currentGame = Module._new_default();
+    drawGame(currentGame);
+}
+
+function onUndo() {
+    if (!currentGame) return;
+    console.log("UNDO");
+    Module._undo(currentGame);
+    drawGame(currentGame);
+}
+
+function onRedo() {
+    if (!currentGame) return;
+    console.log("REDO");
+    Module._redo(currentGame);
+    drawGame(currentGame);
+}
+
+function onSolve() {
+    if (!currentGame) return;
+    console.log("SOLVE");
+    Module._solve(currentGame);
+    drawGame(currentGame);
+}
+
+function onRandom() {
+    if (!currentGame) return;
+    console.log("RANDOM");
+    const rows = Module._nb_rows(currentGame);
+    const cols = Module._nb_cols(currentGame);
+    Module._delete(currentGame);
+    currentGame = Module._new_random(rows, cols, false, 0, 0); // params: rows, cols, wrapping, nb_walls, seed
+    Module._shuffle(currentGame);
+    drawGame(currentGame);
+}
+
+
 /* ******************** event callbacks ******************** */
 
 function canvasLeftClick(event) {
