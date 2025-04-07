@@ -28,10 +28,21 @@
         <button onclick="onUndo()">UNDO</button>
         <button onclick="onRedo()">REDO</button>
         <button onclick="onSolve()">SOLVE</button>
-        <button onclick="onRandom()">RANDOM</button>
     </div>
-    
-
+    <div style="margin-bottom: 10px;">
+        <label>Rows: <input type="number" id="input-rows" value="5" min="1"></label>
+        <label>Cols: <input type="number" id="input-cols" value="5" min="1"></label>
+        <label>Empty: <input type="number" id="input-empty" value="0" min="0"></label>
+        <label>Extra: <input type="number" id="input-extra" value="0" min="0"></label>
+        <label>
+          Wrapping:
+          <select id="input-wrap">
+            <option value="false" selected>No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+        <button onclick="onRandom()">Random Game</button>
+      </div>
 </body>
 
 </html>

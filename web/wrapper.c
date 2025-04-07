@@ -64,4 +64,7 @@ game new_random(uint nb_rows, uint nb_cols, bool wrapping,  uint nb_empty, uint 
 
 EMSCRIPTEN_KEEPALIVE
 void shuffle(game g) {  game_shuffle_orientation(g);}
+
+EMSCRIPTEN_KEEPALIVE
+game copy(game g) {  return game_copy(g);}
 // EOF

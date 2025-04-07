@@ -29,6 +29,7 @@ let _square2str = [
 /* ******************** global variables ******************** */
 
 let currentGame = null;
+let copyGame = null;
 var gamecanvas = document.getElementById("gamecanvas");
 
 /* ******************** auxiliary functions ******************** */
@@ -93,6 +94,13 @@ function drawGame(g) {
     }
 }
 
+function resizeCanvas(rows, cols) {
+    const cellSize = 40; // Taille en pixels par cellule
+    gamecanvas.width = cols * cellSize;
+    gamecanvas.height = rows * cellSize;
+}
+
+
 /* ******************** register events ******************** */
 
 gamecanvas.addEventListener("click", canvasLeftClick);
@@ -104,7 +112,7 @@ function onRestart() {
     if (!currentGame) return;
     console.log("RESTART");
     Module._delete(currentGame);
-    currentGame = Module._new_default();
+    currentGame = Module._copy(copyGame);
     drawGame(currentGame);
 }
 
@@ -130,15 +138,24 @@ function onSolve() {
 }
 
 function onRandom() {
-    if (!currentGame) return;
-    console.log("RANDOM");
-    const rows = Module._nb_rows(currentGame);
-    const cols = Module._nb_cols(currentGame);
-    Module._delete(currentGame);
-    currentGame = Module._new_random(rows, cols, false, 0, 0); // params: rows, cols, wrapping, nb_walls, seed
+    if (currentGame) Module._delete(currentGame);
+
+    const rows = parseInt(document.getElementById("input-rows").value, 10);
+    const cols = parseInt(document.getElementById("input-cols").value, 10);
+    const wrap = document.getElementById("input-wrap").value === "true";
+    const nb_empty = parseInt(document.getElementById("input-empty").value, 10);
+    const nb_extra = parseInt(document.getElementById("input-extra").value, 10);
+
+    console.log(`Random: ${rows}x${cols} wrap=${wrap}, empty=${nb_empty}, extra=${nb_extra}`);
+    
+    resizeCanvas(rows,cols);
+
+    currentGame = Module._new_random(rows, cols, wrap ? 1 : 0, nb_empty, nb_extra);
     Module._shuffle(currentGame);
+    copyGame = Module._copy(currentGame);
     drawGame(currentGame);
 }
+
 
 /* ******************** event callbacks ******************** */
 
@@ -166,6 +183,11 @@ function canvasRightClick(event) {
 
 function start() {
     console.log("call start routine");
-    currentGame = Module._new_default();  
+    currentGame = Module._new_default();
+
+    const rows = Module._nb_rows(currentGame);
+    const cols = Module._nb_cols(currentGame);
+    resizeCanvas(rows, cols); 
+    copyGame = Module._copy(currentGame); 
     drawGame(currentGame);
 }
