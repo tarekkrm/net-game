@@ -20,6 +20,14 @@
 
     <!-- ********************* main area ********************* -->
 
+    <select id="menu-game">
+        <option value="save">Save Game to File</option>
+        <option value="load">Load Game from File</option>
+      </select>
+      
+      <input type="file" id="load-input" style="display: none;" />
+
+
     <main>
       <section class="game">
         <canvas id="gamecanvas" width="500" height="500" style="border:1px solid black;"></canvas>
@@ -48,11 +56,6 @@
           </select>
         </label>
         <button onclick="onRandom()">Random Game</button>
-      </section>
-    </footer>
-
-      <script src="game.js"></script>
-      <script src="demo.js"> </script>
-
+      </div>
 </body>
 </html>
