@@ -1,61 +1,66 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="fr">
 <head>
     <meta charset="utf-8">
     <title>NET</title>
-    <link rel="stylesheet" type="text/css" href="gamestyle.css"></head>
+    <link rel="stylesheet" type="text/css" href="gamestyle.css">
+</head>
 <body>
 
     <!-- ********************* header area ********************* -->
-
     <header>
-      <h1>NET</h1>
-      <p>
-        Le jeu démarre automatiquement avec une grille par défaut.<br>
-        Utilisez les clics gauche/droit pour faire pivoter les pièces.<br>
-        Boutons disponibles : restart, undo, redo, solve, random (paramétrable).
-      </p>
+        <h1>NET</h1>
+        <p>
+            Le jeu démarre automatiquement avec une grille par défaut.<br>
+            Utilisez les clics gauche/droit pour faire pivoter les pièces.<br>
+            Boutons disponibles : restart, undo, redo, solve, random (paramétrable).
+        </p>
     </header>
 
-    <!-- ********************* main area ********************* -->
-
+    <!-- ********************* Save/Load menu ********************* -->
     <select id="menu-game">
         <option value="save">Save Game to File</option>
         <option value="load">Load Game from File</option>
-      </select>
-      
-      <input type="file" id="load-input" style="display: none;" />
+    </select>
+    <input type="file" id="load-input" style="display: none;" />
 
-
+    <!-- ********************* main area ********************* -->
     <main>
-      <section class="game">
-        <canvas id="gamecanvas" width="500" height="500" style="border:1px solid black;"></canvas>
-      </section>
+        <section class="game">
+            <canvas id="gamecanvas" width="500" height="500" style="border:1px solid black;"></canvas>
+            <div id="win-message" style="display:none; font-size:32px; font-weight:bold; color:green; margin-top:10px; text-align:center;">
+                🎉 Congratulations! 🎉
+            </div>
+        </section>
     </main>
 
     <!-- ********************* footer area ********************* -->
-    
     <footer>
-      <nav class="controls">
-        <button onclick="onRestart()">RESTART</button>
-        <button onclick="onUndo()">UNDO</button>
-        <button onclick="onRedo()">REDO</button>
-        <button onclick="onSolve()">SOLVE</button>
-      </nav>
-    <section class="inputs">
-        <label>Rows: <input type="number" id="input-rows" value="5" min="1"></label>
-        <label>Cols: <input type="number" id="input-cols" value="5" min="1"></label>
-        <label>Empty: <input type="number" id="input-empty" value="0" min="0"></label>
-        <label>Extra: <input type="number" id="input-extra" value="0" min="0"></label>
-        <label>
-          Wrapping:
-          <select id="input-wrap">
-            <option value="false" selected>No</option>
-            <option value="true">Yes</option>
-          </select>
-        </label>
-        <button onclick="onRandom()">Random Game</button>
-      </div>
+        <nav class="controls">
+            <button onclick="onRestart()">RESTART</button>
+            <button onclick="onUndo()">UNDO</button>
+            <button onclick="onRedo()">REDO</button>
+            <button onclick="onSolve()">SOLVE</button>
+        </nav>
+
+        <section class="inputs">
+            <label>Rows: <input type="number" id="input-rows" value="5" min="1"></label>
+            <label>Cols: <input type="number" id="input-cols" value="5" min="1"></label>
+            <label>Empty: <input type="number" id="input-empty" value="0" min="0"></label>
+            <label>Extra: <input type="number" id="input-extra" value="0" min="0"></label>
+            <label>
+                Wrapping:
+                <select id="input-wrap">
+                    <option value="false" selected>No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </label>
+            <button onclick="onRandom()">Random Game</button>
+        </section>
+    </footer>
+
+    <!-- ********************* scripts ********************* -->
+    <script src="game.js"></script>
+    <script src="demo.js"></script>
 </body>
 </html>

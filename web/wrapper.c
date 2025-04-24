@@ -22,10 +22,12 @@ EMSCRIPTEN_KEEPALIVE
 game new_default(void) { return game_default(); }
 
 EMSCRIPTEN_KEEPALIVE
-void delete(game g) { game_delete(g); }
+void delete (game g) { game_delete(g); }
 
 EMSCRIPTEN_KEEPALIVE
-void play_move(game g, uint i, uint j, int nb_quarter_turns) { game_play_move(g, i, j, nb_quarter_turns); }
+void play_move(game g, uint i, uint j, int nb_quarter_turns) {
+  game_play_move(g, i, j, nb_quarter_turns);
+}
 
 EMSCRIPTEN_KEEPALIVE
 void restart(game g) { game_shuffle_orientation(g); }
@@ -34,10 +36,14 @@ EMSCRIPTEN_KEEPALIVE
 bool won(game g) { return game_won(g); }
 
 EMSCRIPTEN_KEEPALIVE
-shape get_piece_shape(cgame g, uint i, uint j) { return game_get_piece_shape(g, i, j); }
+shape get_piece_shape(cgame g, uint i, uint j) {
+  return game_get_piece_shape(g, i, j);
+}
 
 EMSCRIPTEN_KEEPALIVE
-direction get_piece_orientation(cgame g, uint i, uint j) { return game_get_piece_orientation(g, i, j); }
+direction get_piece_orientation(cgame g, uint i, uint j) {
+  return game_get_piece_orientation(g, i, j);
+}
 
 EMSCRIPTEN_KEEPALIVE
 uint nb_rows(cgame g) { return game_nb_rows(g); }
@@ -46,7 +52,9 @@ EMSCRIPTEN_KEEPALIVE
 uint nb_cols(cgame g) { return game_nb_cols(g); }
 
 EMSCRIPTEN_KEEPALIVE
-edge_status check_edge(cgame g, uint i, uint j, direction d) { return game_check_edge(g, i, j, d); }
+edge_status check_edge(cgame g, uint i, uint j, direction d) {
+  return game_check_edge(g, i, j, d);
+}
 
 EMSCRIPTEN_KEEPALIVE
 void undo(game g) { game_undo(g); }
@@ -57,14 +65,17 @@ void redo(game g) { game_redo(g); }
 /* Add more function wrappers here, if needed... */
 
 EMSCRIPTEN_KEEPALIVE
-bool solve(game g) { return game_solve(g);}
+bool solve(game g) { return game_solve(g); }
 
 EMSCRIPTEN_KEEPALIVE
-game new_random(uint nb_rows, uint nb_cols, bool wrapping,  uint nb_empty, uint nb_extra) { return game_random(nb_rows,nb_cols,wrapping,nb_empty,nb_extra); }
+game new_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
+                uint nb_extra) {
+  return game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
+}
 
 EMSCRIPTEN_KEEPALIVE
-void shuffle(game g) {  game_shuffle_orientation(g);}
+void shuffle(game g) { game_shuffle_orientation(g); }
 
 EMSCRIPTEN_KEEPALIVE
-game copy(game g) {  return game_copy(g);}
+game copy(game g) { return game_copy(g); }
 // EOF
