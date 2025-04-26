@@ -149,7 +149,7 @@ function saveGameToFile() {
     const blob = new Blob([str], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "save.netgame";
+    a.download = "save.txt";
     a.click();
     // ptr is never explicitly freed since _free is not exported, but harmless in this case
 }
