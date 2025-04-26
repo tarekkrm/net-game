@@ -40,21 +40,37 @@ function drawGame(g) {
 
     for (let i = 0; i < rows; i++) {
         for (let j = 0; j < cols; j++) {
+            //  Fond damier
+            ctx.fillStyle = (i + j) % 2 === 0 ? "#f0f0f0" : "#ffffff";
+            ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+
             let s = Module._get_piece_shape(g, i, j);
             let o = Module._get_piece_orientation(g, i, j);
             let symbol = square2str(s, o);
+
             ctx.strokeStyle = "black";
             ctx.strokeRect(j * cellSize, i * cellSize, cellSize, cellSize);
-            ctx.fillStyle = "black";
+
+            ctx.fillStyle = "#333333";
             ctx.fillText(symbol, j * cellSize + cellSize / 2, i * cellSize + cellSize / 2);
         }
     }
 
     if (Module._won(g)) {
         ctx.save();
+        //  Adapter la taille du texte au canvas entier
+        let minSide = Math.min(gamecanvas.width, gamecanvas.height);
+        ctx.font = `bold ${Math.floor(minSide / 10)}px Arial`;  // Taille dynamique
         ctx.fillStyle = "green";
-        ctx.font = "bold 38px Arial";
-        ctx.fillText("Congratulations!", gamecanvas.width / 2, gamecanvas.height / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let now = Date.now();
+        let scale = 1 + 0.05 * Math.sin(now / 200); // oscille légèrement
+        ctx.translate(gamecanvas.width / 2, gamecanvas.height / 2);
+        ctx.scale(scale, scale);
+        ctx.fillText("Congratulations!", 0, 0);
+
         ctx.restore();
     }
 }
