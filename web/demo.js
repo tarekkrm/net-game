@@ -12,6 +12,7 @@ let _square2str = [
 
 let currentGame = null;
 let copyGame = null;
+let solveFailed = false;
 var gamecanvas = document.getElementById("gamecanvas");
 
 function square2str(s, o) {
@@ -40,7 +41,6 @@ function drawGame(g) {
 
     for (let i = 0; i < rows; i++) {
         for (let j = 0; j < cols; j++) {
-            //  Fond damier
             ctx.fillStyle = (i + j) % 2 === 0 ? "#f0f0f0" : "#ffffff";
             ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
 
@@ -56,24 +56,35 @@ function drawGame(g) {
         }
     }
 
+    ctx.save();
     if (Module._won(g)) {
-        ctx.save();
-        //  Adapter la taille du texte au canvas entier
         let minSide = Math.min(gamecanvas.width, gamecanvas.height);
-        ctx.font = `bold ${Math.floor(minSide / 10)}px Arial`;  // Taille dynamique
+        ctx.font = `bold ${Math.floor(minSide / 10)}px Arial`;
         ctx.fillStyle = "green";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
         let now = Date.now();
-        let scale = 1 + 0.05 * Math.sin(now / 200); // oscille légèrement
+        let scale = 1 + 0.05 * Math.sin(now / 200);
         ctx.translate(gamecanvas.width / 2, gamecanvas.height / 2);
         ctx.scale(scale, scale);
         ctx.fillText("Congratulations!", 0, 0);
+    } else if (solveFailed) {
+        let minSide = Math.min(gamecanvas.width, gamecanvas.height);
+        ctx.font = `bold ${Math.floor(minSide / 12)}px Arial`; 
+        ctx.fillStyle = "red";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-        ctx.restore();
+        let now = Date.now();
+        let scale = 1 + 0.05 * Math.sin(now / 200);
+        ctx.translate(gamecanvas.width / 2, gamecanvas.height / 2);
+        ctx.scale(scale, scale);
+        ctx.fillText(" Aucun chemin trouvé", 0, 0);
     }
+    ctx.restore();
 }
+
 
 function resizeCanvas(rows, cols) {
     const cellSize = 40;
@@ -85,24 +96,35 @@ function onRestart() {
     if (!currentGame) return;
     Module._delete(currentGame);
     currentGame = Module._copy(copyGame);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
 function onUndo() {
     if (!currentGame) return;
     Module._undo(currentGame);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
 function onRedo() {
     if (!currentGame) return;
     Module._redo(currentGame);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
 function onSolve() {
     if (!currentGame) return;
-    Module._solve(currentGame);
+    console.log("SOLVE");
+    const success = Module._solve(currentGame);
+    if (success) {
+        console.log("Solution found !");
+        solveFailed = false;
+    } else {
+        console.log("No solution found.");
+        solveFailed = true;
+    }
     drawGame(currentGame);
 }
 
@@ -119,6 +141,7 @@ function onRandom() {
     currentGame = Module._new_random(rows, cols, wrap ? 1 : 0, nb_empty, nb_extra);
     Module._shuffle(currentGame);
     copyGame = Module._copy(currentGame);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
@@ -127,6 +150,7 @@ function canvasLeftClick(event) {
     event.preventDefault();
     let { row, col } = getCell(event);
     Module._play_move(currentGame, row, col, +1);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
@@ -135,6 +159,7 @@ function canvasRightClick(event) {
     event.preventDefault();
     let { row, col } = getCell(event);
     Module._play_move(currentGame, row, col, -1);
+    solveFailed = false;
     drawGame(currentGame);
 }
 
@@ -161,8 +186,9 @@ function loadGameFromFile(file) {
         const buf = allocateUTF8(content);
         if (currentGame) Module._delete(currentGame);
         currentGame = Module._game_import_from_string(buf);
-        Module._free(buf); // this one is safe as it uses allocateUTF8
+        Module._free(buf);
         resizeCanvas(Module._nb_rows(currentGame), Module._nb_cols(currentGame));
+        solveFailed = false;
         drawGame(currentGame);
     };
     reader.readAsText(file);
